@@ -469,7 +469,22 @@ export const LaporanPipelineContent: React.FC = () => {
   }, [uploads, uploadId]);
 
   const info = uploads.find((u) => u.id === uploadId);
-  const acuan = info ? new Date(info.jobdate) : new Date();
+  /**
+   * Bulan laporan: bulan MLF itu sendiri, atau bulan berikutnya. Opsi bulan
+   * depan dipakai dengan MLF akhir bulan — baki debet per tanggal itu sudah
+   * mencerminkan posisi awal bulan berikutnya, jadi Run Off & Paid Off bulan
+   * depan bisa diproyeksikan sebelum MLF bulan baru keluar.
+   */
+  const [bulanDepan, setBulanDepan] = useState(false);
+  const tglMLF = info ? new Date(info.jobdate) : new Date();
+  const acuan = bulanDepan ? new Date(tglMLF.getFullYear(), tglMLF.getMonth() + 1, 1) : tglMLF;
+  const labelBulan = (d: Date) => format(d, 'MMMM yyyy', { locale: idLocale });
+  /** Teks periode untuk laporan & berkas ekspor. */
+  const teksPeriode = info
+    ? `${format(tglMLF, 'd MMMM yyyy', { locale: idLocale })}${bulanDepan ? ` — proyeksi ${labelBulan(acuan)}` : ''}`
+    : '-';
+  /** MLF terakhir di bulannya dan sudah di minggu terakhir → layak untuk bulan depan. */
+  const mlfAkhirBulan = info ? tglMLF.getDate() >= new Date(tglMLF.getFullYear(), tglMLF.getMonth() + 1, 0).getDate() - 6 : false;
 
   const bawaan = useMemo(
     () => mingguBawaan(acuan.getFullYear(), acuan.getMonth()),
@@ -725,7 +740,7 @@ export const LaporanPipelineContent: React.FC = () => {
 
   /** Isi laporan — sama untuk kedua bentuk halaman. */
   const isiLaporan = (): IsiLaporanPipeline => ({
-      periode: info ? format(new Date(info.jobdate), 'd MMMM yyyy', { locale: idLocale }) : '-',
+      periode: teksPeriode,
       minggu,
       unit: [dataUnit('telihan'), dataUnit('meranti')],
       batasMikro,
@@ -740,7 +755,7 @@ export const LaporanPipelineContent: React.FC = () => {
       ],
   });
 
-  const namaBerkas = () => (info ? format(new Date(info.jobdate), 'yyyy-MM') : 'periode');
+  const namaBerkas = () => (info ? format(acuan, 'yyyy-MM') : 'periode');
 
   /** A4 mendatar — muat tujuh kolom minggu sekaligus, untuk dibaca di layar. */
   const exportPdf = () => {
@@ -765,7 +780,7 @@ export const LaporanPipelineContent: React.FC = () => {
    */
   const exportExcel = () => {
     const wb = XLSX.utils.book_new();
-    const periodeTeks = info ? format(new Date(info.jobdate), 'd MMMM yyyy', { locale: idLocale }) : '-';
+    const periodeTeks = teksPeriode;
     const judulMinggu = minggu.map((m) => `Minggu ${m.nomor} (${tglTampil(m.mulai)}–${tglTampil(m.selesai)})`);
     const FMT = '#,##0.00';
     const unitUrut: UnitPilihan[] = ['telihan', 'meranti'];
@@ -889,8 +904,7 @@ export const LaporanPipelineContent: React.FC = () => {
       XLSX.utils.book_append_sheet(wb, ws, namaLembar);
     });
 
-    const periode = info ? format(new Date(info.jobdate), 'yyyy-MM') : 'periode';
-    XLSX.writeFile(wb, `Laporan-Pipeline-${periode}.xlsx`);
+    XLSX.writeFile(wb, `Laporan-Pipeline-${namaBerkas()}.xlsx`);
   };
 
   const TabelAngka: React.FC<{ kolom: Kolom | 'net' }> = ({ kolom }) => {
@@ -986,6 +1000,30 @@ export const LaporanPipelineContent: React.FC = () => {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="w-full md:w-auto">
+            <Label className="mb-1 block text-xs uppercase tracking-wide text-muted-foreground">Bulan laporan</Label>
+            <div className="inline-flex h-10 rounded-lg border bg-muted/40 p-1">
+              {[false, true].map((depan) => {
+                const bulan = depan ? new Date(tglMLF.getFullYear(), tglMLF.getMonth() + 1, 1) : tglMLF;
+                return (
+                  <button
+                    key={String(depan)}
+                    type="button"
+                    onClick={() => setBulanDepan(depan)}
+                    className={`rounded-md px-3 text-sm font-medium transition ${bulanDepan === depan ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  >
+                    {depan ? 'Bulan depan · ' : ''}{labelBulan(bulan)}
+                  </button>
+                );
+              })}
+            </div>
+            {!bulanDepan && mlfAkhirBulan && (
+              <p className="mt-1 text-[11px] text-muted-foreground">MLF ini sudah akhir bulan — bisa dipakai untuk {labelBulan(new Date(tglMLF.getFullYear(), tglMLF.getMonth() + 1, 1))}.</p>
+            )}
+            {bulanDepan && !mlfAkhirBulan && (
+              <p className="mt-1 text-[11px] text-amber-600">Sebaiknya pakai MLF akhir bulan supaya baki debetnya sudah posisi akhir bulan.</p>
+            )}
           </div>
           <div className="w-full md:w-48">
             <Label className="mb-1 block text-xs uppercase tracking-wide text-muted-foreground">Unit</Label>
