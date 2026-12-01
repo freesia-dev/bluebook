@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { LatarUkirDayak } from '@/components/ornamen/UkirDayak';
 import { createPortal } from 'react-dom';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Mail, 
@@ -344,6 +344,18 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onHoverChange }) => {
   const location = useLocation();
   const { userName, userRole, logout, isAdmin, permissions } = useAuth();
+  // Jalan rahasia admin: ketuk logo 5 kali dalam 2 detik → Kamera Lokasi.
+  const navigasiRahasia = useNavigate();
+  const ketukanRef = React.useRef<number[]>([]);
+  const ketukLogo = () => {
+    if (!isAdmin) return;
+    const kini = Date.now();
+    ketukanRef.current = [...ketukanRef.current.filter((t) => kini - t < 2000), kini];
+    if (ketukanRef.current.length >= 5) {
+      ketukanRef.current = [];
+      navigasiRahasia('/konfigurasi/kamera');
+    }
+  };
   const isMobile = useIsMobile();
   const collapsed = !isOpen && !isMobile;
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -480,7 +492,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onHoverChange
             collapsed ? "justify-center px-2" : "justify-between px-5"
           )}>
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-12 h-12 shrink-0 rounded-2xl glass-panel flex items-center justify-center p-1.5 shadow-lg">
+              <div
+                className="w-12 h-12 shrink-0 rounded-2xl glass-panel flex items-center justify-center p-1.5 shadow-lg"
+                onClick={ketukLogo}
+              >
                 <img 
                   src={logoImage} 
                   alt="Bluebook Logo" 

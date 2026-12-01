@@ -39,6 +39,7 @@ const OnlineUsersPage = lazy(() => import("./pages/konfigurasi/OnlineUsersPage")
 const MenuRolePage = lazy(() => import("./pages/konfigurasi/MenuRolePage"));
 const ConfigPage = lazy(() => import("./pages/konfigurasi/ConfigPage"));
 const SapaanConfigPage = lazy(() => import("./pages/konfigurasi/SapaanConfigPage"));
+const KameraLokasiPage = lazy(() => import("./pages/KameraLokasiPage"));
 const TanyaGlobal = lazy(() => import("@/components/tanya/TanyaBluebook").then((m) => ({ default: m.TanyaGlobal })));
 const About = lazy(() => import("./pages/About"));
 const WrappedPage = lazy(() => import("./pages/WrappedPage"));
@@ -228,6 +229,9 @@ const App = () => (
             } />
             <Route path="/konfigurasi/asal-instansi" element={
               <Suspense fallback={<TablePageSkeleton />}><ConfigPage type="asal-instansi" /></Suspense>
+            } />
+            <Route path="/konfigurasi/kamera" element={
+              <Suspense fallback={<LoginLoader />}><KameraLokasiPage /></Suspense>
             } />
             <Route path="/konfigurasi/sapaan" element={
               <Suspense fallback={<GenericPageSkeleton />}><SapaanConfigPage /></Suspense>
