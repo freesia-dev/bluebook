@@ -17,12 +17,12 @@ import {
 /*  Tipe & util layout                                                        */
 /* -------------------------------------------------------------------------- */
 
-export type WidgetSize = 's' | 'm' | 'l';
+export type WidgetSize = 'xs' | 's' | 'm' | 'l';
 
 export interface WidgetDef {
   id: string;
   title: string;
-  /** Ukuran awal: s = sepertiga, m = setengah, l = selebar layar (di desktop). */
+  /** Ukuran awal: xs = seperempat, s = sepertiga, m = setengah, l = selebar layar (di desktop). */
   defaultSize: WidgetSize;
   /** Ukuran yang boleh dipilih (default semua). */
   sizes?: WidgetSize[];
@@ -43,12 +43,13 @@ interface StoredLayout {
 }
 
 const SIZE_CLASS: Record<WidgetSize, string> = {
+  xs: 'md:col-span-6 lg:col-span-3',
   s: 'md:col-span-6 lg:col-span-4',
   m: 'md:col-span-6 lg:col-span-6',
   l: 'md:col-span-12 lg:col-span-12',
 };
 
-const SIZE_LABEL: Record<WidgetSize, string> = { s: 'Kecil', m: 'Sedang', l: 'Lebar' };
+const SIZE_LABEL: Record<WidgetSize, string> = { xs: 'Mini', s: 'Kecil', m: 'Sedang', l: 'Lebar' };
 
 const defaultItems = (defs: WidgetDef[]): LayoutItem[] =>
   defs.map((d) => ({ id: d.id, size: d.defaultSize, hidden: !!d.defaultHidden }));

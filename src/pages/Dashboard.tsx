@@ -25,6 +25,10 @@ import {
 } from 'lucide-react';
 import { OjkReportDialog } from '@/components/ojk/OjkReportDialog';
 import { TombolTanya } from '@/components/tanya/TanyaBluebook';
+import {
+  WidgetArsip, WidgetATM, WidgetBaki, WidgetKabar, WidgetKol2, WidgetNPL, WidgetPantauKol2, WidgetPencairan, WidgetSlik, WidgetSurat, WidgetTanya, WidgetTugas,
+} from '@/components/dashboard/BentoWidgets';
+import { getJenisKredit } from '@/lib/supabase-store';
 import { CustomizableGrid, type WidgetDef } from '@/components/dashboard/CustomizableGrid';
 import { supabase } from '@/integrations/supabase/client';
 import { getStorageUsage } from '@/lib/storage';
@@ -175,6 +179,10 @@ const Dashboard: React.FC = () => {
     };
   }, [refetchAll, queryClient]);
 
+  // Nama jenis kredit (agenda kredit menyimpan id-nya, bukan nama)
+  const { data: daftarJenisKredit = [] } = useQuery({ queryKey: ['jenis-kredit'], queryFn: getJenisKredit, staleTime: 30 * 60 * 1000 });
+  const namaJenisKredit = useMemo(() => new Map(daftarJenisKredit.map((j: any) => [j.id, j.nama])), [daftarJenisKredit]);
+
   // Memoize computed values
   const totalAgendaKredit = useMemo(() => counts.sppk + counts.pk + counts.kkmpak, [counts]);
 
@@ -263,10 +271,26 @@ const Dashboard: React.FC = () => {
   }
 
   // Widget dashboard — susunan, ukuran & visibilitasnya bisa diatur tiap user
+  const SEMUA_UKURAN: WidgetDef['sizes'] = ['xs', 's', 'm', 'l'];
   const widgets: WidgetDef[] = [
+    // ---------------------------------------------------------- Bento
+    { id: 'b-npl', title: 'Rasio NPL', defaultSize: 'm', sizes: SEMUA_UKURAN, render: () => <WidgetNPL /> },
+    { id: 'b-tugas', title: 'Tugas hari ini', defaultSize: 'm', sizes: SEMUA_UKURAN, render: () => <WidgetTugas slikMenunggu={ojkStats.diajukan} /> },
+    { id: 'b-tanya', title: 'Tanya Bluebook', defaultSize: 'm', sizes: SEMUA_UKURAN, render: () => <WidgetTanya /> },
+    { id: 'b-baki', title: 'Baki Telihan', defaultSize: 'xs', sizes: SEMUA_UKURAN, render: () => <WidgetBaki /> },
+    { id: 'b-kol2', title: 'Kol 2 Telihan', defaultSize: 'xs', sizes: SEMUA_UKURAN, render: () => <WidgetKol2 /> },
+    { id: 'b-pencairan', title: 'Pencairan', defaultSize: 's', sizes: SEMUA_UKURAN, render: () => <WidgetPencairan /> },
+    { id: 'b-kol2-pantau', title: 'Pantauan kol 2', defaultSize: 's', sizes: SEMUA_UKURAN, render: () => <WidgetPantauKol2 /> },
+    { id: 'b-kabar', title: 'Kabar terbaru', defaultSize: 's', sizes: SEMUA_UKURAN, render: () => <WidgetKabar suratMasuk={suratMasuk as any} /> },
+    { id: 'b-slik', title: 'SLIK OJK', defaultSize: 'xs', sizes: SEMUA_UKURAN, render: () => <WidgetSlik stats={ojkStats} userName={userName} filter={ojkUserFilter} /> },
+    { id: 'b-arsip', title: 'Arsip & Khasanah', defaultSize: 'xs', sizes: SEMUA_UKURAN, render: () => <WidgetArsip /> },
+    { id: 'b-atm', title: 'ATM Telihan', defaultSize: 'xs', sizes: SEMUA_UKURAN, render: () => <WidgetATM /> },
+    { id: 'b-surat', title: 'Surat', defaultSize: 'xs', sizes: SEMUA_UKURAN, render: () => <WidgetSurat masuk={suratMasuk as any} keluar={suratKeluar as any} /> },
+    // ---------------------------------------------------------- widget lama (bisa ditampilkan lagi lewat Atur dashboard)
     {
       id: 'ringkasan',
       title: 'Ringkasan Dokumen',
+      defaultHidden: true,
       defaultSize: 'l',
       render: () => (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 content-start">
@@ -309,6 +333,7 @@ const Dashboard: React.FC = () => {
       ? ([
         {
           id: 'database',
+          defaultHidden: true,
           title: 'Penggunaan Database',
           defaultSize: 'm',
           render: () => (
@@ -352,6 +377,7 @@ const Dashboard: React.FC = () => {
         },
         {
           id: 'penyimpanan',
+          defaultHidden: true,
           title: 'Penyimpanan File',
           defaultSize: 'm',
           render: () => (
@@ -391,6 +417,7 @@ const Dashboard: React.FC = () => {
       : []),
     {
       id: 'aksi-cepat',
+      defaultHidden: true,
       title: 'Quick Actions',
       defaultSize: 'm',
       render: () => (
@@ -438,6 +465,7 @@ const Dashboard: React.FC = () => {
     },
     {
       id: 'distribusi',
+      defaultHidden: true,
       title: 'Distribusi Dokumen',
       defaultSize: 'm',
       render: () => (
@@ -475,6 +503,7 @@ const Dashboard: React.FC = () => {
     },
     {
       id: 'statistik-arsip',
+      defaultHidden: true,
       title: 'Statistik Arsip',
       defaultSize: 'l',
       render: () => (
@@ -500,6 +529,7 @@ const Dashboard: React.FC = () => {
     },
     {
       id: 'slik-ojk',
+      defaultHidden: true,
       title: 'Pengajuan SLIK OJK',
       defaultSize: 'l',
       render: () => (
@@ -566,6 +596,7 @@ const Dashboard: React.FC = () => {
     },
     {
       id: 'surat-masuk-terbaru',
+      defaultHidden: true,
       title: 'Surat Masuk Terbaru',
       defaultSize: 's',
       render: () => (
@@ -596,6 +627,7 @@ const Dashboard: React.FC = () => {
     },
     {
       id: 'surat-keluar-terbaru',
+      defaultHidden: true,
       title: 'Surat Keluar Terbaru',
       defaultSize: 's',
       render: () => (
@@ -626,6 +658,7 @@ const Dashboard: React.FC = () => {
     },
     {
       id: 'agenda-kredit-terbaru',
+      defaultHidden: true,
       title: 'Agenda Kredit Terbaru',
       defaultSize: 's',
       render: () => (
@@ -645,7 +678,7 @@ const Dashboard: React.FC = () => {
                   <div key={item.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
                     <p className="font-medium text-sm text-foreground truncate">{item.nomorSPPK}</p>
                     <p className="text-xs text-muted-foreground truncate">{item.namaDebitur}</p>
-                    <p className="text-xs text-muted-foreground">{item.jenisKredit}</p>
+                    <p className="text-xs text-muted-foreground">{namaJenisKredit.get(item.jenisKredit) ?? (/^[0-9a-f-]{36}$/i.test(item.jenisKredit || '') ? '' : item.jenisKredit)}</p>
                   </div>
                 ))
               )}
@@ -659,13 +692,13 @@ const Dashboard: React.FC = () => {
   return (
     <MainLayout>
       <CustomizableGrid
-        storageKey="dashboard"
+        storageKey="dashboard-bento"
         userId={user?.id}
         widgets={widgets}
         renderToggle={({ editing, toggle }) => (
           <PageHeader
             title="Dashboard"
-            description="Selamat datang di Bluebook Telihan - Sistem Manajemen Arsip"
+            description={`${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Selamat ${(() => { const j = new Date().getHours(); return j < 10 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam'; })()}, ${(userName || '').split(' ')[0]}`}
             actions={
               <div className="flex flex-wrap items-center gap-2">
                 <TombolTanya />
