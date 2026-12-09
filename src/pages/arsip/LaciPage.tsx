@@ -11,6 +11,8 @@ import { KembaliDialog, PinjamDialog } from '@/components/arsip/DialogAksi';
 import { CariArsip, usePintasanCari } from '@/components/arsip/CariArsip';
 import { DetailMapDialog } from '@/components/arsip/DetailMap';
 import { KAPASITAS_LACI, namaKabinet, nomor, rupiahPendek, tglPanjang, urai } from '@/lib/arsip';
+import { useJenisLaci } from '@/hooks/use-arsip';
+import { toast } from 'sonner';
 import { ArrowLeft, ArrowUpRight, ClipboardCheck, FileText, Printer, Sparkles, Undo2, Layers, Search, GitBranch } from 'lucide-react';
 
 const LaciPage: React.FC = () => {
@@ -23,6 +25,7 @@ const LaciPage: React.FC = () => {
   const [cari, setCari] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
   usePintasanCari(setCari);
+  const ubahJenis = useJenisLaci();
 
   const isi = useMemo(() => k.perLaci.get(kode) ?? [], [k.perLaci, kode]);
   const pilih = useMemo(() => {
@@ -39,6 +42,18 @@ const LaciPage: React.FC = () => {
   const u = urai(kode);
   const jenis = isi[0]?.jenis_laci ?? (u?.ruang === 'khasanah' ? 'jaminan' : 'konsumtif');
   const jenisLabel = jenis === 'produktif' ? 'Produktif' : jenis === 'jaminan' ? 'Jaminan' : 'Konsumtif';
+  const gantiJenis = async (j: 'produktif' | 'konsumtif') => {
+    if (j === jenis || isi.length === 0) return;
+    const lama = jenis;
+    try {
+      await ubahJenis.mutateAsync({ brcd: '143', kode_laci: kode, jenis: j });
+      toast.success(`${isi.length} map di laci ${kode.slice(1)} sekarang ${j === 'produktif' ? 'Produktif' : 'Konsumtif'}`, {
+        action: { label: 'Batalkan', onClick: () => ubahJenis.mutate({ brcd: '143', kode_laci: kode, jenis: lama }) },
+      });
+    } catch (e) {
+      toast.error((e as Error)?.message || 'Gagal mengganti jenis laci');
+    }
+  };
   const akad = isi.map((m) => m.tanggal_akad).filter(Boolean).sort() as string[];
   const sekitar = pilih ? isi.filter((m) => Math.abs(m.nomor_urut - pilih.nomor_urut) <= 2) : isi.slice(-5);
   const lama = pilih?.kredit === 'aktif' && pilih.debitur_id
@@ -60,6 +75,19 @@ const LaciPage: React.FC = () => {
             Laci {kode.slice(1)} <LencanaJenis jenis={jenis} />
             {isi.some((m) => m.unit === 'meranti') && <span className="text-xs rounded-full bg-secondary/20 px-2 py-0.5">Meranti</span>}
           </h1>
+          {u.ruang !== 'khasanah' && isi.length > 0 && (
+            <div className="mt-2 flex items-center gap-2 text-xs">
+              <span className="text-muted-foreground">Isi laci:</span>
+              <div className="flex rounded-lg border overflow-hidden">
+                {(['produktif', 'konsumtif'] as const).map((j) => (
+                  <button key={j} type="button" disabled={ubahJenis.isPending} onClick={() => gantiJenis(j)}
+                    className={cn('px-3 h-8 font-semibold', jenis === j ? 'bg-secondary text-secondary-foreground' : 'bg-background hover:bg-muted')}>
+                    {j === 'produktif' ? 'Produktif' : 'Konsumtif'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="text-muted-foreground text-sm mt-1">
             {namaKabinet(kode)} · {isi.length} dari {KAPASITAS_LACI} map
             {akad.length > 0 && <> · akad {tglPanjang(akad[0])} sampai {tglPanjang(akad[akad.length - 1])}</>}

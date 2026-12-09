@@ -33,6 +33,8 @@ export interface MLFRow {
   date1: string | null;
   /** Tanggal angsuran bulanan (kolom T sheet Master_Loan_Filter). Kosong untuk unggahan lama. */
   tglbyrak: string | null;
+  /** Nomor CIF (kolom L0FISN). Kosong untuk unggahan sebelum Des 2026. */
+  l0fisn?: string | null;
 }
 
 export const useMLFUploads = () => {

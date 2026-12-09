@@ -20,6 +20,8 @@ export interface RekeningMaster {
   produk: string | null;
   status: 'aktif' | 'lunas';
   terakhir_lihat: string | null;
+  /** Nomor CIF (L0FISN). Kosong kalau MLF-nya diunggah sebelum CIF ikut tersimpan. */
+  cif?: string | null;
 }
 
 export type UnitLaci = 'telihan' | 'meranti';
@@ -114,6 +116,8 @@ export interface DebiturArsip {
   nama: string;
   nama_kunci: string;
   nik: string | null;
+  /** Nomor CIF — pengikat utama satu orang. */
+  cif?: string | null;
   catatan: string | null;
   created_at: string;
 }
@@ -142,7 +146,32 @@ export type BerkasBaru = Omit<BerkasArsip, 'id' | 'created_at' | 'kode_map' | 'd
  * - { id } untuk debitur yang sudah ada,
  * - { baru: nama } untuk membuat debitur baru dengan nama itu.
  */
-export type PilihanDebitur = { id: string } | { baru: string };
+export type PilihanDebitur = { id: string; cif?: string | null } | { baru: string; cif?: string | null };
+
+/** CIF dirapikan: spasi/titik dibuang. Kosong → null. */
+export const rapikanCif = (s: string | null | undefined): string | null => {
+  const t = (s ?? '').replace(/[\s.\-]/g, '').trim();
+  return t ? t : null;
+};
+
+/** Tulis CIF ke debitur yang belum punya. Diam saja kalau kolomnya belum ada (SQL belum dijalankan). */
+const isiCifDebitur = async (id: string, cif: string | null | undefined) => {
+  const c = rapikanCif(cif);
+  if (!c) return;
+  await (supabase as any).from('arsip_debitur').update({ cif: c }).eq('id', id).is('cif', null);
+};
+
+const buatDebitur = async (brcd: string, nama: string, cif: string | null | undefined, userId: string | null) => {
+  const c = rapikanCif(cif);
+  const dasar = { brcd, nama, nama_kunci: samakanNama(nama), dibuat_oleh: userId };
+  let res = await (supabase as any).from('arsip_debitur').insert(c ? { ...dasar, cif: c } : dasar).select().single();
+  // kolom cif belum ada → simpan tanpa CIF dulu
+  if (res.error && c && /cif/i.test(res.error.message || '')) {
+    res = await (supabase as any).from('arsip_debitur').insert(dasar).select().single();
+  }
+  if (res.error) throw res.error;
+  return (res.data as DebiturArsip).id;
+};
 
 export const useSimpanBerkas = () => {
   const qc = useQueryClient();
@@ -152,14 +181,9 @@ export const useSimpanBerkas = () => {
       let debiturId: string;
       if ('id' in debitur) {
         debiturId = debitur.id;
+        await isiCifDebitur(debiturId, debitur.cif);
       } else {
-        const { data: d, error: e1 } = await (supabase as any)
-          .from('arsip_debitur')
-          .insert({ brcd: baris.brcd, nama: debitur.baru, nama_kunci: samakanNama(debitur.baru), dibuat_oleh: user?.id ?? null })
-          .select()
-          .single();
-        if (e1) throw e1;
-        debiturId = (d as DebiturArsip).id;
+        debiturId = await buatDebitur(baris.brcd, debitur.baru, debitur.cif, user?.id ?? null);
       }
       const { data, error } = await (supabase as any)
         .from('arsip_berkas')
@@ -185,14 +209,9 @@ export const useTautkanDebitur = () => {
       let debiturId: string;
       if ('id' in debitur) {
         debiturId = debitur.id;
+        await isiCifDebitur(debiturId, debitur.cif);
       } else {
-        const { data: d, error: e1 } = await (supabase as any)
-          .from('arsip_debitur')
-          .insert({ brcd: berkas.brcd, nama: debitur.baru, nama_kunci: samakanNama(debitur.baru), dibuat_oleh: user?.id ?? null })
-          .select()
-          .single();
-        if (e1) throw e1;
-        debiturId = (d as DebiturArsip).id;
+        debiturId = await buatDebitur(berkas.brcd, debitur.baru, debitur.cif, user?.id ?? null);
       }
       const { error } = await (supabase as any)
         .from('arsip_berkas')
@@ -222,6 +241,30 @@ export const useUnitLaci = () => {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['arsip-berkas'] }),
   });
+};
+
+/** Ganti jenis isi satu laci (produktif/konsumtif) untuk semua map di dalamnya. */
+export const useJenisLaci = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ brcd, kode_laci, jenis }: { brcd: string; kode_laci: string; jenis: BerkasArsip['jenis_laci'] }) => {
+      const { error } = await (supabase as any)
+        .from('arsip_berkas')
+        .update({ jenis_laci: jenis })
+        .eq('brcd', brcd)
+        .eq('kode_laci', kode_laci);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['arsip-berkas'] }),
+  });
+};
+
+/** Isi CIF debitur arsip dari MLF dan gabungkan debitur yang CIF-nya sama. */
+export const sinkronCif = async (brcd: string = BRCD_TELIHAN): Promise<{ diisi: number; digabung: number } | null> => {
+  const { data, error } = await (supabase as any).rpc('arsip_sinkron_cif', { p_brcd: brcd });
+  if (error) return null;
+  const baris = Array.isArray(data) ? data[0] : data;
+  return baris ? { diisi: Number(baris.diisi) || 0, digabung: Number(baris.digabung) || 0 } : null;
 };
 
 /** Balik nomor urut satu laci — untuk laci yang terlanjur dinomori dari depan. */
@@ -271,12 +314,19 @@ export const cariTopUp = (
   semua: RekeningMaster[],
 ): RekeningMaster | null => {
   const nama = samakanNama(rek.nama_debitur);
-  if (!nama) return null;
+  const cif = rapikanCif(rek.cif);
+  if (!nama && !cif) return null;
+  const orangSama = (r: RekeningMaster) => {
+    const c = rapikanCif(r.cif);
+    // kalau dua-duanya punya CIF, CIF yang menentukan; kalau tidak, nama
+    if (cif && c) return c === cif;
+    return !!nama && samakanNama(r.nama_debitur) === nama;
+  };
   const kandidat = semua.filter(
     (r) =>
       r.no_rekening !== rek.no_rekening &&
       r.status === 'aktif' &&
-      samakanNama(r.nama_debitur) === nama &&
+      orangSama(r) &&
       (r.tanggal_akad || '') > (rek.tanggal_akad || ''),
   );
   if (kandidat.length === 0) return null;
@@ -296,7 +346,9 @@ export const cariRekening = (
     const nama = samakanNama(r.nama_debitur);
     const pk = (r.nomor_pk || '').toUpperCase();
     const rek = (r.no_rekening || '').toUpperCase();
+    const cif = rapikanCif(r.cif) || '';
     if (nama === qNama) return 0;
+    if (cif && cif === rapikanCif(q)) return 0;
     if (pk.startsWith(q) || rek.startsWith(q)) return 1;
     if (nama.startsWith(qNama)) return 2;
     if (nama.includes(qNama)) return 3;
@@ -342,6 +394,7 @@ export const riwayatDebitur = (
 ): BarisRiwayat[] => {
   const maps = berkas.filter((b) => b.debitur_id === debitur.id);
   const kunciNama = new Set([debitur.nama_kunci, ...maps.map((m) => samakanNama(m.nama_debitur))].filter(Boolean));
+  const cifDeb = rapikanCif(debitur.cif);
   const rekDiMap = new Set(maps.map((m) => m.no_rekening).filter(Boolean) as string[]);
   const masterPerRek = new Map(master.map((r) => [r.no_rekening, r]));
   // rekening yang sudah punya map di laci lain milik debitur lain tidak ikut
@@ -365,7 +418,10 @@ export const riwayatDebitur = (
   });
   master.forEach((r) => {
     if (rekDiMap.has(r.no_rekening) || rekDiMapLain.has(r.no_rekening)) return;
-    if (!kunciNama.has(samakanNama(r.nama_debitur))) return;
+    const c = rapikanCif(r.cif);
+    if (cifDeb && c) {
+      if (c !== cifDeb) return; // nama sama tapi orangnya lain
+    } else if (!kunciNama.has(samakanNama(r.nama_debitur))) return;
     baris.push({
       kunci: r.no_rekening,
       nama: r.nama_debitur,
@@ -379,6 +435,25 @@ export const riwayatDebitur = (
     });
   });
   return baris.sort((a, b) => (a.tanggal_akad || '0000').localeCompare(b.tanggal_akad || '0000'));
+};
+
+/**
+ * Debitur untuk satu rekening MLF: CIF sama lebih dulu; kalau tidak ada, nama
+ * persis sama — asal debitur itu belum punya CIF lain (nama kembar).
+ */
+export const debiturUntuk = (
+  nama: string,
+  cif: string | null | undefined,
+  daftar: DebiturArsip[],
+): DebiturArsip | null => {
+  const c = rapikanCif(cif);
+  if (c) {
+    const persis = daftar.find((d) => rapikanCif(d.cif) === c);
+    if (persis) return persis;
+  }
+  const k = samakanNama(nama);
+  if (!k) return null;
+  return daftar.find((d) => d.nama_kunci === k && (!c || !rapikanCif(d.cif))) ?? null;
 };
 
 /** Debitur yang paling mungkin sama orangnya dengan nama ini (nama kunci persis sama). */
@@ -398,6 +473,10 @@ export interface SaranDebitur {
   debitur: DebiturArsip | null;
   rekening: RekeningMaster[];
   persis: boolean;
+  /** CIF orang ini, kalau diketahui */
+  cif: string | null;
+  /** cocok karena CIF yang diketik sama */
+  cifCocok: boolean;
 }
 
 export const saranDebitur = (
@@ -405,26 +484,41 @@ export const saranDebitur = (
   daftar: DebiturArsip[],
   master: RekeningMaster[],
   batas = 6,
+  cifKetik?: string | null,
 ): SaranDebitur[] => {
   const q = samakanNama(nama);
-  if (q.length < 3) return [];
-  const kata = q.split(' ');
-  const mirip = (k: string) => k === q || k.includes(q) || q.includes(k) || kata.every((w) => k.includes(w));
+  const cq = rapikanCif(cifKetik);
+  if (q.length < 3 && !cq) return [];
+  const kata = q.split(' ').filter(Boolean);
+  const mirip = (k: string) => q.length >= 3 && (k === q || k.includes(q) || q.includes(k) || kata.every((w) => k.includes(w)));
+  // satu orang = satu CIF; tanpa CIF, satu nama kunci
+  const kunciDari = (cif: string | null, k: string) => (cif ? `cif:${cif}` : `nama:${k}`);
   const peta = new Map<string, SaranDebitur>();
   daftar.forEach((d) => {
-    if (!mirip(d.nama_kunci)) return;
-    peta.set(d.nama_kunci, { kunci: d.nama_kunci, nama: d.nama, debitur: d, rekening: [], persis: d.nama_kunci === q });
+    const c = rapikanCif(d.cif);
+    const cocok = !!cq && c === cq;
+    if (!cocok && !mirip(d.nama_kunci)) return;
+    const kunci = kunciDari(c, d.nama_kunci);
+    peta.set(kunci, { kunci, nama: d.nama, debitur: d, rekening: [], persis: d.nama_kunci === q || cocok, cif: c, cifCocok: cocok });
   });
   master.forEach((r) => {
     const k = samakanNama(r.nama_debitur);
-    if (!k || !mirip(k)) return;
-    const ada = peta.get(k) ?? { kunci: k, nama: r.nama_debitur, debitur: null, rekening: [], persis: k === q };
+    const c = rapikanCif(r.cif);
+    const cocok = !!cq && c === cq;
+    if (!k || (!cocok && !mirip(k))) return;
+    let kunci = kunciDari(c, k);
+    // rekening ber-CIF yang debiturnya masih tanpa CIF tapi namanya sama → gabung ke situ
+    if (c && !peta.has(kunci) && peta.has(`nama:${k}`)) kunci = `nama:${k}`;
+    const ada = peta.get(kunci) ?? { kunci, nama: r.nama_debitur, debitur: null, rekening: [], persis: k === q || cocok, cif: c, cifCocok: cocok };
+    if (cocok) { ada.cifCocok = true; ada.persis = true; }
+    if (!ada.cif && c) ada.cif = c;
     ada.rekening.push(r);
-    peta.set(k, ada);
+    peta.set(kunci, ada);
   });
   return [...peta.values()]
     .sort((a, b) =>
-      Number(b.persis) - Number(a.persis)
+      Number(b.cifCocok) - Number(a.cifCocok)
+      || Number(b.persis) - Number(a.persis)
       || b.rekening.filter((r) => r.status === 'aktif').length - a.rekening.filter((r) => r.status === 'aktif').length
       || a.nama.localeCompare(b.nama))
     .slice(0, batas);

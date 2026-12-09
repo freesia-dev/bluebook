@@ -10,8 +10,8 @@ import { cn } from '@/lib/utils';
 import { fmtIDR } from '@/lib/mlf-utils';
 import {
   useArsipMaster, useBerkasArsip, useSimpanBerkas, useHapusBerkas,
-  useDebiturArsip, useUnitLaci, useBalikUrutan,
-  cariRekening, cariTopUp, samakanNama, unitRekening, debiturSeNama, saranDebitur,
+  useDebiturArsip, useUnitLaci, useBalikUrutan, useJenisLaci,
+  cariRekening, cariTopUp, samakanNama, unitRekening, debiturUntuk, saranDebitur, rapikanCif,
   type RekeningMaster, type BerkasArsip, type DebiturArsip, type UnitLaci, type PilihanDebitur,
 } from '@/hooks/use-arsip';
 import { RiwayatDebiturDialog } from './RiwayatDebiturDialog';
@@ -76,6 +76,7 @@ const SortirBerkasPage: React.FC = () => {
   const simpan = useSimpanBerkas();
   const hapus = useHapusBerkas();
   const ubahUnit = useUnitLaci();
+  const ubahJenis = useJenisLaci();
   const balik = useBalikUrutan();
   const [lihatRiwayat, setLihatRiwayat] = useState<DebiturArsip | null>(null);
 
@@ -89,6 +90,7 @@ const SortirBerkasPage: React.FC = () => {
   const [namaManual, setNamaManual] = useState('');
   const [pkManual, setPkManual] = useState('');
   const [akadManual, setAkadManual] = useState('');
+  const [cifManual, setCifManual] = useState('');
   const [statusManual, setStatusManual] = useState<'lunas' | 'tidak_dikenali'>('lunas');
   /** kunci saran yang dipilih, atau 'baru' untuk debitur baru */
   const [sambungKe, setSambungKe] = useState<string | null>(null);
@@ -104,11 +106,6 @@ const SortirBerkasPage: React.FC = () => {
     else setJenis(ruang === 'khasanah' ? 'jaminan' : 'produktif');
   }, [kodeLaci, ruang]);
 
-  const gantiJenis = (j: JenisLaci) => {
-    setJenis(j);
-    tulisLokal(kunciJenis(kodeLaci), j);
-  };
-
   const isiLaci = useMemo(
     () => berkas.filter((b) => b.kode_laci === kodeLaci).sort((a, b) => a.nomor_urut - b.nomor_urut),
     [berkas, kodeLaci],
@@ -121,6 +118,36 @@ const SortirBerkasPage: React.FC = () => {
     setUnitLokal((bacaLokal(kunciUnit(kodeLaci)) as UnitLaci | null) || 'telihan');
   }, [kodeLaci]);
   const unitLaci: UnitLaci = isiLaci[0]?.unit ?? unitLokal;
+
+  // Laci yang sudah berisi: jenisnya dibaca dari map di dalamnya (sama di semua HP).
+  const jenisTersimpan = isiLaci[0]?.jenis_laci as JenisLaci | undefined;
+  useEffect(() => {
+    if (jenisTersimpan) setJenis(jenisTersimpan);
+  }, [jenisTersimpan]);
+
+  const gantiJenis = async (j: JenisLaci) => {
+    const lama = jenis;
+    setJenis(j);
+    tulisLokal(kunciJenis(kodeLaci), j);
+    const perluDiubah = isiLaci.filter((b) => b.jenis_laci !== j).length;
+    if (perluDiubah === 0) return;
+    try {
+      await ubahJenis.mutateAsync({ brcd: '143', kode_laci: kodeLaci, jenis: j });
+      toast.success(`${isiLaci.length} map di ${kodeLaci} sekarang ${JENIS_LABEL[j]}`, {
+        action: {
+          label: 'Batalkan',
+          onClick: () => {
+            setJenis(lama);
+            tulisLokal(kunciJenis(kodeLaci), lama);
+            ubahJenis.mutate({ brcd: '143', kode_laci: kodeLaci, jenis: lama });
+          },
+        },
+      });
+    } catch (e) {
+      setJenis(lama);
+      toast.error((e as Error)?.message || 'Gagal mengganti jenis laci');
+    }
+  };
 
   const gantiUnit = async (u: UnitLaci) => {
     if (u === unitLaci) return;
@@ -165,12 +192,14 @@ const SortirBerkasPage: React.FC = () => {
   };
 
   const saran = useMemo(
-    () => (formManual ? saranDebitur(namaManual, daftarDebitur, master) : []),
-    [formManual, namaManual, daftarDebitur, master],
+    () => (formManual ? saranDebitur(namaManual, daftarDebitur, master, 6, cifManual) : []),
+    [formManual, namaManual, cifManual, daftarDebitur, master],
   );
   // pilihan sambungan default: nama yang persis sama, kalau ada
   useEffect(() => {
     setSambungKe((lama) => {
+      const cocokCif = saran.find((x) => x.cifCocok);
+      if (cocokCif) return cocokCif.kunci;
       if (lama && (lama === 'baru' || saran.some((x) => x.kunci === lama))) return lama;
       return saran.find((x) => x.persis)?.kunci ?? (namaManual.trim() ? 'baru' : null);
     });
@@ -210,8 +239,13 @@ const SortirBerkasPage: React.FC = () => {
   /** kredit lain atas nama yang sama, untuk ditampilkan sebagai riwayat singkat */
   const kreditLain = (r: RekeningMaster) => {
     const k = samakanNama(r.nama_debitur);
+    const c = rapikanCif(r.cif);
+    const orangSama = (x: RekeningMaster) => {
+      const cx = rapikanCif(x.cif);
+      return c && cx ? cx === c : samakanNama(x.nama_debitur) === k;
+    };
     return master
-      .filter((x) => x.no_rekening !== r.no_rekening && samakanNama(x.nama_debitur) === k)
+      .filter((x) => x.no_rekening !== r.no_rekening && orangSama(x))
       .sort((a, b) => (a.tanggal_akad || '').localeCompare(b.tanggal_akad || ''));
   };
 
@@ -222,8 +256,9 @@ const SortirBerkasPage: React.FC = () => {
       return;
     }
     try {
-      const d = debiturSeNama(r.nama_debitur, daftarDebitur);
-      await simpan.mutateAsync({ debitur: d ? { id: d.id } : { baru: r.nama_debitur }, baris: {
+      const d = debiturUntuk(r.nama_debitur, r.cif, daftarDebitur);
+      const lewatCif = !!d && !!rapikanCif(r.cif) && rapikanCif(d.cif) === rapikanCif(r.cif);
+      await simpan.mutateAsync({ debitur: d ? { id: d.id, cif: r.cif } : { baru: r.nama_debitur, cif: r.cif }, baris: {
         brcd: '143',
         kode_laci: kodeLaci,
         nomor_urut: urutBerikutnya,
@@ -243,7 +278,11 @@ const SortirBerkasPage: React.FC = () => {
       const lama = d ? berkas.filter((b) => b.debitur_id === d.id).length : 0;
       toast.success(
         `${nomor(urutBerikutnya)} · ${r.nama_debitur}`,
-        lama > 0 ? { description: `Tersambung ke riwayat debitur ini (${lama} map lain).` } : undefined,
+        lama > 0
+          ? { description: lewatCif
+              ? `Tersambung lewat CIF ${rapikanCif(r.cif)} ke ${d!.nama} (${lama} map lain).`
+              : `Tersambung ke riwayat debitur ini (${lama} map lain).` }
+          : undefined,
       );
       setKata('');
       setUrutManual(null);
@@ -257,9 +296,10 @@ const SortirBerkasPage: React.FC = () => {
     const nama = namaManual.trim().toUpperCase();
     if (!nama) return;
     const pilihan = saran.find((x) => x.kunci === sambungKe);
+    const cif = rapikanCif(cifManual) ?? pilihan?.cif ?? null;
     const debitur: PilihanDebitur = pilihan
-      ? (pilihan.debitur ? { id: pilihan.debitur.id } : { baru: pilihan.nama })
-      : { baru: nama };
+      ? (pilihan.debitur ? { id: pilihan.debitur.id, cif } : { baru: pilihan.nama, cif })
+      : { baru: nama, cif };
     try {
       await simpan.mutateAsync({ debitur, baris: {
         brcd: '143',
@@ -276,15 +316,19 @@ const SortirBerkasPage: React.FC = () => {
         jenis_kredit: null,
         status_kredit: statusManual,
         sumber: 'manual',
-        catatan: 'tidak ada di MLF (dicatat dari sampul map)',
+        catatan: statusManual === 'tidak_dikenali'
+          ? 'ragu — perlu dicek (dicatat dari sampul map)'
+          : 'tidak ada di MLF (dicatat dari sampul map)',
       } });
       toast.success(
         `${nomor(urutBerikutnya)} · ${nama}`,
-        { description: pilihan ? `Tersambung ke riwayat ${pilihan.nama}.` : 'Dicatat sebagai debitur baru.' },
+        { description: (pilihan ? `Tersambung ke riwayat ${pilihan.nama}` : 'Dicatat sebagai debitur baru')
+            + (cif ? ` · CIF ${cif}.` : ' · belum terkunci CIF.') },
       );
       setNamaManual('');
       setPkManual('');
       setAkadManual('');
+      setCifManual('');
       setSambungKe(null);
       setFormManual(false);
       setUrutManual(null);
@@ -307,6 +351,11 @@ const SortirBerkasPage: React.FC = () => {
 
   const jumlahTercatat = berkas.length;
   const belumDikenali = berkas.filter((b) => b.status_kredit === 'tidak_dikenali').length;
+  const terkunciCif = berkas.filter((b) => {
+    const d = b.debitur_id ? debiturPerId.get(b.debitur_id) : undefined;
+    return !!rapikanCif(d?.cif);
+  }).length;
+  const adaCif = daftarDebitur.some((d) => !!rapikanCif(d.cif));
 
   const bukaRiwayat = (b: BerkasArsip) => {
     const d = b.debitur_id ? debiturPerId.get(b.debitur_id) : undefined;
@@ -324,9 +373,14 @@ const SortirBerkasPage: React.FC = () => {
             <Badge variant="outline" className="h-9 px-3 text-sm">
               {jumlahTercatat} map tercatat
             </Badge>
+            {adaCif && (
+              <Badge variant="outline" className="h-9 px-3 text-sm border-primary/30 text-primary">
+                {terkunciCif} terkunci CIF · {jumlahTercatat - terkunciCif} lewat nama
+              </Badge>
+            )}
             {belumDikenali > 0 && (
               <Badge className="h-9 px-3 text-sm bg-warning/15 text-warning-foreground border-0">
-                {belumDikenali} perlu ditinjau
+                {belumDikenali} ragu / perlu dicek
               </Badge>
             )}
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={muatMaster}>
@@ -400,6 +454,7 @@ const SortirBerkasPage: React.FC = () => {
                   <button
                     key={j}
                     onClick={() => gantiJenis(j)}
+                    disabled={ubahJenis.isPending}
                     className={cn(
                       'px-3 h-10 text-xs font-semibold transition-colors',
                       jenis === j ? 'bg-secondary text-secondary-foreground' : 'bg-background hover:bg-muted',
@@ -479,7 +534,7 @@ const SortirBerkasPage: React.FC = () => {
       {/* ------------------------------------------------------ kotak pencarian */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr] items-start">
         <div className="space-y-4">
-          <Card className="sticky top-2 z-10">
+          <Card className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-10">
             <CardContent className="p-4 space-y-3">
               <div className="flex items-center gap-3">
                 <div className="shrink-0">
@@ -536,6 +591,13 @@ const SortirBerkasPage: React.FC = () => {
                     className="h-11"
                     autoFocus
                   />
+                  <Input
+                    value={cifManual}
+                    onChange={(e) => setCifManual(e.target.value)}
+                    placeholder="CIF (kalau tertulis di map)"
+                    inputMode="numeric"
+                    className="h-10 font-mono text-sm"
+                  />
                   <div className="grid grid-cols-2 gap-2">
                     <Input
                       value={pkManual}
@@ -554,7 +616,7 @@ const SortirBerkasPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Label className="text-xs text-muted-foreground">Status</Label>
                     <div className="flex rounded-lg border overflow-hidden">
-                      {([['lunas', 'Sudah lunas'], ['tidak_dikenali', 'Belum tahu']] as const).map(([v, l]) => (
+                      {([['lunas', 'Sudah lunas'], ['tidak_dikenali', 'Ragu / perlu dicek']] as const).map(([v, l]) => (
                         <button
                           key={v}
                           onClick={() => setStatusManual(v)}
@@ -569,7 +631,7 @@ const SortirBerkasPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {namaManual.trim().length >= 3 && (
+                  {(namaManual.trim().length >= 3 || !!rapikanCif(cifManual)) && (
                     <div className="space-y-1.5">
                       <div className="text-xs font-semibold">Sambungkan ke riwayat</div>
                       {saran.map((x) => {
@@ -584,7 +646,11 @@ const SortirBerkasPage: React.FC = () => {
                               sambungKe === x.kunci ? 'border-primary bg-accent' : 'hover:bg-muted',
                             )}
                           >
-                            <div className="font-medium">{x.nama}</div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-medium">{x.nama}</span>
+                              {x.cifCocok && <Badge className="text-[10px] bg-success/15 text-success border-0">CIF cocok</Badge>}
+                              {x.cif && <span className="font-mono text-[10px] text-primary">CIF {x.cif}</span>}
+                            </div>
                             <div className="text-[11px] text-muted-foreground">
                               {[
                                 aktif > 0 && `${aktif} kredit aktif`,
@@ -667,6 +733,9 @@ const SortirBerkasPage: React.FC = () => {
                           {unitR === 'meranti' && (
                             <Badge className="text-[10px] bg-secondary text-secondary-foreground border-0">Meranti</Badge>
                           )}
+                          {r.cif && (
+                            <Badge variant="outline" className="text-[10px] font-mono text-primary border-primary/30">CIF {r.cif}</Badge>
+                          )}
                         </div>
                         <div className="mt-1 text-xs text-muted-foreground font-mono">
                           {r.nomor_pk || '(tanpa nomor PK)'}
@@ -691,7 +760,7 @@ const SortirBerkasPage: React.FC = () => {
 
                         {lain.length > 0 && (
                           <div className="mt-2 text-[11px] text-muted-foreground space-y-0.5">
-                            <div className="font-semibold text-foreground/80">Riwayat nama ini:</div>
+                            <div className="font-semibold text-foreground/80">{r.cif ? 'Kredit lain CIF ini:' : 'Riwayat nama ini:'}</div>
                             {lain.slice(0, 3).map((x) => {
                               const m = sudahMasuk.get(x.no_rekening);
                               return (
