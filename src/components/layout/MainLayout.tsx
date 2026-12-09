@@ -97,7 +97,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
 
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-clip">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -106,11 +106,11 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       
       {/* Header with menu button */}
       <header className={cn(
-        "fixed top-0 right-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border px-4 py-3 flex items-center justify-between transition-all duration-300",
+        "fixed top-0 right-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border px-2 sm:px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] flex items-center justify-between gap-2 transition-all duration-300",
         // Di HP sidebar berupa panel melayang, jadi header tidak ikut bergeser
         sidebarOpen ? "left-0 lg:left-64" : "left-0 lg:left-[76px]"
       )}>
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           <Button 
             variant="ghost" 
             size="icon"
@@ -140,8 +140,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           <HeaderBreadcrumb />
         </div>
 
-        <div className="flex items-center gap-2">
-          <span data-tur="presence">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <span data-tur="presence" className="hidden sm:inline-flex">
             <SilentBoundary name="presence-bar"><PresenceBar /></SilentBoundary>
           </span>
           <span data-tur="cari">
@@ -150,7 +150,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           <span data-tur="notifikasi">
             <NotificationBell />
           </span>
-          <span data-tur="tampilan" className="flex items-center gap-2">
+          <span data-tur="tampilan" className="flex items-center gap-1 sm:gap-2">
             <FontSizeToggle />
             <ThemeToggle />
           </span>
@@ -159,10 +159,10 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
 
       {/* Main Content - shifts when sidebar is open on desktop */}
       <main className={cn(
-        "min-h-screen pt-16 transition-all duration-300",
+        "min-h-screen min-w-0 overflow-x-clip pt-[calc(4rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] transition-all duration-300",
         sidebarOpen ? "lg:ml-64" : "ml-0 lg:ml-[76px]"
       )}>
-        <div className="p-4 md:p-6">
+        <div className="min-w-0 px-3 py-4 sm:p-4 md:p-6">
           {isDemo && (
             <Alert className="mb-4 border-amber-500/50 bg-amber-500/10">
               <Eye className="h-4 w-4 text-amber-500" />

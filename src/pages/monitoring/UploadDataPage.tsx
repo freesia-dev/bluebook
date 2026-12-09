@@ -8,6 +8,7 @@ import { Upload, FileSpreadsheet, Calendar, Loader2, CheckCircle2, Trash2, Alert
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useMLFUploads } from '@/hooks/use-mlf-data';
+import { sinkronCif } from '@/hooks/use-arsip';
 import { parseDateFromFilename, fmtNum } from '@/lib/mlf-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
@@ -80,6 +81,7 @@ export const UploadMLFPanel: React.FC = () => {
         group1: findIdx('group1', 'GROUP1'),
         group2: findIdx('group2', 'GROUP2'),
         l0usid: findIdx('L0USID'),
+        l0fisn: findIdx('L0FISN', 'CIF', 'CIFNO', 'NOCIF'),
         date: findIdx('DATE', 'TGL', 'TANGGAL', 'STARTDATE', 'TGLMULAI'),
         date1: findIdx('DATE1'),
         // T = index 19 (0-indexed) — fallback kalau headernya tidak terbaca
@@ -154,19 +156,43 @@ export const UploadMLFPanel: React.FC = () => {
         date: toDateISO(at(row, idx.date)),
         date1: toDateISO(at(row, idx.date1)),
         tglbyrak: toDateISO(at(row, idx.tglbyrak)),
+        l0fisn: toStr(at(row, idx.l0fisn)),
       }));
+      const adaCif = idx.l0fisn >= 0;
 
       // Batch insert
       const CHUNK = 500;
+      let simpanCif = adaCif;
       setProgress({ current: 0, total: mapped.length });
       for (let i = 0; i < mapped.length; i += CHUNK) {
-        const slice = mapped.slice(i, i + CHUNK);
-        const { error } = await (supabase as any).from('mlf_data').insert(slice);
+        let slice: Record<string, unknown>[] = mapped.slice(i, i + CHUNK);
+        if (!simpanCif) slice = slice.map(({ l0fisn: _abaikan, ...lain }) => lain);
+        let { error } = await (supabase as any).from('mlf_data').insert(slice);
+        // kolom l0fisn belum ada di database (SQL CIF belum dijalankan) → simpan tanpa CIF
+        if (error && simpanCif && /l0fisn/i.test(error.message || '')) {
+          simpanCif = false;
+          slice = slice.map(({ l0fisn: _abaikan, ...lain }) => lain);
+          ({ error } = await (supabase as any).from('mlf_data').insert(slice));
+        }
         if (error) throw error;
         setProgress({ current: Math.min(i + CHUNK, mapped.length), total: mapped.length });
       }
 
-      setLastResult(`Berhasil mengunggah ${mapped.length.toLocaleString('id-ID')} baris untuk tanggal ${jobdate}.`);
+      let catatanCif = '';
+      if (!adaCif) catatanCif = ' Kolom L0FISN (CIF) tidak ditemukan di file ini.';
+      else if (!simpanCif) catatanCif = ' CIF belum tersimpan — jalankan SQL 2026-12-09_arsip_cif.sql dulu.';
+      else {
+        const jmlCif = mapped.filter((m) => m.l0fisn).length;
+        const sinkron = await sinkronCif('143');
+        catatanCif = ` ${fmtNum(jmlCif)} rekening ber-CIF.`;
+        if (sinkron) {
+          catatanCif += ` Arsip: ${fmtNum(sinkron.diisi)} debitur mendapat CIF, ${fmtNum(sinkron.digabung)} map pindah karena debitur dobel digabung.`;
+          queryClient.invalidateQueries({ queryKey: ['arsip-debitur'] });
+          queryClient.invalidateQueries({ queryKey: ['arsip-berkas'] });
+          queryClient.invalidateQueries({ queryKey: ['arsip-master'] });
+        }
+      }
+      setLastResult(`Berhasil mengunggah ${mapped.length.toLocaleString('id-ID')} baris untuk tanggal ${jobdate}.${catatanCif}`);
       toast({ title: 'Upload Berhasil', description: `${mapped.length} baris data tersimpan.` });
       queryClient.invalidateQueries({ queryKey: ['mlf-uploads'] });
       refetch();

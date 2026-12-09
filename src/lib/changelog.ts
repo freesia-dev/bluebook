@@ -17,6 +17,17 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-09-arsip-cif',
+    tanggal: '2026-12-09',
+    judul: 'Arsip berkas tersambung lewat CIF, ubah jenis laci, tampilan HP lebih pas',
+    poin: [
+      'Upload MLF sekarang ikut menyimpan nomor CIF (kolom L0FISN). Map di laci disambungkan ke debitur lewat CIF, jadi ejaan nama yang beda tetap jadi satu orang dan nama kembar tidak tercampur.',
+      'Sortir Berkas: CIF tampil di hasil cari, bisa mencari pakai nomor CIF, dan map lunas yang tidak ada di MLF bisa diberi CIF dari sampul map. Map ragu ditandai "perlu dicek".',
+      'Jenis laci (produktif/konsumtif) bisa diubah kapan saja — semua map di laci ikut berubah, dan bisa dibatalkan.',
+      'Tampilan di HP dan aplikasi PWA tidak lagi terpotong: kepala halaman memberi ruang untuk status bar, pop up muat di layar dan bisa digulir.',
+    ],
+  },
+  {
     id: '2026-11-27-tanya-bluebook',
     tanggal: '2026-11-27',
     judul: 'Tanya Bluebook! dan pengaturan layar sapaan',

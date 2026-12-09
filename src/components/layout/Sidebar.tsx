@@ -475,7 +475,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onHoverChange
         onMouseEnter={() => onHoverChange?.(true)}
         onMouseLeave={() => onHoverChange?.(false)}
         className={cn(
-        "fixed left-0 top-0 z-50 h-screen sidebar-glass",
+        "fixed left-0 top-0 z-50 h-screen h-[100dvh] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sidebar-glass",
         "transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         isOpen ? "w-64 translate-x-0" : "w-64 -translate-x-full lg:w-[76px] lg:translate-x-0"
       )}>
