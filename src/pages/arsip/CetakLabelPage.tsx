@@ -8,16 +8,18 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useArsipKonteks } from '@/hooks/use-arsip-konteks';
-import { LabelLaci, LabelMap } from '@/components/arsip/Label';
+import { LabelLaci, LabelLaciBesar, LabelMap, LabelPaket } from '@/components/arsip/Label';
 import { KABINET, LACI_PER_KABINET, kodeLaci, nomor, type Ruang } from '@/lib/arsip';
 import { Printer, ArrowLeft } from 'lucide-react';
 import '@/components/arsip/arsip.css';
 
-type Tata = 'a4' | 'gulung';
+type Tata = 'paket' | 'a4' | 'gulung';
 
 /**
- * Cetak label QR untuk map dan muka laci. Dua tata letak: lembar A4
- * (3 kolom × 9 baris label 62×29 mm) atau gulungan printer label 62 mm.
+ * Cetak label QR untuk map dan muka laci. Tiga tata letak:
+ * - paket: kertas stiker A4 polos, tiap map dapat stiker QR + tab lipat (12 map/lembar);
+ * - a4: lembar label 3 × 9 (62 × 29 mm), QR saja;
+ * - gulung: printer label 62 mm.
  */
 const CetakLabelPage: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +29,7 @@ const CetakLabelPage: React.FC = () => {
   const [laci, setLaci] = useState<string[]>(sp.get('laci') ? [sp.get('laci')!] : []);
   const [denganLaci, setDenganLaci] = useState(!!sp.get('laci'));
   const [denganMap, setDenganMap] = useState(true);
-  const [tata, setTata] = useState<Tata>('a4');
+  const [tata, setTata] = useState<Tata>('paket');
   const mapTunggal = sp.get('map');
 
   const maps = useMemo(() => {
@@ -43,9 +45,11 @@ const CetakLabelPage: React.FC = () => {
   // ukuran halaman ikut tata letak yang dipilih
   useEffect(() => {
     const el = document.createElement('style');
-    el.textContent = tata === 'a4'
-      ? '@page { size: A4 portrait; margin: 8mm 6mm; }'
-      : '@page { size: 62mm 29mm; margin: 0; }';
+    el.textContent = tata === 'gulung'
+      ? '@page { size: 62mm 29mm; margin: 0; }'
+      : tata === 'paket'
+        ? '@page { size: A4 portrait; margin: 7mm 6mm; }'
+        : '@page { size: A4 portrait; margin: 8mm 6mm; }';
     document.head.appendChild(el);
     return () => { el.remove(); };
   }, [tata]);
@@ -61,7 +65,7 @@ const CetakLabelPage: React.FC = () => {
         <PageHeader
           title="Cetak Label"
           description="QR di label hanya berisi kode tetap. Merapikan laci tidak perlu mencetak ulang label."
-          actions={<Button onClick={() => window.print()} disabled={!label.length}><Printer className="w-4 h-4 mr-2" />Cetak {label.length} label</Button>}
+          actions={<Button onClick={() => window.print()} disabled={!label.length}><Printer className="w-4 h-4 mr-2" />Cetak {tata === 'paket' ? `${maps.length} map` : `${label.length} label`}</Button>}
         />
         <Card className="mb-4">
           <CardContent className="p-4 space-y-3">
@@ -96,32 +100,64 @@ const CetakLabelPage: React.FC = () => {
             )}
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <label className="flex items-center gap-2"><Checkbox checked={denganMap} onCheckedChange={(v) => setDenganMap(!!v)} /> Label map</label>
-              {!mapTunggal && <label className="flex items-center gap-2"><Checkbox checked={denganLaci} onCheckedChange={(v) => setDenganLaci(!!v)} /> Label muka laci</label>}
+              {!mapTunggal && <label className="flex items-center gap-2"><Checkbox checked={denganLaci} onCheckedChange={(v) => setDenganLaci(!!v)} /> Label muka laci{tata !== 'gulung' && <span className="text-xs text-muted-foreground">(96 × 50 mm, 10 per lembar)</span>}</label>}
               <span className="w-px h-5 bg-border" />
-              {(['a4', 'gulung'] as Tata[]).map((t) => (
+              {(['paket', 'a4', 'gulung'] as Tata[]).map((t) => (
                 <button key={t} type="button" onClick={() => setTata(t)} className={cn('h-8 px-3 rounded-full text-xs font-semibold', tata === t ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
-                  {t === 'a4' ? 'Lembar A4 (27 label)' : 'Printer label 62 mm'}
+                  {t === 'paket' ? 'Stiker A4: tab + QR (15 map)' : t === 'a4' ? 'Lembar A4 (27 label)' : 'Printer label 62 mm'}
                 </button>
               ))}
             </div>
           </CardContent>
         </Card>
-        <p className="text-xs text-muted-foreground mb-2">Pratinjau ({label.length} label{tata === 'a4' ? `, ${Math.ceil(label.length / 27)} lembar` : ''})</p>
+        {tata === 'paket' && (
+          <Card className="mb-4 border-secondary/40 bg-secondary/5">
+            <CardContent className="p-4 text-sm space-y-1.5">
+              <p className="font-semibold">Cara pakai stiker paket</p>
+              <ol className="list-decimal pl-5 space-y-1 text-muted-foreground">
+                <li>Cetak di kertas stiker A4 polos, skala <b>100%</b> (matikan “Fit to page”). Gunting di garis putus-putus abu.</li>
+                <li>Satu stiker per map: <b>tab nama di atas, QR di bawahnya</b> — sekali tempel.</li>
+                <li>Lipat di garis oranye (jadi puncak tab), buka perekatnya, lalu tempel dengan garis titik-titik pas di tepi atas sampul depan. Dua muka tab saling menempel jadi tab kaku; panel QR menempel di sampul depan, potongan kecil paling atas masuk ke sisi dalam sampul.</li>
+                <li>Posisi tab ikut nomor urut: 1, 4, 7… kiri · 2, 5, 8… tengah · 3, 6, 9… kanan. Petunjuknya tercetak kecil di bagian yang masuk ke dalam sampul.</li>
+              </ol>
+            </CardContent>
+          </Card>
+        )}
+        <p className="text-xs text-muted-foreground mb-2">
+          Pratinjau ({tata === 'paket' ? `${maps.length} map` : `${label.length} label`}
+          {tata === 'a4' && `, ${Math.ceil(label.length / 27)} lembar`}
+          {tata === 'paket' && `, ${Math.ceil(maps.length / 15) + (denganLaci && !mapTunggal ? Math.ceil(laci.length / 10) : 0)} lembar`})
+        </p>
       </div>
 
       {(() => {
-        const isi = label.map((x, i) => (
+        const besar = tata !== 'gulung';
+        const kartu = (x: (typeof label)[number], i: number) => (
           <div key={i}>
             {x.jenis === 'laci'
-              ? <LabelLaci kode={x.kode} jenis={k.perLaci.get(x.kode)?.[0]?.jenis_laci} />
-              : <LabelMap map={x.m} />}
+              ? (besar
+                ? <LabelLaciBesar kode={x.kode} jenis={k.perLaci.get(x.kode)?.[0]?.jenis_laci} unit={k.perLaci.get(x.kode)?.[0]?.unit} />
+                : <LabelLaci kode={x.kode} jenis={k.perLaci.get(x.kode)?.[0]?.jenis_laci} />)
+              : tata === 'paket'
+                ? <LabelPaket map={{ ...x.m, lunas: x.m.kredit === 'lunas' || x.m.kredit === 'topup' }} />
+                : <LabelMap map={x.m} />}
           </div>
-        ));
+        );
+        // label laci besar (96 × 50 mm) dicetak di lembar sendiri, 2 kolom
+        const laciL = besar ? label.filter((x) => x.jenis === 'laci') : [];
+        const mapL = besar ? label.filter((x) => x.jenis !== 'laci') : label;
+        const kelasMap = tata === 'gulung' ? 'ab-hal-gulung' : tata === 'paket' ? 'ab-hal-paket' : 'ab-hal-a4';
         return (
           <>
-            <div className="grid gap-2 justify-start overflow-x-auto" style={{ gridTemplateColumns: 'repeat(auto-fill, 62mm)' }}>{isi}</div>
+            {laciL.length > 0 && (
+              <div className="grid gap-2 justify-start items-start overflow-x-auto mb-3" style={{ gridTemplateColumns: 'repeat(auto-fill, 96mm)' }}>{laciL.map(kartu)}</div>
+            )}
+            <div className="grid gap-2 justify-start items-start overflow-x-auto" style={{ gridTemplateColumns: 'repeat(auto-fill, 62mm)' }}>{mapL.map(kartu)}</div>
             {createPortal(
-              <div className="ab-lembar-cetak"><div className={tata === 'a4' ? 'ab-hal-a4' : 'ab-hal-gulung'}>{isi}</div></div>,
+              <div className="ab-lembar-cetak">
+                {laciL.length > 0 && <div className="ab-hal-laci">{laciL.map(kartu)}</div>}
+                {mapL.length > 0 && <div className={cn(kelasMap, laciL.length > 0 && 'ab-hal-baru')}>{mapL.map(kartu)}</div>}
+              </div>,
               document.body,
             )}
           </>

@@ -17,6 +17,16 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-09-label-paket',
+    tanggal: '2026-12-09',
+    judul: 'Cetak label map: tab nama + QR dalam satu stiker',
+    poin: [
+      'Cetak Label punya pilihan baru "Stiker A4: tab + QR": satu stiker per map berisi tab nama (tanggal akad, nama, warna jenis) dan QR sekaligus — sekali tempel, 15 map per lembar kertas stiker A4.',
+      'Stiker dilipat di garis oranye lalu ditempel di tepi atas map: tab berdiri di atas map sehingga nama terbaca dari atas laci, QR menempel di sampul tepat di bawahnya. Posisi tab kiri/tengah/kanan tercetak kecil sebagai panduan.',
+      'Label muka laci baru: lebih besar (96 × 50 mm, 10 per lembar stiker A4), dengan nomor laci besar, warna jenis, unit, dan gambar kabinet kecil yang menandai letak laci.',
+    ],
+  },
+  {
     id: '2026-12-09-arsip-cif',
     tanggal: '2026-12-09',
     judul: 'Arsip berkas tersambung lewat CIF, ubah jenis laci, tampilan HP lebih pas',

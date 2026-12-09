@@ -261,4 +261,9 @@ button.ab-slot:hover { height: 90%; }
   .ab-lembar-cetak { display: block !important; }
   .ab-lembar-cetak .ab-hal-a4 { display: grid; grid-template-columns: repeat(3, 62mm); gap: 1.5mm; }
   .ab-lembar-cetak .ab-hal-gulung > div { break-after: page; }
+  .ab-lembar-cetak .ab-hal-paket { display: grid; grid-template-columns: repeat(3, 62mm); column-gap: 3mm; row-gap: 1.5mm; align-items: start; justify-content: center; }
+  .ab-lembar-cetak .ab-hal-paket > div { break-inside: avoid; }
+  .ab-lembar-cetak .ab-hal-laci { display: grid; grid-template-columns: repeat(2, 96mm); column-gap: 3mm; row-gap: 3mm; justify-content: center; }
+  .ab-lembar-cetak .ab-hal-laci > div { break-inside: avoid; }
+  .ab-lembar-cetak .ab-hal-baru { break-before: page; }
 }
