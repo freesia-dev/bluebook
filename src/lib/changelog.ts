@@ -17,6 +17,18 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-10-sortir-rapi',
+    tanggal: '2026-12-10',
+    judul: 'Sortir laci polis dan map lunas langsung ke kardus',
+    poin: [
+      'Sortir Berkas: pilih isi laci "Polis" untuk menyortir laci polis — catat map polis satu per satu berurutan, lengkap dengan isi polisnya (foto daftar, Excel, atau ketik).',
+      'Map lunas tidak lagi masuk laci: tombolnya "Ke Kardus", termasuk yang dicatat manual dari sampul. Kalau belum ada kardus terbuka, Bluebook membukanya otomatis.',
+      'Map lunas yang sudah terlanjur tercatat di laci punya tombol "Pindahkan ke kardus".',
+      'Halaman kardus: isi manual untuk map lunas yang tidak ada di MLF tampil sebagai pilihan utama.',
+      'Kapasitas laci jadi 75 map. Menu samping kembali ringkas; Kardus dan Polis dibuka dari Sortir Berkas atau Peta Kabinet.',
+    ],
+  },
+  {
     id: '2026-12-10-polis-kardus-qr',
     tanggal: '2026-12-10',
     judul: 'Polis asuransi, kardus berkas lunas, dan QR untuk kamera HP',

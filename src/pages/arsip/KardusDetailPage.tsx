@@ -189,19 +189,21 @@ const KardusDetailPage: React.FC = () => {
                   <div className="text-[11px] text-muted-foreground">Map ke</div>
                   <div className="font-mono text-3xl font-bold text-primary leading-none">{nomor(berikut)}</div>
                 </div>
-                <div className="relative flex-1">
+                <div className={cn('relative flex-1', manual && 'invisible')}>
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input ref={kotak} value={kata} onChange={(e) => setKata(e.target.value)} disabled={ditutup}
                     placeholder={ditutup ? 'Kardus ditutup' : 'Nama / nomor PK / rekening / CIF…'} className="h-12 pl-9 text-base" autoComplete="off" />
                 </div>
               </div>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Termasuk kredit yang sudah lunas di MLF lama.</span>
-                <button className="underline underline-offset-2" onClick={() => setManual((v) => !v)} disabled={ditutup}>Tidak ada di MLF</button>
+              <div className="flex rounded-lg border overflow-hidden">
+                {([[false, 'Cari di MLF'], [true, 'Isi manual (tidak ada di MLF)']] as const).map(([v, l]) => (
+                  <button key={l} type="button" disabled={ditutup} onClick={() => setManual(v)}
+                    className={cn('flex-1 h-9 text-xs font-semibold', manual === v ? 'bg-secondary text-secondary-foreground' : 'hover:bg-muted')}>{l}</button>
+                ))}
               </div>
               {manual && !ditutup && (
-                <div className="space-y-2 border-t pt-3">
-                  <p className="text-xs text-muted-foreground">Isi dari sampul map. Disambung ke debitur yang sama lewat CIF, atau nama yang persis sama.</p>
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground">Untuk map lunas yang datanya sudah tidak ada di MLF. Isi dari sampul map; disambung ke debitur yang sama lewat CIF, atau nama yang persis sama.</p>
                   <Input value={mNama} onChange={(e) => setMNama(e.target.value)} placeholder="Nama di sampul (wajib)" className="h-11" />
                   <div className="grid grid-cols-2 gap-2">
                     <Input value={mCif} onChange={(e) => setMCif(e.target.value)} placeholder="CIF (kalau ada)" className="h-10 font-mono text-sm" inputMode="numeric" />
@@ -221,9 +223,9 @@ const KardusDetailPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <div className="space-y-2">
+          <div className={cn('space-y-2', manual && 'hidden')}>
             {kata.trim().length >= 2 && hasil.length === 0 && (
-              <Card className="border-dashed"><CardContent className="p-4 text-sm text-center text-muted-foreground">Tidak ketemu di MLF. Pakai <b>Tidak ada di MLF</b>.</CardContent></Card>
+              <Card className="border-dashed"><CardContent className="p-4 text-sm text-center text-muted-foreground">Tidak ketemu di MLF. Pakai <b>Isi manual</b>.</CardContent></Card>
             )}
             {hasil.map((r) => {
               const ada = r.no_rekening ? k.maps.find((m) => m.no_rekening === r.no_rekening) : undefined;

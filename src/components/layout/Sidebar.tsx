@@ -638,12 +638,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onHoverChange
                 icon={Archive}
                 label="Arsip & Khasanah"
                 children={[
-                  // Pintu masuk utama. Daftar berkas, pindai QR, opname, dan
-                  // cetak label dibuka dari tombol di Peta Kabinet.
+                  // Cukup tiga pintu masuk. Kardus lunas, polis, daftar berkas, pindai QR,
+                  // opname, dan cetak label dibuka dari tombol di Peta Kabinet / Sortir Berkas.
                   { label: 'Peta Kabinet', href: '/arsip' },
                   { label: 'Sortir Berkas', href: '/arsip/sortir' },
-                  { label: 'Kardus Lunas', href: '/arsip/kardus' },
-                  { label: 'Polis Asuransi', href: '/arsip/polis' },
                   { label: 'Peminjaman', href: '/arsip/pinjam' },
                 ]}
                 openGroup={openGroup}

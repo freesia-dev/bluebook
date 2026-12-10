@@ -15,7 +15,9 @@ import {
   type RekeningMaster, type BerkasArsip, type DebiturArsip, type UnitLaci, type PilihanDebitur,
 } from '@/hooks/use-arsip';
 import { RiwayatDebiturDialog } from './RiwayatDebiturDialog';
-import { useKardus } from '@/hooks/use-arsip-ekstra';
+import { useKardus, useBuatKardus, usePindahMap, type KardusArsip } from '@/hooks/use-arsip-ekstra';
+import { useNavigate } from 'react-router-dom';
+import { FormMapPolis } from '@/components/arsip/FormMapPolis';
 import { labelTempat } from '@/lib/arsip';
 import {
   Search, Archive, Check, Trash2, ArrowUp, ArrowDown, HelpCircle,
@@ -78,6 +80,9 @@ const SortirBerkasPage: React.FC = () => {
   const { data: daftarDebitur = [] } = useDebiturArsip();
   const simpan = useSimpanBerkas();
   const { data: daftarKardus = [] } = useKardus();
+  const buatKardus = useBuatKardus();
+  const pindahMap = usePindahMap();
+  const navigate = useNavigate();
   const hapus = useHapusBerkas();
   const ubahUnit = useUnitLaci();
   const ubahJenis = useJenisLaci();
@@ -228,7 +233,15 @@ const SortirBerkasPage: React.FC = () => {
     const isi = berkas.filter((b) => b.kode_laci === kardusTerbuka.kode);
     return isi.length ? Math.max(...isi.map((b) => b.nomor_urut)) + 1 : 1;
   }, [berkas, kardusTerbuka]);
-  const [manualKeKardus, setManualKeKardus] = useState(true);
+
+  /** Kardus terbuka; kalau belum ada, dibuka otomatis (nomor berikutnya). */
+  const pastikanKardus = async (): Promise<KardusArsip> => {
+    if (kardusTerbuka) return kardusTerbuka;
+    const n = daftarKardus.reduce((x, y) => Math.max(x, y.nomor), 0) + 1;
+    const kd = await buatKardus.mutateAsync({ nomor: n });
+    toast.message(`Kardus ${n} dibuka`, { description: 'Cetak labelnya dari menu Kardus lunas.' });
+    return kd;
+  };
 
   const hasil = useMemo(() => {
     const semua = cariRekening(master, kata);
@@ -263,9 +276,13 @@ const SortirBerkasPage: React.FC = () => {
   };
 
   const catat = async (r: RekeningMaster, keKardus = false) => {
-    const tujuanKode = keKardus && kardusTerbuka ? kardusTerbuka.kode : kodeLaci;
-    const tujuanUrut = keKardus && kardusTerbuka ? urutKardus : urutBerikutnya;
     const ada = r.no_rekening ? sudahMasuk.get(r.no_rekening) : undefined;
+    let kd: KardusArsip | null = null;
+    if (keKardus && !ada) {
+      try { kd = await pastikanKardus(); } catch (e) { toast.error((e as Error)?.message || 'Gagal membuka kardus'); return; }
+    }
+    const tujuanKode = kd ? kd.kode : kodeLaci;
+    const tujuanUrut = kd ? (kd.id === kardusTerbuka?.id ? urutKardus : 1) : urutBerikutnya;
     if (ada) {
       toast.error(`Sudah tercatat di ${labelTempat(ada.kode_laci)} — ${String(ada.nomor_urut).padStart(3, '0')}`);
       return;
@@ -308,9 +325,14 @@ const SortirBerkasPage: React.FC = () => {
   };
 
   const catatManual = async () => {
-    const keKardus = statusManual === 'lunas' && manualKeKardus && !!kardusTerbuka;
-    const tujuanKode = keKardus ? kardusTerbuka!.kode : kodeLaci;
-    const tujuanUrut = keKardus ? urutKardus : urutBerikutnya;
+    // map lunas dari sampul selalu keluar dari laci → kardus; yang ragu tetap di laci
+    const keKardus = statusManual === 'lunas';
+    let kd: KardusArsip | null = null;
+    if (keKardus && namaManual.trim()) {
+      try { kd = await pastikanKardus(); } catch (e) { toast.error((e as Error)?.message || 'Gagal membuka kardus'); return; }
+    }
+    const tujuanKode = kd ? kd.kode : kodeLaci;
+    const tujuanUrut = kd ? (kd.id === kardusTerbuka?.id ? urutKardus : 1) : urutBerikutnya;
     const nama = namaManual.trim().toUpperCase();
     if (!nama) return;
     const pilihan = saran.find((x) => x.kunci === sambungKe);
@@ -401,6 +423,10 @@ const SortirBerkasPage: React.FC = () => {
                 {belumDikenali} ragu / perlu dicek
               </Badge>
             )}
+            <Button variant="outline" size="sm" onClick={() => navigate('/arsip/kardus')}>
+              <PackageOpen className="w-4 h-4 mr-2" />Kardus lunas{kardusTerbuka ? ` · ${labelTempat(kardusTerbuka.kode)}` : ''}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/arsip/polis')}>Polis</Button>
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={muatMaster}>
               <RefreshCw className={cn('w-4 h-4 mr-2', muatMaster && 'animate-spin')} />
               Muat ulang data MLF
@@ -467,7 +493,7 @@ const SortirBerkasPage: React.FC = () => {
               <div className="flex rounded-lg border overflow-hidden">
                 {(ruang === 'khasanah'
                   ? (['jaminan'] as JenisLaci[])
-                  : (['produktif', 'konsumtif'] as JenisLaci[])
+                  : (['produktif', 'konsumtif', 'polis'] as JenisLaci[])
                 ).map((j) => (
                   <button
                     key={j}
@@ -551,6 +577,9 @@ const SortirBerkasPage: React.FC = () => {
 
       {/* ------------------------------------------------------ kotak pencarian */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr] items-start">
+        {jenis === 'polis' ? (
+          <FormMapPolis kodeLaci={kodeLaci} nomorUrut={urutBerikutnya} unit={unitLaci} onSimpan={() => setUrutManual(null)} />
+        ) : (
         <div className="space-y-4">
           <Card className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-10">
             <CardContent className="p-4 space-y-3">
@@ -592,15 +621,15 @@ const SortirBerkasPage: React.FC = () => {
                   {' · '}{JENIS_LABEL[jenis]}{' · '}{UNIT_LABEL[unitLaci]}{' · '}{isiLaci.length} map di laci ini
                 </span>
                 <button className="underline underline-offset-2" onClick={() => setFormManual((v) => !v)}>
-                  Map lama / tak ada di MLF
+                  Map lunas / tak ada di MLF
                 </button>
               </div>
 
               {formManual && (
                 <div className="space-y-2.5 pt-1 border-t mt-1">
                   <p className="text-xs text-muted-foreground pt-2">
-                    Untuk map lama yang tidak ada di MLF (biasanya lunas sebelum 2026). Isi dari sampul map,
-                    lalu sambungkan ke debitur yang sama supaya masuk riwayatnya.
+                    Untuk map yang tidak ada di MLF. Isi dari sampul map. <b>Sudah lunas</b> → langsung masuk kardus,
+                    keluar dari laci. <b>Ragu</b> → tetap di laci, ditandai perlu dicek.
                   </p>
                   <Input
                     value={namaManual}
@@ -691,21 +720,14 @@ const SortirBerkasPage: React.FC = () => {
                     </div>
                   )}
 
-                  {statusManual === 'lunas' && (
-                    kardusTerbuka ? (
-                      <label className="flex items-center gap-2 text-sm rounded-lg border px-3 py-2">
-                        <input type="checkbox" checked={manualKeKardus} onChange={(e) => setManualKeKardus(e.target.checked)} />
-                        <span>Keluarkan dari laci → <b>{labelTempat(kardusTerbuka.kode)}</b> (map ke-{nomor(urutKardus)})</span>
-                      </label>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">Map lunas bisa langsung masuk kardus kalau sudah ada kardus terbuka di menu <b>Kardus Lunas</b>.</p>
-                    )
-                  )}
-                  <Button className="h-11 w-full" onClick={catatManual} disabled={!namaManual.trim() || simpan.isPending}>
-                    {statusManual === 'lunas' && manualKeKardus && kardusTerbuka
-                      ? `Simpan ke ${labelTempat(kardusTerbuka.kode)} · ${nomor(urutKardus)}`
-                      : `Simpan sebagai map ${nomor(urutBerikutnya)}`}
+                  <Button className="h-11 w-full" onClick={catatManual} disabled={!namaManual.trim() || simpan.isPending || buatKardus.isPending}>
+                    {statusManual === 'lunas'
+                      ? `Masukkan ke ${kardusTerbuka ? `${labelTempat(kardusTerbuka.kode)} · map ${nomor(urutKardus)}` : 'kardus baru'}`
+                      : `Simpan di laci sebagai map ${nomor(urutBerikutnya)} (perlu dicek)`}
                   </Button>
+                  {statusManual === 'lunas' && (
+                    <p className="text-[11px] text-muted-foreground text-center">Map lunas dikeluarkan dari laci — nomor urut laci tidak bergeser.</p>
+                  )}
                 </div>
               )}
             </CardContent>
@@ -749,7 +771,7 @@ const SortirBerkasPage: React.FC = () => {
                     'transition-all',
                     ada ? 'opacity-55' : 'hover:border-primary/50 hover:shadow-md cursor-pointer active:scale-[.995]',
                   )}
-                  onClick={() => !ada && catat(r)}
+                  onClick={() => !ada && catat(r, r.status === 'lunas')}
                 >
                   <CardContent className="p-3.5">
                     <div className="flex items-start gap-3">
@@ -804,6 +826,19 @@ const SortirBerkasPage: React.FC = () => {
                           </div>
                         )}
 
+                        {ada && r.status === 'lunas' && !/^K\d+$/.test(ada.kode_laci) && (
+                          <Button size="sm" variant="secondary" className="mt-2 h-8 text-xs" onClick={async (e) => {
+                            e.stopPropagation();
+                            try {
+                              const kd = await pastikanKardus();
+                              const urut = kd.id === kardusTerbuka?.id ? urutKardus : 1;
+                              await pindahMap.mutateAsync({ id: ada.id, kode_laci: kd.kode, nomor_urut: urut, status_kredit: 'lunas' });
+                              toast.success(`Dipindah ke ${labelTempat(kd.kode)} · ${nomor(urut)}`, { description: r.nama_debitur });
+                            } catch (er) { toast.error((er as Error)?.message || 'Gagal memindah'); }
+                          }}>
+                            <PackageOpen className="w-3.5 h-3.5 mr-1" /> Pindahkan ke {kardusTerbuka ? labelTempat(kardusTerbuka.kode) : 'kardus'}
+                          </Button>
+                        )}
                         {ada && (
                           <div className="mt-2 text-xs rounded-lg bg-muted px-2.5 py-1.5">
                             Sudah tercatat di{' '}
@@ -813,18 +848,15 @@ const SortirBerkasPage: React.FC = () => {
                           </div>
                         )}
                       </div>
-                      {!ada && (
-                        <div className="shrink-0 flex flex-col gap-1.5">
-                          <Button size="sm" className="h-9" onClick={(e) => { e.stopPropagation(); catat(r); }}>
-                            <Check className="w-4 h-4 mr-1" /> Catat
-                          </Button>
-                          {r.status === 'lunas' && kardusTerbuka && (
-                            <Button size="sm" variant="outline" className="h-8 text-xs" onClick={(e) => { e.stopPropagation(); catat(r, true); }}>
-                              Ke {labelTempat(kardusTerbuka.kode)}
-                            </Button>
-                          )}
-                        </div>
-                      )}
+                      {!ada && (r.status === 'lunas' ? (
+                        <Button size="sm" variant="secondary" className="shrink-0 h-9" onClick={(e) => { e.stopPropagation(); catat(r, true); }}>
+                          <PackageOpen className="w-4 h-4 mr-1" /> Ke {kardusTerbuka ? labelTempat(kardusTerbuka.kode) : 'kardus'}
+                        </Button>
+                      ) : (
+                        <Button size="sm" className="shrink-0 h-9" onClick={(e) => { e.stopPropagation(); catat(r); }}>
+                          <Check className="w-4 h-4 mr-1" /> Catat
+                        </Button>
+                      ))}
                     </div>
                   </CardContent>
                 </Card>
@@ -832,6 +864,7 @@ const SortirBerkasPage: React.FC = () => {
             })}
           </div>
         </div>
+        )}
 
         {/* ------------------------------------------------------- isi laci */}
         <Card className="lg:sticky lg:top-2">

@@ -12,7 +12,7 @@ export const KABINET: Record<Ruang, number[]> = { berkas: [1, 2, 3, 4, 5], khasa
 export const LACI_PER_KABINET = [1, 2, 3, 4];
 
 /** Perkiraan daya tampung satu laci (map). Dipakai untuk bilah isi & peringatan penuh. */
-export const KAPASITAS_LACI = 55;
+export const KAPASITAS_LACI = 75;
 
 export const kodeLaci = (ruang: Ruang, kabinet: number, laci: number) =>
   `${ruang === 'berkas' ? 'B' : 'J'}${kabinet}.${laci}`;
