@@ -192,6 +192,7 @@ export const isRouteAllowedFor = (pathname: string, p: RolePermissions): boolean
     pathname === '/wrapped' ||
     pathname === '/install' ||
 
+    pathname.startsWith('/q/') ||
     pathname.startsWith('/verify/') ||
     pathname.startsWith('/audit/')
   ) return true;

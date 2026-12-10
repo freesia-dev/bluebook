@@ -69,11 +69,17 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Tujuan setelah login (mis. dari QR label arsip). Hanya alamat di dalam aplikasi.
+  const tujuan = (() => {
+    const t = new URLSearchParams(window.location.search).get('lanjut') || '';
+    return t.startsWith('/') && !t.startsWith('//') ? t : '/dashboard';
+  })();
+
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/dashboard');
+      navigate(tujuan);
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, tujuan]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,7 +115,7 @@ const Login: React.FC = () => {
       });
       // Keep loading screen visible during navigation
       setTimeout(() => {
-        navigate('/dashboard');
+        navigate(tujuan);
       }, 500);
     }
     setIsLoading(false);

@@ -68,6 +68,11 @@ const PeminjamanArsipPage = lazy(() => import("./pages/arsip/PeminjamanPage"));
 const PindaiArsipPage = lazy(() => import("./pages/arsip/PindaiPage"));
 const OpnameArsipPage = lazy(() => import("./pages/arsip/OpnamePage"));
 const CetakLabelPage = lazy(() => import("./pages/arsip/CetakLabelPage"));
+const PolisArsipPage = lazy(() => import("./pages/arsip/PolisPage"));
+const PolisBaruPage = lazy(() => import("./pages/arsip/PolisBaruPage"));
+const KardusArsipPage = lazy(() => import("./pages/arsip/KardusPage"));
+const KardusDetailPage = lazy(() => import("./pages/arsip/KardusDetailPage"));
+const QrArsipPage = lazy(() => import("./pages/arsip/QrArsipPage"));
 const LogSecurityPage = lazy(() => import("./pages/security/LogSecurityPage"));
 const BAHarianPrintPage = lazy(() => import("./pages/security/BAHarianPrintPage"));
 const BAHarianBulkPrintPage = lazy(() => import("./pages/security/BAHarianBulkPrintPage"));
@@ -315,6 +320,22 @@ const App = () => (
             } />
             <Route path="/arsip/label" element={
               <Suspense fallback={<GenericPageSkeleton />}><CetakLabelPage /></Suspense>
+            } />
+            <Route path="/arsip/polis" element={
+              <Suspense fallback={<GenericPageSkeleton />}><PolisArsipPage /></Suspense>
+            } />
+            <Route path="/arsip/polis/baru" element={
+              <Suspense fallback={<GenericPageSkeleton />}><PolisBaruPage /></Suspense>
+            } />
+            <Route path="/arsip/kardus" element={
+              <Suspense fallback={<GenericPageSkeleton />}><KardusArsipPage /></Suspense>
+            } />
+            <Route path="/arsip/kardus/:kode" element={
+              <Suspense fallback={<GenericPageSkeleton />}><KardusDetailPage /></Suspense>
+            } />
+            {/* Tujuan QR label arsip — publik, tanpa data */}
+            <Route path="/q/:kode" element={
+              <Suspense fallback={<LoginLoader />}><QrArsipPage /></Suspense>
             } />
             {/* Install PWA */}
             <Route path="/install" element={

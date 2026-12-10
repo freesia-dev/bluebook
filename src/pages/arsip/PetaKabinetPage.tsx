@@ -11,11 +11,11 @@ import { CariArsip, usePintasanCari } from '@/components/arsip/CariArsip';
 import { PinjamDialog } from '@/components/arsip/DialogAksi';
 import { DetailMapDialog } from '@/components/arsip/DetailMap';
 import {
-  KABINET, KAPASITAS_LACI, jamAtauTanggal, rupiahPendek, selisihHari, semuaLaci, type Ruang,
+  KABINET, KAPASITAS_LACI, adalahKardus, jamAtauTanggal, labelTempat, rupiahPendek, selisihHari, semuaLaci, type Ruang,
 } from '@/lib/arsip';
 import {
   FolderOpen, Layers, ArrowUpRight, Link2, Printer, ClipboardCheck, ScanLine, Search, History,
-  Undo2, GitBranch, AlarmClock, AlertTriangle, HandHeart, Archive, MoreHorizontal, List,
+  Undo2, GitBranch, AlarmClock, AlertTriangle, HandHeart, Archive, MoreHorizontal, List, FileText,
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
@@ -60,11 +60,11 @@ const PetaKabinetPage: React.FC = () => {
     k.pinjam.slice(0, 40).forEach((p) => {
       const m = k.perId.get(p.berkas_id);
       if (!m) return;
-      ev.push({ waktu: p.dipinjam_at, ikon: ArrowUpRight, judul: `${p.peminjam} meminjam map`, sub: `${m.nama_debitur} · laci ${m.kode_laci.slice(1)}`, map: m.id });
-      if (p.kembali_at) ev.push({ waktu: p.kembali_at, ikon: Undo2, judul: `${p.peminjam} mengembalikan map`, sub: `${m.nama_debitur} · laci ${m.kode_laci.slice(1)}`, map: m.id });
+      ev.push({ waktu: p.dipinjam_at, ikon: ArrowUpRight, judul: `${p.peminjam} meminjam map`, sub: `${m.nama_debitur} · ${labelTempat(m.kode_laci).toLowerCase()}`, map: m.id });
+      if (p.kembali_at) ev.push({ waktu: p.kembali_at, ikon: Undo2, judul: `${p.peminjam} mengembalikan map`, sub: `${m.nama_debitur} · ${labelTempat(m.kode_laci).toLowerCase()}`, map: m.id });
     });
     [...k.maps].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 15).forEach((m) => {
-      ev.push({ waktu: m.created_at, ikon: Archive, judul: 'Map masuk laci', sub: `${m.nama_debitur} · laci ${m.kode_laci.slice(1)} #${String(m.nomor_urut).padStart(3, '0')}`, map: m.id });
+      ev.push({ waktu: m.created_at, ikon: Archive, judul: 'Map masuk laci', sub: `${m.nama_debitur} · ${labelTempat(m.kode_laci).toLowerCase()} #${String(m.nomor_urut).padStart(3, '0')}`, map: m.id });
       if (m.diserahkan_at) ev.push({ waktu: m.diserahkan_at, ikon: HandHeart, judul: 'Jaminan diserahkan', sub: `${m.nama_debitur} → ${m.diserahkan_kepada}`, map: m.id });
     });
     return ev.sort((a, b) => b.waktu.localeCompare(a.waktu)).slice(0, 6);
@@ -85,8 +85,8 @@ const PetaKabinetPage: React.FC = () => {
     if (telusur.length) out.push({ ikon: Search, warna: 'bg-destructive/10 text-destructive', judul: `${telusur.length} map perlu ditelusuri`, sub: 'tidak ditemukan saat opname terakhir', ke: '/arsip/daftar?fisik=telusur' });
     const jaminanLunas = k.maps.filter((m) => m.jenis_laci === 'jaminan' && !m.diserahkan_at && (m.kredit === 'lunas' || m.kredit === 'topup'));
     if (jaminanLunas.length) out.push({ ikon: HandHeart, warna: 'bg-info/15 text-info', judul: `${jaminanLunas.length} jaminan siap diserahkan`, sub: 'kreditnya sudah lunas di MLF', ke: '/arsip/daftar?saring=jaminan-lunas' });
-    const jadiLunas = k.maps.filter((m) => m.jenis_laci !== 'jaminan' && m.status_kredit === 'aktif' && (m.kredit === 'lunas' || m.kredit === 'topup'));
-    if (jadiLunas.length) out.push({ ikon: GitBranch, warna: 'bg-secondary/20 text-secondary-foreground', judul: `${jadiLunas.length} map berubah jadi lunas`, sub: 'sejak disortir — bisa dipindah ke laci lunas', ke: '/arsip/daftar?kredit=lunas' });
+    const jadiLunas = k.maps.filter((m) => (m.jenis_laci === 'produktif' || m.jenis_laci === 'konsumtif') && !adalahKardus(m.kode_laci) && (m.kredit === 'lunas' || m.kredit === 'topup'));
+    if (jadiLunas.length) out.push({ ikon: GitBranch, warna: 'bg-secondary/20 text-secondary-foreground', judul: `${jadiLunas.length} map lunas masih di laci`, sub: 'keluarkan ke kardus berkas lunas', ke: '/arsip/kardus' });
     if (stat.belumMap) out.push({ ikon: FolderOpen, warna: 'bg-primary/10 text-primary', judul: `${stat.belumMap} kredit aktif belum punya map di laci`, sub: 'lanjutkan di Sortir Berkas', ke: '/arsip/daftar?tab=belum' });
     return out.slice(0, 6);
   }, [k, stat]);
@@ -110,6 +110,8 @@ const PetaKabinetPage: React.FC = () => {
                 <DropdownMenuItem onClick={() => navigate('/arsip/daftar')}><List className="w-4 h-4 mr-2" />Daftar berkas</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/arsip/opname')}><ClipboardCheck className="w-4 h-4 mr-2" />Opname & rapikan laci</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/arsip/label')}><Printer className="w-4 h-4 mr-2" />Cetak label QR</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/arsip/kardus')}><Archive className="w-4 h-4 mr-2" />Kardus berkas lunas</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/arsip/polis')}><FileText className="w-4 h-4 mr-2" />Polis asuransi</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </>

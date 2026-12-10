@@ -9,7 +9,7 @@ import { DetailMapDialog } from '@/components/arsip/DetailMap';
 import { useArsipKonteks, type MapLengkap } from '@/hooks/use-arsip-konteks';
 import { KembaliDialog, PinjamDialog } from '@/components/arsip/DialogAksi';
 import { CariArsip, usePintasanCari } from '@/components/arsip/CariArsip';
-import { nomor, selisihHari, tglHari, tglPanjang } from '@/lib/arsip';
+import { labelTempat, nomor, selisihHari, tglHari, tglPanjang } from '@/lib/arsip';
 import { ArrowUpRight, ScanLine, Search, Undo2, AlarmClock, Clock } from 'lucide-react';
 
 const PeminjamanPage: React.FC = () => {
@@ -62,7 +62,7 @@ const PeminjamanPage: React.FC = () => {
                   <div className="flex items-start gap-2">
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setDetail(m.id)}>
                       <div className="font-display font-bold truncate">{m.nama_debitur}</div>
-                      <div className="text-xs text-muted-foreground font-mono">Laci {m.kode_laci.slice(1)} · #{nomor(m.nomor_urut)}</div>
+                      <div className="text-xs text-muted-foreground font-mono">{labelTempat(m.kode_laci)} · #{nomor(m.nomor_urut)}</div>
                     </button>
                     <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold flex items-center gap-1',
                       sisa < 0 ? 'bg-destructive/15 text-destructive' : sisa <= 1 ? 'bg-warning/20 text-warning-foreground' : 'bg-success/15 text-success')}>

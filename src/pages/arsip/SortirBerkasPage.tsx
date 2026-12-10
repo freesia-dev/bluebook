@@ -15,6 +15,8 @@ import {
   type RekeningMaster, type BerkasArsip, type DebiturArsip, type UnitLaci, type PilihanDebitur,
 } from '@/hooks/use-arsip';
 import { RiwayatDebiturDialog } from './RiwayatDebiturDialog';
+import { useKardus } from '@/hooks/use-arsip-ekstra';
+import { labelTempat } from '@/lib/arsip';
 import {
   Search, Archive, Check, Trash2, ArrowUp, ArrowDown, HelpCircle,
   RefreshCw, PackageOpen, AlertTriangle, History, ArrowUpDown,
@@ -27,12 +29,13 @@ const CABINET_BERKAS = [1, 2, 3, 4, 5];
 const CABINET_KHASANAH = [1, 2];
 const LACI = [1, 2, 3, 4];
 
-type JenisLaci = 'produktif' | 'konsumtif' | 'jaminan';
+type JenisLaci = 'produktif' | 'konsumtif' | 'jaminan' | 'polis';
 
 const JENIS_LABEL: Record<JenisLaci, string> = {
   produktif: 'Produktif (KMK/KI)',
   konsumtif: 'Konsumtif',
   jaminan: 'Jaminan',
+  polis: 'Polis asuransi',
 };
 
 const tglPendek = (s: string | null | undefined) => {
@@ -74,6 +77,7 @@ const SortirBerkasPage: React.FC = () => {
   const { data: berkas = [] } = useBerkasArsip();
   const { data: daftarDebitur = [] } = useDebiturArsip();
   const simpan = useSimpanBerkas();
+  const { data: daftarKardus = [] } = useKardus();
   const hapus = useHapusBerkas();
   const ubahUnit = useUnitLaci();
   const ubahJenis = useJenisLaci();
@@ -217,6 +221,15 @@ const SortirBerkasPage: React.FC = () => {
     return peta;
   }, [berkas]);
 
+  // Kardus berkas lunas yang sedang terbuka (paling baru) — tujuan map lunas.
+  const kardusTerbuka = [...daftarKardus].filter((x) => !x.ditutup_at).sort((a, b) => b.nomor - a.nomor)[0] ?? null;
+  const urutKardus = useMemo(() => {
+    if (!kardusTerbuka) return 1;
+    const isi = berkas.filter((b) => b.kode_laci === kardusTerbuka.kode);
+    return isi.length ? Math.max(...isi.map((b) => b.nomor_urut)) + 1 : 1;
+  }, [berkas, kardusTerbuka]);
+  const [manualKeKardus, setManualKeKardus] = useState(true);
+
   const hasil = useMemo(() => {
     const semua = cariRekening(master, kata);
     // kredit unit yang sama dengan laci naik ke atas (berkas Meranti di laci sendiri)
@@ -249,10 +262,12 @@ const SortirBerkasPage: React.FC = () => {
       .sort((a, b) => (a.tanggal_akad || '').localeCompare(b.tanggal_akad || ''));
   };
 
-  const catat = async (r: RekeningMaster) => {
+  const catat = async (r: RekeningMaster, keKardus = false) => {
+    const tujuanKode = keKardus && kardusTerbuka ? kardusTerbuka.kode : kodeLaci;
+    const tujuanUrut = keKardus && kardusTerbuka ? urutKardus : urutBerikutnya;
     const ada = r.no_rekening ? sudahMasuk.get(r.no_rekening) : undefined;
     if (ada) {
-      toast.error(`Sudah tercatat di ${ada.kode_laci} — ${String(ada.nomor_urut).padStart(3, '0')}`);
+      toast.error(`Sudah tercatat di ${labelTempat(ada.kode_laci)} — ${String(ada.nomor_urut).padStart(3, '0')}`);
       return;
     }
     try {
@@ -260,9 +275,9 @@ const SortirBerkasPage: React.FC = () => {
       const lewatCif = !!d && !!rapikanCif(r.cif) && rapikanCif(d.cif) === rapikanCif(r.cif);
       await simpan.mutateAsync({ debitur: d ? { id: d.id, cif: r.cif } : { baru: r.nama_debitur, cif: r.cif }, baris: {
         brcd: '143',
-        kode_laci: kodeLaci,
-        nomor_urut: urutBerikutnya,
-        jenis_laci: jenis,
+        kode_laci: tujuanKode,
+        nomor_urut: tujuanUrut,
+        jenis_laci: jenis === 'polis' || (keKardus && jenis === 'jaminan') ? 'konsumtif' : jenis,
         unit: unitLaci,
         nama_debitur: r.nama_debitur,
         nomor_pk: r.nomor_pk,
@@ -277,7 +292,7 @@ const SortirBerkasPage: React.FC = () => {
       } });
       const lama = d ? berkas.filter((b) => b.debitur_id === d.id).length : 0;
       toast.success(
-        `${nomor(urutBerikutnya)} · ${r.nama_debitur}`,
+        `${keKardus ? `${labelTempat(tujuanKode)} · ` : ''}${nomor(tujuanUrut)} · ${r.nama_debitur}`,
         lama > 0
           ? { description: lewatCif
               ? `Tersambung lewat CIF ${rapikanCif(r.cif)} ke ${d!.nama} (${lama} map lain).`
@@ -285,7 +300,7 @@ const SortirBerkasPage: React.FC = () => {
           : undefined,
       );
       setKata('');
-      setUrutManual(null);
+      if (!keKardus) setUrutManual(null);
       kotakCari.current?.focus();
     } catch (e) {
       toast.error((e as Error)?.message || 'Gagal menyimpan');
@@ -293,6 +308,9 @@ const SortirBerkasPage: React.FC = () => {
   };
 
   const catatManual = async () => {
+    const keKardus = statusManual === 'lunas' && manualKeKardus && !!kardusTerbuka;
+    const tujuanKode = keKardus ? kardusTerbuka!.kode : kodeLaci;
+    const tujuanUrut = keKardus ? urutKardus : urutBerikutnya;
     const nama = namaManual.trim().toUpperCase();
     if (!nama) return;
     const pilihan = saran.find((x) => x.kunci === sambungKe);
@@ -303,9 +321,9 @@ const SortirBerkasPage: React.FC = () => {
     try {
       await simpan.mutateAsync({ debitur, baris: {
         brcd: '143',
-        kode_laci: kodeLaci,
-        nomor_urut: urutBerikutnya,
-        jenis_laci: jenis,
+        kode_laci: tujuanKode,
+        nomor_urut: tujuanUrut,
+        jenis_laci: jenis === 'polis' || (keKardus && jenis === 'jaminan') ? 'konsumtif' : jenis,
         unit: unitLaci,
         nama_debitur: nama,
         nomor_pk: pkManual.trim() || null,
@@ -321,7 +339,7 @@ const SortirBerkasPage: React.FC = () => {
           : 'tidak ada di MLF (dicatat dari sampul map)',
       } });
       toast.success(
-        `${nomor(urutBerikutnya)} · ${nama}`,
+        `${keKardus ? `${labelTempat(tujuanKode)} · ` : ''}${nomor(tujuanUrut)} · ${nama}`,
         { description: (pilihan ? `Tersambung ke riwayat ${pilihan.nama}` : 'Dicatat sebagai debitur baru')
             + (cif ? ` · CIF ${cif}.` : ' · belum terkunci CIF.') },
       );
@@ -331,7 +349,7 @@ const SortirBerkasPage: React.FC = () => {
       setCifManual('');
       setSambungKe(null);
       setFormManual(false);
-      setUrutManual(null);
+      if (!keKardus) setUrutManual(null);
       setKata('');
       kotakCari.current?.focus();
     } catch (e) {
@@ -673,8 +691,20 @@ const SortirBerkasPage: React.FC = () => {
                     </div>
                   )}
 
+                  {statusManual === 'lunas' && (
+                    kardusTerbuka ? (
+                      <label className="flex items-center gap-2 text-sm rounded-lg border px-3 py-2">
+                        <input type="checkbox" checked={manualKeKardus} onChange={(e) => setManualKeKardus(e.target.checked)} />
+                        <span>Keluarkan dari laci → <b>{labelTempat(kardusTerbuka.kode)}</b> (map ke-{nomor(urutKardus)})</span>
+                      </label>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Map lunas bisa langsung masuk kardus kalau sudah ada kardus terbuka di menu <b>Kardus Lunas</b>.</p>
+                    )
+                  )}
                   <Button className="h-11 w-full" onClick={catatManual} disabled={!namaManual.trim() || simpan.isPending}>
-                    Simpan sebagai map {nomor(urutBerikutnya)}
+                    {statusManual === 'lunas' && manualKeKardus && kardusTerbuka
+                      ? `Simpan ke ${labelTempat(kardusTerbuka.kode)} · ${nomor(urutKardus)}`
+                      : `Simpan sebagai map ${nomor(urutBerikutnya)}`}
                   </Button>
                 </div>
               )}
@@ -778,15 +808,22 @@ const SortirBerkasPage: React.FC = () => {
                           <div className="mt-2 text-xs rounded-lg bg-muted px-2.5 py-1.5">
                             Sudah tercatat di{' '}
                             <b className="font-mono">
-                              {ada.kode_laci} — {String(ada.nomor_urut).padStart(3, '0')}
+                              {labelTempat(ada.kode_laci)} — {String(ada.nomor_urut).padStart(3, '0')}
                             </b>
                           </div>
                         )}
                       </div>
                       {!ada && (
-                        <Button size="sm" className="shrink-0 h-9" onClick={(e) => { e.stopPropagation(); catat(r); }}>
-                          <Check className="w-4 h-4 mr-1" /> Catat
-                        </Button>
+                        <div className="shrink-0 flex flex-col gap-1.5">
+                          <Button size="sm" className="h-9" onClick={(e) => { e.stopPropagation(); catat(r); }}>
+                            <Check className="w-4 h-4 mr-1" /> Catat
+                          </Button>
+                          {r.status === 'lunas' && kardusTerbuka && (
+                            <Button size="sm" variant="outline" className="h-8 text-xs" onClick={(e) => { e.stopPropagation(); catat(r, true); }}>
+                              Ke {labelTempat(kardusTerbuka.kode)}
+                            </Button>
+                          )}
+                        </div>
                       )}
                     </div>
                   </CardContent>

@@ -28,23 +28,61 @@ export const urai = (kode: string) => {
 
 export const namaKabinet = (kode: string) => {
   const u = urai(kode);
-  if (!u) return kode;
+  if (!u) return adalahKardus(kode) ? 'Kardus berkas lunas' : kode;
   return `${u.ruang === 'berkas' ? 'Kabinet' : 'Khasanah'} ${u.kabinet}`;
 };
 
 export const nomor = (n: number) => String(n).padStart(3, '0');
 
+/* ------------------------------------------------------------------ kardus */
+
+/** Kardus berkas lunas memakai kode_laci 'K1', 'K2', … */
+export const adalahKardus = (kode: string | null | undefined) => /^K\d+$/.test(kode || '');
+export const kodeKardus = (n: number) => `K${n}`;
+/** Kapasitas wajar satu kardus arsip (map folio). */
+export const KAPASITAS_KARDUS = 60;
+
+/** Nama tempat untuk ditampilkan: "Laci 1.3" atau "Kardus 4". */
+export const labelTempat = (kode: string | null | undefined) => {
+  if (!kode) return '—';
+  if (adalahKardus(kode)) return `Kardus ${kode.slice(1)}`;
+  return `Laci ${kode.slice(1)}`;
+};
+/** Tautan halaman tempat sebuah map: laci atau kardus. */
+export const tautanTempat = (kode: string, mapId?: string) =>
+  adalahKardus(kode)
+    ? `/arsip/kardus/${kode}${mapId ? `?map=${mapId}` : ''}`
+    : `/arsip/laci/${kode}${mapId ? `?map=${mapId}` : ''}`;
+
 /* ------------------------------------------------------------------ QR */
 
-export const QR_LACI = (kode: string) => `BB-LACI-${kode}`;
+/**
+ * Alamat tetap Bluebook untuk isi QR. Label dicetak dari mana pun tetap
+ * menunjuk ke sini, jadi kamera HP biasa langsung membuka Bluebook.
+ */
+export const ALAMAT_QR = 'https://bluebook-tlh.my.id/q/';
+export const QR_LACI = (kode: string) => `${ALAMAT_QR}BB-LACI-${kode}`;
+export const QR_MAP = (kodeMap: string) => `${ALAMAT_QR}${kodeMap}`;
+export const QR_KARDUS = (kode: string) => `${ALAMAT_QR}BB-KRD-${kode}`;
 
-export type IsiQR = { jenis: 'map'; kode: string } | { jenis: 'laci'; kode: string } | null;
+export type IsiQR =
+  | { jenis: 'map'; kode: string }
+  | { jenis: 'laci'; kode: string }
+  | { jenis: 'kardus'; kode: string }
+  | null;
 
-/** Baca isi QR label: map (BB-M-xxxxxx) atau laci (BB-LACI-B2.2). */
+/**
+ * Baca isi QR label — format lama (teks BB-LACI-B2.2 / BB-M-xxxxxx) maupun
+ * format baru (alamat web …/q/BB-LACI-B2.2).
+ */
 export const bacaQR = (teks: string): IsiQR => {
-  const t = teks.trim().toUpperCase();
+  let t = teks.trim();
+  try { t = decodeURIComponent(t); } catch { /* biarkan apa adanya */ }
+  t = t.toUpperCase();
   const laci = /BB-LACI-([BJ]\d+\.\d+)/.exec(t);
   if (laci) return { jenis: 'laci', kode: laci[1] };
+  const kardus = /BB-KRD-(K\d+)/.exec(t);
+  if (kardus) return { jenis: 'kardus', kode: kardus[1] };
   const map = /BB-M-[A-Z0-9]{6}/.exec(t);
   if (map) return { jenis: 'map', kode: map[0] };
   return null;
@@ -144,7 +182,8 @@ export const statusFisik = (b: BerkasArsip, k: Konteks): StatusFisik => {
 
 /* ------------------------------------------------------------------ kelengkapan */
 
-export const KELENGKAPAN: Record<'produktif' | 'konsumtif' | 'jaminan', string[]> = {
+export const KELENGKAPAN: Record<'produktif' | 'konsumtif' | 'jaminan' | 'polis', string[]> = {
+  polis: [],
   konsumtif: [
     'Perjanjian kredit (PK)',
     'SPPK & analisis kredit',

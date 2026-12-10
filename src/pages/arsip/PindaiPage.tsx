@@ -8,7 +8,7 @@ import { useArsipKonteks, type MapLengkap } from '@/hooks/use-arsip-konteks';
 import { PemindaiQR } from '@/components/arsip/PemindaiQR';
 import { KembaliDialog, PinjamDialog } from '@/components/arsip/DialogAksi';
 import { LencanaFisik, LencanaKredit } from '@/components/arsip/Lencana';
-import { nomor, type IsiQR } from '@/lib/arsip';
+import { labelTempat, nomor, tautanTempat, type IsiQR } from '@/lib/arsip';
 import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
 
@@ -31,6 +31,10 @@ const PindaiPage: React.FC = () => {
       navigate(`/arsip/laci/${isi.kode}`);
       return;
     }
+    if (isi.jenis === 'kardus') {
+      navigate(`/arsip/kardus/${isi.kode}`);
+      return;
+    }
     const m = k.perKode.get(isi.kode);
     if (!m) {
       toast.error(`Kode ${isi.kode} tidak dikenal di arsip`);
@@ -38,7 +42,7 @@ const PindaiPage: React.FC = () => {
     }
     setTerakhir(m);
     if (mode === 'cek') {
-      navigate(`/arsip/laci/${m.kode_laci}?map=${m.id}`);
+      navigate(tautanTempat(m.kode_laci, m.id));
     } else if (mode === 'pinjam') {
       if (m.pinjam) {
         toast.message(`Map ini sedang dipegang ${m.pinjam.peminjam}`, { description: 'Beralih ke mode kembali.' });
@@ -52,7 +56,7 @@ const PindaiPage: React.FC = () => {
     } else if (m.pinjam) {
       setKembali(m);
     } else {
-      toast.message(`${m.nama_debitur} tidak sedang dipinjam`, { description: `Tempatnya di laci ${m.kode_laci.slice(1)} #${nomor(m.nomor_urut)}` });
+      toast.message(`${m.nama_debitur} tidak sedang dipinjam`, { description: `Tempatnya di ${labelTempat(m.kode_laci).toLowerCase()} #${nomor(m.nomor_urut)}` });
     }
   };
 
@@ -80,7 +84,7 @@ const PindaiPage: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <div className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground">TERAKHIR DISCAN</div>
                 <div className="font-semibold truncate">{terakhir.nama_debitur}</div>
-                <div className="text-xs font-mono text-muted-foreground">Laci {terakhir.kode_laci.slice(1)} · #{nomor(terakhir.nomor_urut)}</div>
+                <div className="text-xs font-mono text-muted-foreground">{labelTempat(terakhir.kode_laci)} · #{nomor(terakhir.nomor_urut)}</div>
               </div>
               <div className="flex flex-col items-end gap-1">
                 <LencanaKredit status={terakhir.kredit} />
