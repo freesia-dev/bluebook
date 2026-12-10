@@ -37,7 +37,7 @@ export interface BerkasArsip {
   nomor_urut: number;
   unit: UnitLaci;
   debitur_id: string | null;
-  jenis_laci: 'produktif' | 'konsumtif' | 'jaminan';
+  jenis_laci: 'produktif' | 'konsumtif' | 'jaminan' | 'polis';
   nama_debitur: string;
   nomor_pk: string | null;
   no_rekening: string | null;

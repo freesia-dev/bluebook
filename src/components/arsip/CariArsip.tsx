@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { samakanNama } from '@/hooks/use-arsip';
 import type { ArsipKonteks, MapLengkap } from '@/hooks/use-arsip-konteks';
-import { namaKabinet, nomor, rupiahPendek, tglPanjang } from '@/lib/arsip';
+import { labelTempat, namaKabinet, nomor, rupiahPendek, tglPanjang } from '@/lib/arsip';
 import { LencanaKredit, LencanaFisik, LencanaJenis } from './Lencana';
 import { StripLaci } from './Kabinet';
 import { FolderOpen, Search, MapPin, Link2, ChevronRight } from 'lucide-react';
@@ -105,7 +105,7 @@ export const CariArsip: React.FC<{
           )}
         </span>
         <span className="text-right shrink-0">
-          <span className="block text-sm font-bold text-primary">Laci {m.kode_laci.slice(1)}</span>
+          <span className="block text-sm font-bold text-primary">{labelTempat(m.kode_laci)}</span>
           <span className="block text-[11px] font-mono text-muted-foreground">Map {nomor(m.nomor_urut)}</span>
         </span>
         {i < 0 && null}
@@ -159,7 +159,7 @@ export const CariArsip: React.FC<{
           <div className="hidden md:block border-l bg-muted/30 p-4 overflow-y-auto">
             {pilih ? (
               <>
-                <div className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground">POSISI DI LACI {pilih.kode_laci.slice(1)}</div>
+                <div className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground">POSISI DI {labelTempat(pilih.kode_laci).toUpperCase()}</div>
                 <div className="flex items-baseline gap-3 mt-1">
                   <span className="font-mono text-5xl font-bold text-primary">{pilih.kode_laci.slice(1)}</span>
                   <LencanaJenis jenis={pilih.jenis_laci} />
@@ -193,7 +193,7 @@ export const CariArsip: React.FC<{
         </div>
         {pilih && (
           <div className="flex items-center gap-1.5 border-t bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
-            <MapPin className="w-3.5 h-3.5" /> {namaKabinet(pilih.kode_laci)} <ChevronRight className="w-3 h-3" /> Laci {pilih.kode_laci.slice(1)}
+            <MapPin className="w-3.5 h-3.5" /> {namaKabinet(pilih.kode_laci)} <ChevronRight className="w-3 h-3" /> {labelTempat(pilih.kode_laci)}
             <ChevronRight className="w-3 h-3" /> <b className="text-secondary-foreground">Map {nomor(pilih.nomor_urut)}</b>
             <span className="ml-auto hidden sm:inline">↑↓ pilih · Enter buka laci</span>
           </div>

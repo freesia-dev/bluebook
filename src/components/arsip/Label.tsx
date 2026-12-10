@@ -1,6 +1,6 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { QR_LACI, namaKabinet } from '@/lib/arsip';
+import { QR_KARDUS, QR_LACI, QR_MAP, namaKabinet } from '@/lib/arsip';
 import type { BerkasArsip } from '@/hooks/use-arsip';
 
 /**
@@ -13,7 +13,7 @@ export const LabelMap: React.FC<{ map: Pick<BerkasArsip, 'kode_map' | 'nama_debi
     style={{ width: `${62 * skala}mm`, height: `${29 * skala}mm`, padding: `${2 * skala}mm`, gap: `${2.5 * skala}mm` }}
     className="flex items-center bg-white text-[#06284d] border border-dashed border-slate-300 rounded-[2mm] overflow-hidden break-inside-avoid"
   >
-    <QRCodeSVG value={map.kode_map} level="M" style={{ width: `${24 * skala}mm`, height: `${24 * skala}mm`, flex: 'none' }} />
+    <QRCodeSVG value={QR_MAP(map.kode_map)} level="M" style={{ width: `${24 * skala}mm`, height: `${24 * skala}mm`, flex: 'none' }} />
     <div className="min-w-0 flex-1 leading-tight">
       <div style={{ fontSize: `${2 * skala}mm`, letterSpacing: '0.12em' }} className="font-extrabold text-[#c2621c]">
         BLUEBOOK · KCP TELIHAN
@@ -54,7 +54,7 @@ export const LabelLaci: React.FC<{ kode: string; jenis?: string; skala?: number 
 
 /* ------------------------------------------------------------------ paket map */
 
-const WARNA_JENIS: Record<string, string> = { produktif: '#0a4d8c', konsumtif: '#15803d', jaminan: '#e0752a' };
+const WARNA_JENIS: Record<string, string> = { produktif: '#0a4d8c', konsumtif: '#15803d', jaminan: '#e0752a', polis: '#6d3fc0' };
 const POSISI_TAB = ['KIRI', 'TENGAH', 'KANAN'] as const;
 
 type MapPaket = Pick<BerkasArsip, 'kode_map' | 'nama_debitur' | 'nomor_pk' | 'jenis_laci' | 'tanggal_akad' | 'kode_laci' | 'nomor_urut'> & {
@@ -119,7 +119,7 @@ export const LabelPaket: React.FC<{ map: MapPaket }> = ({ map }) => {
       {/* 28 mm: panel QR di sampul depan */}
       <div style={{ height: '28mm', display: 'flex', alignItems: 'center', gap: '2mm', padding: '1.6mm 1.8mm 1.6mm 0' }}>
         <div style={{ width: '2.4mm', alignSelf: 'stretch', background: warna, borderRadius: '0 0.6mm 0.6mm 0', flex: 'none' }} />
-        <QRCodeSVG value={map.kode_map} level="M" style={{ width: '22mm', height: '22mm', flex: 'none' }} />
+        <QRCodeSVG value={QR_MAP(map.kode_map)} level="M" style={{ width: '22mm', height: '22mm', flex: 'none' }} />
         <div style={{ minWidth: 0, flex: 1, lineHeight: 1.18, color: '#06284d' }}>
           <div style={{ fontSize: '1.7mm', letterSpacing: '0.1em', fontWeight: 800, color: '#c2621c', whiteSpace: 'nowrap' }}>BLUEBOOK · KCP TELIHAN</div>
           <div style={{ fontSize: '2.1mm', fontWeight: 800, color: warna, marginTop: '0.8mm', whiteSpace: 'nowrap' }}>
@@ -138,7 +138,7 @@ export const LabelPaket: React.FC<{ map: MapPaket }> = ({ map }) => {
 
 /* ------------------------------------------------------------- label laci besar */
 
-const JENIS_LACI_LABEL: Record<string, string> = { produktif: 'PRODUKTIF', konsumtif: 'KONSUMTIF', jaminan: 'JAMINAN' };
+const JENIS_LACI_LABEL: Record<string, string> = { produktif: 'PRODUKTIF', konsumtif: 'KONSUMTIF', jaminan: 'JAMINAN', polis: 'POLIS' };
 
 /**
  * Label muka laci ukuran besar, 96 × 50 mm, untuk kertas stiker A4 (10 per
@@ -198,9 +198,51 @@ export const LabelLaciBesar: React.FC<{ kode: string; jenis?: string; unit?: str
         <div style={{ background: '#fff', padding: '1.2mm', borderRadius: '1.2mm', boxShadow: '0 0 0 0.25mm #cbd5e1' }}>
           <QRCodeSVG value={QR_LACI(kode)} level="M" style={{ width: '26mm', height: '26mm', display: 'block' }} />
         </div>
-        <div className="font-mono" style={{ fontSize: '2.4mm', fontWeight: 700 }}>{kode}</div>
-        <div style={{ fontSize: '1.6mm', color: '#64748b' }}>pindai untuk lihat isi laci</div>
+        <div style={{ fontSize: '1.9mm', fontWeight: 700 }}>Pindai dengan kamera HP</div>
+        <div className="font-mono" style={{ fontSize: '1.6mm', color: '#64748b' }}>bluebook-tlh.my.id</div>
       </div>
     </div>
   );
 };
+
+/* ------------------------------------------------------------- label kardus */
+
+/**
+ * Label kardus berkas lunas, 96 × 50 mm — ditempel di sisi kardus yang
+ * menghadap ke luar rak. QR membuka isi kardus di Bluebook.
+ */
+export const LabelKardus: React.FC<{ kode: string; jumlah: number; dari?: string | null; sampai?: string | null; lokasi?: string | null }> = ({ kode, jumlah, dari, sampai, lokasi }) => (
+  <div style={{ width: '96mm', height: '50mm', background: '#fff', border: '0.25mm dashed #94a3b8', borderRadius: '2.5mm', overflow: 'hidden', display: 'flex', breakInside: 'avoid', color: '#06284d' }}>
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ height: '11mm', background: '#475569', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 3mm' }}>
+        <div style={{ lineHeight: 1.05 }}>
+          <div style={{ fontSize: '1.8mm', letterSpacing: '0.16em', fontWeight: 700, opacity: 0.9 }}>ARSIP BERKAS</div>
+          <div style={{ fontSize: '3.2mm', fontWeight: 800 }}>Kredit lunas</div>
+        </div>
+        <div style={{ fontSize: '2.6mm', fontWeight: 800, background: '#fff', color: '#475569', borderRadius: '1mm', padding: '0.8mm 1.8mm' }}>{jumlah} MAP</div>
+      </div>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', padding: '0 3mm' }}>
+        <div style={{ lineHeight: 1 }}>
+          <div style={{ fontSize: '2.2mm', letterSpacing: '0.2em', fontWeight: 700, color: '#64748b' }}>KARDUS</div>
+          <div style={{ fontSize: '20mm', fontWeight: 800, letterSpacing: '-0.04em', marginTop: '0.5mm', fontFamily: "'Plus Jakarta Sans', Inter, sans-serif" }}>
+            {kode.slice(1)}
+          </div>
+        </div>
+        <div style={{ marginLeft: '3mm', fontSize: '2mm', lineHeight: 1.45, color: '#334155' }}>
+          {dari && <div>Akad {dari}{sampai && sampai !== dari ? ` – ${sampai}` : ''}</div>}
+          {lokasi && <div>{lokasi}</div>}
+        </div>
+      </div>
+      <div style={{ height: '7mm', borderTop: '0.25mm solid #e2e8f0', display: 'flex', alignItems: 'center', padding: '0 3mm' }}>
+        <span style={{ fontSize: '1.8mm', letterSpacing: '0.14em', fontWeight: 800, color: '#c2621c' }}>BLUEBOOK · KCP TELIHAN</span>
+      </div>
+    </div>
+    <div style={{ width: '34mm', flex: 'none', background: '#f4f7fb', borderLeft: '0.25mm solid #e2e8f0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.2mm' }}>
+      <div style={{ background: '#fff', padding: '1.2mm', borderRadius: '1.2mm', boxShadow: '0 0 0 0.25mm #cbd5e1' }}>
+        <QRCodeSVG value={QR_KARDUS(kode)} level="M" style={{ width: '26mm', height: '26mm', display: 'block' }} />
+      </div>
+      <div style={{ fontSize: '1.9mm', fontWeight: 700 }}>Pindai dengan kamera HP</div>
+      <div className="font-mono" style={{ fontSize: '1.6mm', color: '#64748b' }}>bluebook-tlh.my.id</div>
+    </div>
+  </div>
+);

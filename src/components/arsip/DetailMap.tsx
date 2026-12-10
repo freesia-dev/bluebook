@@ -11,7 +11,7 @@ import { StripLaci } from '@/components/arsip/Kabinet';
 import { LabelMap } from '@/components/arsip/Label';
 import { KembaliDialog, PinjamDialog, SerahDialog } from '@/components/arsip/DialogAksi';
 import { RiwayatDebiturDialog } from '@/pages/arsip/RiwayatDebiturDialog';
-import { KELENGKAPAN, namaKabinet, nomor, rupiahPendek, selisihHari, tglPanjang } from '@/lib/arsip';
+import { KELENGKAPAN, labelTempat, tautanTempat, namaKabinet, nomor, rupiahPendek, selisihHari, tglPanjang } from '@/lib/arsip';
 import { fmtIDR } from '@/lib/mlf-utils';
 import {
   ArrowUpRight, CheckCircle2, ClipboardCheck, Circle, FileText, FolderOpen, GitBranch, HandHeart,
@@ -136,7 +136,7 @@ export const DetailMap: React.FC<{
                       <LencanaKredit status={b.status === 'lunas' ? 'lunas' : b.status === 'aktif' ? 'aktif' : 'tidak_dikenali'} />
                     </div>
                     <div className="flex items-center justify-between mt-2 text-xs">
-                      <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="w-3 h-3" />{b.map ? `Laci ${b.map.kode_laci.slice(1)} · Map ${nomor(b.map.nomor_urut)}` : 'belum ada map'}</span>
+                      <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="w-3 h-3" />{b.map ? `${labelTempat(b.map.kode_laci)} · Map ${nomor(b.map.nomor_urut)}` : 'belum ada map'}</span>
                       {b.map && !ini && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => bukaMap(b.map!.id)}>Buka</Button>}
                     </div>
                   </div>
@@ -200,7 +200,7 @@ export const DetailMap: React.FC<{
               ))}
               <div className="py-2 flex items-start gap-3 text-sm">
                 <span className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0"><FolderOpen className="w-4 h-4" /></span>
-                <span className="flex-1"><span className="block font-semibold">Masuk laci {map.kode_laci.slice(1)}</span><span className="block text-xs text-muted-foreground">disortir {map.sumber === 'mlf' ? 'dari MLF' : 'manual'}</span></span>
+                <span className="flex-1"><span className="block font-semibold">Masuk {labelTempat(map.kode_laci).toLowerCase()}</span><span className="block text-xs text-muted-foreground">disortir {map.sumber === 'mlf' ? 'dari MLF' : 'manual'}</span></span>
                 <span className="text-xs text-muted-foreground">{tglPanjang(map.created_at)}</span>
               </div>
             </div>
@@ -212,14 +212,17 @@ export const DetailMap: React.FC<{
         <CardContent className="p-4 flex flex-col md:flex-row md:items-center gap-4">
           <MapPin className="w-5 h-5 text-secondary shrink-0 hidden md:block" />
           <div className="min-w-0">
-            <div className="font-semibold">Posisi fisik: {namaKabinet(map.kode_laci)} › Laci {map.kode_laci.slice(1)} › Map {nomor(map.nomor_urut)}</div>
+            <div className="font-semibold">Posisi fisik: {namaKabinet(map.kode_laci)} › {labelTempat(map.kode_laci)} › Map {nomor(map.nomor_urut)}</div>
             <div className="text-xs text-muted-foreground">
               {sebelum ? `di depan ${sebelum.nama_debitur}` : 'paling belakang'}{sesudah ? `, di belakang ${sesudah.nama_debitur}` : ', paling depan'}
             </div>
             {map.perlu_telusur && <div className="text-xs text-destructive mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> Tidak ditemukan saat opname terakhir.</div>}
           </div>
           <div className="md:flex-1 md:max-w-sm"><StripLaci isi={isiLaci} pilih={map.id} tinggi={34} /></div>
-          <Button className="h-12 md:w-48" onClick={() => pindah(`/arsip/laci/${map.kode_laci}?map=${map.id}`)}><FolderOpen className="w-4 h-4 mr-2" />Buka laci {map.kode_laci.slice(1)}</Button>
+          {map.jenis_laci === 'polis' && (
+            <Button variant="outline" className="h-12 md:w-40" onClick={() => pindah(`/arsip/polis?map=${map.id}`)}>Lihat isi polis</Button>
+          )}
+          <Button className="h-12 md:w-48" onClick={() => pindah(tautanTempat(map.kode_laci, map.id))}><FolderOpen className="w-4 h-4 mr-2" />Buka {labelTempat(map.kode_laci).toLowerCase()}</Button>
         </CardContent>
       </Card>
 

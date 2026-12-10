@@ -10,7 +10,7 @@ import { samakanNama } from '@/hooks/use-arsip';
 import { DetailMapDialog } from '@/components/arsip/DetailMap';
 import { useArsipKonteks } from '@/hooks/use-arsip-konteks';
 import { LencanaFisik, LencanaJenis, LencanaKredit } from '@/components/arsip/Lencana';
-import { nomor, rupiahPendek, tglPanjang, type StatusFisik } from '@/lib/arsip';
+import { nomor, rupiahPendek, tglPanjang, type StatusFisik, adalahKardus } from '@/lib/arsip';
 import { Search, FolderPlus, Download, ArrowLeft } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
@@ -117,7 +117,7 @@ const DaftarBerkasPage: React.FC = () => {
                   {daftar.slice(0, batas).map((m) => (
                     <tr key={m.id} className="hover:bg-muted/40 cursor-pointer" onClick={() => setDetail(m.id)}>
                       <td className="px-3 py-2.5 whitespace-nowrap">
-                        <div className="font-mono font-bold text-primary">{m.kode_laci.slice(1)} · {nomor(m.nomor_urut)}</div>
+                        <div className="font-mono font-bold text-primary">{adalahKardus(m.kode_laci) ? `Kardus ${m.kode_laci.slice(1)}` : m.kode_laci.slice(1)} · {nomor(m.nomor_urut)}</div>
                         <div className="text-[10px] font-mono text-muted-foreground">{m.kode_map}</div>
                       </td>
                       <td className="px-3 py-2.5 min-w-[180px]">

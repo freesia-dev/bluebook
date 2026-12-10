@@ -17,6 +17,17 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-10-polis-kardus-qr',
+    tanggal: '2026-12-10',
+    judul: 'Polis asuransi, kardus berkas lunas, dan QR untuk kamera HP',
+    poin: [
+      'Menu baru Polis Asuransi: satu map per kiriman asuransi. Foto daftar kirimannya — Bluebook membaca tabelnya, mencocokkan ke kredit, lalu kamu tinggal cek dan simpan. Ada juga daftar kredit yang polisnya belum datang.',
+      'Menu baru Kardus Lunas: map kredit lunas dikeluarkan dari laci ke kardus bernomor. Map lunas yang masih di laci terdaftar per laci, tinggal centang dan pindahkan. Kardus punya label QR dan daftar isi untuk dicetak.',
+      'Di Sortir Berkas, map lunas bisa langsung dimasukkan ke kardus yang sedang terbuka.',
+      'QR label sekarang berisi alamat Bluebook: dipindai pakai kamera HP biasa langsung membuka laci, map, atau kardusnya. Tanpa login hanya muncul halaman petunjuk, tanpa data nasabah. Label lama tetap bisa dibaca menu Pindai.',
+    ],
+  },
+  {
     id: '2026-12-09-label-paket',
     tanggal: '2026-12-09',
     judul: 'Cetak label map: tab nama + QR dalam satu stiker',
