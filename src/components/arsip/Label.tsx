@@ -119,17 +119,18 @@ export const LabelPaket: React.FC<{ map: MapPaket }> = ({ map }) => {
       {/* 28 mm: panel QR di sampul depan */}
       <div style={{ height: '28mm', display: 'flex', alignItems: 'center', gap: '2mm', padding: '1.6mm 1.8mm 1.6mm 0' }}>
         <div style={{ width: '2.4mm', alignSelf: 'stretch', background: warna, borderRadius: '0 0.6mm 0.6mm 0', flex: 'none' }} />
-        <QRCodeSVG value={QR_MAP(map.kode_map)} level="M" style={{ width: '22mm', height: '22mm', flex: 'none' }} />
-        <div style={{ minWidth: 0, flex: 1, lineHeight: 1.18, color: '#06284d' }}>
-          <div style={{ fontSize: '1.7mm', letterSpacing: '0.1em', fontWeight: 800, color: '#c2621c', whiteSpace: 'nowrap' }}>BLUEBOOK · KCP TELIHAN</div>
-          <div style={{ fontSize: '2.1mm', fontWeight: 800, color: warna, marginTop: '0.8mm', whiteSpace: 'nowrap' }}>
+        <QRCodeSVG value={QR_MAP(map.kode_map)} level="M" style={{ width: '21mm', height: '21mm', flex: 'none' }} />
+        <div style={{ minWidth: 0, flex: 1, lineHeight: 1.15, color: '#06284d' }}>
+          <div style={{ fontSize: '3.6mm', fontWeight: 800, color: warna, whiteSpace: 'nowrap', letterSpacing: '0.02em' }}>
             {map.lunas ? 'LUNAS' : (map.jenis_laci || '').toUpperCase()}
           </div>
-          <div style={{ fontSize: '1.8mm', color: '#334155', marginTop: '0.5mm', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: '3mm', fontWeight: 700, color: '#0f172a', marginTop: '1.2mm', whiteSpace: 'nowrap' }}>
             Akad {akad ? `${akad.slice(8, 10)}/${akad.slice(5, 7)}/${akad.slice(0, 4)}` : '—'}
           </div>
-          <div className="font-mono" style={{ fontSize: '1.45mm', color: '#64748b', marginTop: '0.5mm', wordBreak: 'break-all', lineHeight: 1.25 }}>{map.nomor_pk || '—'}</div>
-          <div className="font-mono" style={{ fontSize: '2.3mm', fontWeight: 700, marginTop: '0.7mm', whiteSpace: 'nowrap' }}>{map.kode_map}</div>
+          {/* nomor PK boleh pindah baris di tiap garis miring supaya tetap besar */}
+          <div style={{ fontSize: '2.4mm', fontWeight: 700, color: '#1e293b', marginTop: '1.2mm', lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+            {(map.nomor_pk || '—').replace(/-/g, '\u2011').split('/').join('/\u200b')}
+          </div>
         </div>
       </div>
     </div>
