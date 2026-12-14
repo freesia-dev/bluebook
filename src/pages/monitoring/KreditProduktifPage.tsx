@@ -1,3 +1,4 @@
+import { formatPersen } from '@/lib/uang';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
@@ -239,7 +240,7 @@ const KreditProduktifPage: React.FC = () => {
     const periodeRow = [`Capem 143 Telihan  ·  Periode MLF: ${selectedUploadInfo ? format(new Date(selectedUploadInfo.jobdate), 'dd MMMM yyyy', { locale: idLocale }) : '-'}  ·  Dicetak: ${format(new Date(), 'dd MMM yyyy HH:mm', { locale: idLocale })}`];
     const ringkasanHead = ['RINGKASAN', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
     const ringkasanRows = [
-      ['Total Debitur', aggForActive.count, '', 'Modal Kerja', aggForActive.modalKerja, '', 'Investasi', aggForActive.investasi, '', 'Angs. Pokok/bln', aggForActive.angsuran, '', 'NPL %', `${nplPct.toFixed(2)}%`, '', '', '', ''],
+      ['Total Debitur', aggForActive.count, '', 'Modal Kerja', aggForActive.modalKerja, '', 'Investasi', aggForActive.investasi, '', 'Angs. Pokok/bln', aggForActive.angsuran, '', 'NPL %', `${formatPersen(nplPct, 2)}`, '', '', '', ''],
       ['Total Plafon', aggForActive.plafon, '', 'Total Outstanding', aggForActive.baki, '', 'Total Tunggakan', aggForActive.tunggakan, '', 'NPL Outstanding', aggForActive.npl, '', 'NPL Debitur', aggForActive.nplCount, '', '', '', ''],
     ];
     const aoa = [titleRow, periodeRow, [], ringkasanHead, ...ringkasanRows, [], headers, ...bodyRows, totalRow];
@@ -367,10 +368,10 @@ const KreditProduktifPage: React.FC = () => {
     const share = totalProduktif > 0 ? (aggForActive.count / totalProduktif) * 100 : 0;
 
     const kpis: Array<{ label: string; value: string; sub: string; accent: [number, number, number] }> = [
-      { label: 'Total Debitur Produktif', value: fmtNum(aggForActive.count), sub: `${share.toFixed(1)}% dari total · MK ${aggForActive.modalKerja} · Inv ${aggForActive.investasi}`, accent: [59, 130, 246] },
+      { label: 'Total Debitur Produktif', value: fmtNum(aggForActive.count), sub: `${formatPersen(share, 1)} dari total · MK ${aggForActive.modalKerja} · Inv ${aggForActive.investasi}`, accent: [59, 130, 246] },
       { label: 'Total Outstanding', value: fmtIDR(aggForActive.baki), sub: `Plafon ${fmtIDR(aggForActive.plafon)}`, accent: [16, 185, 129] },
-      { label: 'Rasio NPL (KOL 3-5)', value: `${nplPct.toFixed(2)}%`, sub: `${fmtNum(aggForActive.nplCount)} debitur · ${fmtIDR(aggForActive.npl)}`, accent: [239, 68, 68] },
-      { label: 'Tunggakan Berjalan', value: fmtIDR(aggForActive.tunggakan), sub: `${tungPct.toFixed(2)}% dari OS · Angs/bln ${fmtIDR(aggForActive.angsuran)}`, accent: [245, 158, 11] },
+      { label: 'Rasio NPL (KOL 3-5)', value: `${formatPersen(nplPct, 2)}`, sub: `${fmtNum(aggForActive.nplCount)} debitur · ${fmtIDR(aggForActive.npl)}`, accent: [239, 68, 68] },
+      { label: 'Tunggakan Berjalan', value: fmtIDR(aggForActive.tunggakan), sub: `${formatPersen(tungPct, 2)} dari OS · Angs/bln ${fmtIDR(aggForActive.angsuran)}`, accent: [245, 158, 11] },
     ];
     const gap = 4;
     const cardW = (pageW - marginX * 2 - gap * 3) / 4;
@@ -450,8 +451,8 @@ const KreditProduktifPage: React.FC = () => {
     const otherLabel = activeUnit === 'telihan' ? 'Meranti' : 'Telihan';
     const currentLabel = UNIT_LABEL[activeUnit];
     const otherNplPct = otherUnitAgg.baki > 0 ? (otherUnitAgg.npl / otherUnitAgg.baki) * 100 : 0;
-    const line1 = `${currentLabel}: ${fmtNum(aggForActive.count)} debitur · OS ${fmtIDR(aggForActive.baki)} · NPL ${nplPct.toFixed(2)}% · Angs/bln ${fmtIDR(aggForActive.angsuran)}`;
-    const line2 = `${otherLabel}:  ${fmtNum(otherUnitAgg.count)} debitur · OS ${fmtIDR(otherUnitAgg.baki)} · NPL ${otherNplPct.toFixed(2)}% · Angs/bln ${fmtIDR(otherUnitAgg.angsuran)}`;
+    const line1 = `${currentLabel}: ${fmtNum(aggForActive.count)} debitur · OS ${fmtIDR(aggForActive.baki)} · NPL ${formatPersen(nplPct, 2)} · Angs/bln ${fmtIDR(aggForActive.angsuran)}`;
+    const line2 = `${otherLabel}:  ${fmtNum(otherUnitAgg.count)} debitur · OS ${fmtIDR(otherUnitAgg.baki)} · NPL ${formatPersen(otherNplPct, 2)} · Angs/bln ${fmtIDR(otherUnitAgg.angsuran)}`;
     doc.text(line1, marginX + 4, y + 6);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(51, 65, 85);
@@ -640,9 +641,9 @@ const KreditProduktifPage: React.FC = () => {
 
           {/* KPI comparison */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-            <MiniKPI icon={Users} title="Telihan" primary={fmtNum(telihanAgg.count)} sub={`${shareTelihan.toFixed(1)}% · OS ${fmtIDR(telihanAgg.baki)} · Angs/bln ${fmtIDR(telihanAgg.angsuran)}`} tone="blue" />
-            <MiniKPI icon={Users} title="Meranti" primary={fmtNum(merantiAgg.count)} sub={`${shareMeranti.toFixed(1)}% · OS ${fmtIDR(merantiAgg.baki)} · Angs/bln ${fmtIDR(merantiAgg.angsuran)}`} tone="emerald" />
-            <MiniKPI icon={TrendingUp} title="Perbandingan NPL" primary={`${nplRatioTelihan.toFixed(2)}% vs ${nplRatioMeranti.toFixed(2)}%`} sub={`Telihan vs Meranti · ${unknownRows.length} tanpa unit`} tone="amber" />
+            <MiniKPI icon={Users} title="Telihan" primary={fmtNum(telihanAgg.count)} sub={`${formatPersen(shareTelihan, 1)} · OS ${fmtIDR(telihanAgg.baki)} · Angs/bln ${fmtIDR(telihanAgg.angsuran)}`} tone="blue" />
+            <MiniKPI icon={Users} title="Meranti" primary={fmtNum(merantiAgg.count)} sub={`${formatPersen(shareMeranti, 1)} · OS ${fmtIDR(merantiAgg.baki)} · Angs/bln ${fmtIDR(merantiAgg.angsuran)}`} tone="emerald" />
+            <MiniKPI icon={TrendingUp} title="Perbandingan NPL" primary={`${formatPersen(nplRatioTelihan, 2)} vs ${formatPersen(nplRatioMeranti, 2)}`} sub={`Telihan vs Meranti · ${unknownRows.length} tanpa unit`} tone="amber" />
           </div>
 
           {/* Bar chart comparison */}
@@ -712,7 +713,7 @@ const KreditProduktifPage: React.FC = () => {
                         <StatBox icon={Wallet} label="Plafon" value={fmtIDR(agg.plafon)} />
                         <StatBox icon={Wallet} label="Outstanding" value={fmtIDR(agg.baki)} tone="emerald" />
                         <StatBox icon={AlertTriangle} label="Tunggakan" value={fmtIDR(agg.tunggakan)} tone="amber" />
-                        <StatBox icon={Percent} label="NPL" value={`${nplRatio.toFixed(2)}%`} sub={`${fmtNum(agg.nplCount)} debitur`} tone={nplRatio >= 5 ? 'rose' : nplRatio >= 2 ? 'amber' : 'emerald'} />
+                        <StatBox icon={Percent} label="NPL" value={`${formatPersen(nplRatio, 2)}`} sub={`${fmtNum(agg.nplCount)} debitur`} tone={nplRatio >= 5 ? 'rose' : nplRatio >= 2 ? 'amber' : 'emerald'} />
                         <StatBox icon={CalendarClock} label="Angsuran Pokok/bln" value={fmtIDR(agg.angsuran)} tone="blue" />
                       </div>
 
@@ -813,7 +814,7 @@ const KreditProduktifPage: React.FC = () => {
                                           className={cn(
                                             'text-xs',
                                             ar.hariTunggak > 90 ? 'border-rose-500 text-rose-600' :
-                                            ar.hariTunggak > 30 ? 'border-amber-500 text-amber-600' :
+                                            ar.hariTunggak > 30 ? 'border-amber-500 text-amber-700 dark:text-amber-400' :
                                             'border-slate-300 text-slate-600',
                                           )}
                                           title={ar.hariTunggakMinimal ? 'Tunggakan sudah ada sejak data MLF paling awal — angka minimal' : undefined}
@@ -830,7 +831,7 @@ const KreditProduktifPage: React.FC = () => {
                                       ) : ar?.lastPaymentDate ? (
                                         <span title={ar.recentPayments.map((p) => `${format(new Date(p.jobdate), 'dd/MM/yyyy')} · ${fmtIDR(p.amount)}`).join('\n')}>
                                           <span className="font-medium">{format(new Date(ar.lastPaymentDate), 'dd/MM/yyyy')}</span>
-                                          <span className="block text-emerald-600 font-medium">{fmtIDR(ar.lastPaymentAmount)}</span>
+                                          <span className="block text-emerald-700 dark:text-emerald-400 font-medium">{fmtIDR(ar.lastPaymentAmount)}</span>
                                         </span>
                                       ) : <span className="text-muted-foreground">—</span>}
                                     </TableCell>
@@ -892,7 +893,7 @@ const MiniKPI: React.FC<{ icon: React.ElementType; title: string; primary: strin
 };
 
 const StatBox: React.FC<{ icon: React.ElementType; label: string; value: string; sub?: string; tone?: 'emerald' | 'amber' | 'rose' | 'blue' }> = ({ icon: Icon, label, value, sub, tone }) => {
-  const color = tone === 'emerald' ? 'text-emerald-600' : tone === 'amber' ? 'text-amber-600' : tone === 'rose' ? 'text-rose-600' : tone === 'blue' ? 'text-blue-600' : 'text-foreground';
+  const color = tone === 'emerald' ? 'text-emerald-700 dark:text-emerald-400' : tone === 'amber' ? 'text-amber-700 dark:text-amber-400' : tone === 'rose' ? 'text-rose-600' : tone === 'blue' ? 'text-blue-600' : 'text-foreground';
   return (
     <div className="p-3 rounded-lg border bg-card">
       <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">

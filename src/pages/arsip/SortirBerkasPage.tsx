@@ -457,7 +457,7 @@ const SortirBerkasPage: React.FC = () => {
           <CardContent className="p-3 flex items-center gap-3">
             <div className="h-11 px-3 rounded-xl border border-secondary bg-secondary/10 flex flex-col justify-center">
               <span className="font-mono text-base font-bold text-primary leading-none">{kodeLaci}</span>
-              <span className="text-[10px] text-muted-foreground">{isiLaci.length} map</span>
+              <span className="text-xs text-muted-foreground">{isiLaci.length} map</span>
             </div>
             <span className="text-sm text-muted-foreground">
               {JENIS_LABEL[jenis]}
@@ -564,7 +564,7 @@ const SortirBerkasPage: React.FC = () => {
                   )}
                 >
                   <div className="font-mono text-sm font-bold text-primary">{kode}</div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {jml} map
                     {berkas.some((b) => b.kode_laci === kode && b.unit === 'meranti') && ' · Meranti'}
                   </div>
@@ -585,17 +585,17 @@ const SortirBerkasPage: React.FC = () => {
             <CardContent className="p-4 space-y-3">
               <div className="flex items-center gap-3">
                 <div className="shrink-0">
-                  <div className="text-[11px] text-muted-foreground">Map ke · dari belakang</div>
+                  <div className="text-xs text-muted-foreground">Map ke · dari belakang</div>
                   <div className="font-mono text-3xl font-bold text-primary leading-none">
                     {String(urutBerikutnya).padStart(3, '0')}
                   </div>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Button variant="outline" size="icon" className="h-7 w-7"
+                  <Button variant="outline" size="icon" className="h-9 w-9 lg:h-7 lg:w-7" aria-label="Naikkan nomor urut"
                     onClick={() => setUrutManual(urutBerikutnya + 1)}>
                     <ArrowUp className="w-3.5 h-3.5" />
                   </Button>
-                  <Button variant="outline" size="icon" className="h-7 w-7"
+                  <Button variant="outline" size="icon" className="h-9 w-9 lg:h-7 lg:w-7" aria-label="Turunkan nomor urut"
                     onClick={() => setUrutManual(Math.max(1, urutBerikutnya - 1))}>
                     <ArrowDown className="w-3.5 h-3.5" />
                   </Button>
@@ -608,7 +608,8 @@ const SortirBerkasPage: React.FC = () => {
                     onChange={(e) => setKata(e.target.value)}
                     placeholder="Nama debitur / nomor PK / rekening…"
                     className="h-12 pl-9 text-base"
-                    autoFocus
+                    // Di HP jangan langsung fokus: layar tergulir & keyboard muncul sendiri
+                    autoFocus={typeof window !== 'undefined' && window.innerWidth >= 1024}
                     autoComplete="off"
                     autoCorrect="off"
                     spellCheck={false}
@@ -636,7 +637,8 @@ const SortirBerkasPage: React.FC = () => {
                     onChange={(e) => setNamaManual(e.target.value)}
                     placeholder="Nama di sampul map (wajib)"
                     className="h-11"
-                    autoFocus
+                    // Di HP jangan langsung fokus: layar tergulir & keyboard muncul sendiri
+                    autoFocus={typeof window !== 'undefined' && window.innerWidth >= 1024}
                   />
                   <Input
                     value={cifManual}
@@ -695,10 +697,10 @@ const SortirBerkasPage: React.FC = () => {
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-medium">{x.nama}</span>
-                              {x.cifCocok && <Badge className="text-[10px] bg-success/15 text-success border-0">CIF cocok</Badge>}
-                              {x.cif && <span className="font-mono text-[10px] text-primary">CIF {x.cif}</span>}
+                              {x.cifCocok && <Badge className="text-xs bg-success/15 text-success border-0">CIF cocok</Badge>}
+                              {x.cif && <span className="font-mono text-xs text-primary">CIF {x.cif}</span>}
                             </div>
-                            <div className="text-[11px] text-muted-foreground">
+                            <div className="text-xs text-muted-foreground">
                               {[
                                 aktif > 0 && `${aktif} kredit aktif`,
                                 x.rekening.length - aktif > 0 && `${x.rekening.length - aktif} lunas di MLF`,
@@ -726,7 +728,7 @@ const SortirBerkasPage: React.FC = () => {
                       : `Simpan di laci sebagai map ${nomor(urutBerikutnya)} (perlu dicek)`}
                   </Button>
                   {statusManual === 'lunas' && (
-                    <p className="text-[11px] text-muted-foreground text-center">Map lunas dikeluarkan dari laci — nomor urut laci tidak bergeser.</p>
+                    <p className="text-xs text-muted-foreground text-center">Map lunas dikeluarkan dari laci — nomor urut laci tidak bergeser.</p>
                   )}
                 </div>
               )}
@@ -780,13 +782,13 @@ const SortirBerkasPage: React.FC = () => {
                           <span className="font-semibold text-[15px] leading-tight">{r.nama_debitur}</span>
                           <LencanaStatus status={r.status} />
                           {r.kol != null && r.kol > 1 && (
-                            <Badge variant="destructive" className="text-[10px]">Kol {r.kol}</Badge>
+                            <Badge variant="destructive" className="text-xs">Kol {r.kol}</Badge>
                           )}
                           {unitR === 'meranti' && (
-                            <Badge className="text-[10px] bg-secondary text-secondary-foreground border-0">Meranti</Badge>
+                            <Badge className="text-xs bg-secondary text-secondary-foreground border-0">Meranti</Badge>
                           )}
                           {r.cif && (
-                            <Badge variant="outline" className="text-[10px] font-mono text-primary border-primary/30">CIF {r.cif}</Badge>
+                            <Badge variant="outline" className="text-xs font-mono text-primary border-primary/30">CIF {r.cif}</Badge>
                           )}
                         </div>
                         <div className="mt-1 text-xs text-muted-foreground font-mono">
@@ -811,7 +813,7 @@ const SortirBerkasPage: React.FC = () => {
                         )}
 
                         {lain.length > 0 && (
-                          <div className="mt-2 text-[11px] text-muted-foreground space-y-0.5">
+                          <div className="mt-2 text-xs text-muted-foreground space-y-0.5">
                             <div className="font-semibold text-foreground/80">{r.cif ? 'Kredit lain CIF ini:' : 'Riwayat nama ini:'}</div>
                             {lain.slice(0, 3).map((x) => {
                               const m = sudahMasuk.get(x.no_rekening);
@@ -890,7 +892,7 @@ const SortirBerkasPage: React.FC = () => {
               </p>
             ) : (
               <div className="space-y-1 max-h-[52vh] overflow-y-auto pr-1">
-                <div className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground text-center pb-1 border-b border-dashed">
+                <div className="text-xs font-bold tracking-[0.2em] text-muted-foreground text-center pb-1 border-b border-dashed">
                   DEPAN LACI
                 </div>
                 {[...isiLaci].reverse().map((b) => (
@@ -903,7 +905,7 @@ const SortirBerkasPage: React.FC = () => {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium truncate">{b.nama_debitur}</div>
-                      <div className="text-[11px] text-muted-foreground truncate font-mono">
+                      <div className="text-xs text-muted-foreground truncate font-mono">
                         {b.kode_map ? `${b.kode_map} · ` : ''}
                         {b.nomor_pk || (b.sumber === 'manual' ? 'dicatat manual' : '—')}
                       </div>
@@ -914,7 +916,7 @@ const SortirBerkasPage: React.FC = () => {
                         <button
                           onClick={() => bukaRiwayat(b)}
                           className={cn(
-                            'h-7 px-1.5 rounded-md inline-flex items-center gap-1 text-[11px] font-semibold',
+                            'h-7 px-1.5 rounded-md inline-flex items-center gap-1 text-xs font-semibold',
                             n > 0 ? 'text-primary hover:bg-accent' : 'text-muted-foreground/60 hover:bg-muted',
                           )}
                           title="Lihat riwayat debitur"
@@ -928,14 +930,15 @@ const SortirBerkasPage: React.FC = () => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                      className="h-9 w-9 opacity-100 lg:h-7 lg:w-7 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100"
+                      aria-label={`Batalkan catatan map ${b.nama_debitur}`}
                       onClick={() => batalkan(b)}
                     >
                       <Trash2 className="w-3.5 h-3.5 text-destructive" />
                     </Button>
                   </div>
                 ))}
-                <div className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground text-center pt-1 border-t border-dashed">
+                <div className="text-xs font-bold tracking-[0.2em] text-muted-foreground text-center pt-1 border-t border-dashed">
                   BELAKANG LACI · 001
                 </div>
               </div>

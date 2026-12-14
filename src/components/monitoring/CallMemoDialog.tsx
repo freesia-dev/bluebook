@@ -282,12 +282,12 @@ export const CallMemoDialog: React.FC<Props> = ({ open, onClose, memo, prefillL0
           {/* Tanggal & jam */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-xs">Tanggal Penagihan</Label>
-              <Input type="date" value={form.tanggal} onChange={(e) => setForm({ ...form, tanggal: e.target.value })} />
+              <Label htmlFor="callmemodialog-tanggal-penagihan" className="text-xs">Tanggal Penagihan</Label>
+              <Input id="callmemodialog-tanggal-penagihan" type="date" value={form.tanggal} onChange={(e) => setForm({ ...form, tanggal: e.target.value })} />
             </div>
             <div>
-              <Label className="text-xs">Jam</Label>
-              <Input type="time" value={form.jam} onChange={(e) => setForm({ ...form, jam: e.target.value })} />
+              <Label htmlFor="callmemodialog-jam" className="text-xs">Jam</Label>
+              <Input id="callmemodialog-jam" type="time" value={form.jam} onChange={(e) => setForm({ ...form, jam: e.target.value })} />
             </div>
           </div>
 
@@ -296,20 +296,20 @@ export const CallMemoDialog: React.FC<Props> = ({ open, onClose, memo, prefillL0
             <h4 className="text-sm font-semibold">Identitas Debitur</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2">
-                <Label className="text-xs">Nama Debitur *</Label>
-                <Input value={form.nama_debitur} onChange={(e) => setForm({ ...form, nama_debitur: e.target.value })} />
+                <Label htmlFor="callmemodialog-nama-debitur" className="text-xs">Nama Debitur *</Label>
+                <Input id="callmemodialog-nama-debitur" value={form.nama_debitur} onChange={(e) => setForm({ ...form, nama_debitur: e.target.value })} />
               </div>
               <div>
-                <Label className="text-xs">No. Rekening / Pinjaman</Label>
-                <Input value={form.no_rek || ''} onChange={(e) => setForm({ ...form, no_rek: e.target.value || null })} />
+                <Label htmlFor="callmemodialog-no-rekening-pinjaman" className="text-xs">No. Rekening / Pinjaman</Label>
+                <Input id="callmemodialog-no-rekening-pinjaman" value={form.no_rek || ''} onChange={(e) => setForm({ ...form, no_rek: e.target.value || null })} />
               </div>
               <div>
-                <Label className="text-xs">No. HP</Label>
-                <Input value={form.no_hp || ''} onChange={(e) => setForm({ ...form, no_hp: e.target.value || null })} placeholder="08xx / 628xx" />
+                <Label htmlFor="callmemodialog-no-hp" className="text-xs">No. HP</Label>
+                <Input id="callmemodialog-no-hp" value={form.no_hp || ''} onChange={(e) => setForm({ ...form, no_hp: e.target.value || null })} placeholder="08xx / 628xx" />
               </div>
               <div className="col-span-2">
-                <Label className="text-xs">Produk Kredit</Label>
-                <Input value={form.produk || ''} onChange={(e) => setForm({ ...form, produk: e.target.value || null })} />
+                <Label htmlFor="callmemodialog-produk-kredit" className="text-xs">Produk Kredit</Label>
+                <Input id="callmemodialog-produk-kredit" value={form.produk || ''} onChange={(e) => setForm({ ...form, produk: e.target.value || null })} />
               </div>
             </div>
           </div>
@@ -319,16 +319,16 @@ export const CallMemoDialog: React.FC<Props> = ({ open, onClose, memo, prefillL0
             <h4 className="text-sm font-semibold">Rincian Tunggakan</h4>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <Label className="text-xs">Pokok (Rp)</Label>
-                <InputNominal value={form.tunggakan_pokok} onValueChange={(_, n) => setForm({ ...form, tunggakan_pokok: n })} />
+                <Label htmlFor="callmemodialog-pokok-rp" className="text-xs">Pokok (Rp)</Label>
+                <InputNominal id="callmemodialog-pokok-rp" value={form.tunggakan_pokok} onValueChange={(_, n) => setForm({ ...form, tunggakan_pokok: n })} />
               </div>
               <div>
-                <Label className="text-xs">Bunga (Rp)</Label>
-                <InputNominal value={form.tunggakan_bunga} onValueChange={(_, n) => setForm({ ...form, tunggakan_bunga: n })} />
+                <Label htmlFor="callmemodialog-bunga-rp" className="text-xs">Bunga (Rp)</Label>
+                <InputNominal id="callmemodialog-bunga-rp" value={form.tunggakan_bunga} onValueChange={(_, n) => setForm({ ...form, tunggakan_bunga: n })} />
               </div>
               <div>
-                <Label className="text-xs">Total (Rp)</Label>
-                <Input value={formatCurrencyInput(form.total_tunggakan)} readOnly className="bg-muted font-semibold" />
+                <Label htmlFor="callmemodialog-total-rp" className="text-xs">Total (Rp)</Label>
+                <Input id="callmemodialog-total-rp" value={formatCurrencyInput(form.total_tunggakan)} readOnly className="bg-muted font-semibold" />
               </div>
             </div>
           </div>
@@ -360,8 +360,8 @@ export const CallMemoDialog: React.FC<Props> = ({ open, onClose, memo, prefillL0
                 </Select>
               </div>
               <div className="col-span-2">
-                <Label className="text-xs">Hasil Penagihan</Label>
-                <Textarea
+                <Label htmlFor="callmemodialog-hasil-penagihan" className="text-xs">Hasil Penagihan</Label>
+                <Textarea id="callmemodialog-hasil-penagihan"
                   value={form.hasil || ''}
                   onChange={(e) => setForm({ ...form, hasil: e.target.value || null })}
                   placeholder="Respon debitur, kendala, keterangan, dll."
@@ -369,12 +369,12 @@ export const CallMemoDialog: React.FC<Props> = ({ open, onClose, memo, prefillL0
                 />
               </div>
               <div>
-                <Label className="text-xs">Tgl Janji Bayar</Label>
-                <Input type="date" value={form.janji_bayar_tanggal || ''} onChange={(e) => setForm({ ...form, janji_bayar_tanggal: e.target.value || null })} />
+                <Label htmlFor="callmemodialog-tgl-janji-bayar" className="text-xs">Tgl Janji Bayar</Label>
+                <Input id="callmemodialog-tgl-janji-bayar" type="date" value={form.janji_bayar_tanggal || ''} onChange={(e) => setForm({ ...form, janji_bayar_tanggal: e.target.value || null })} />
               </div>
               <div>
-                <Label className="text-xs">Nominal Janji Bayar (Rp)</Label>
-                <InputNominal value={form.janji_bayar_nominal ?? ''} onValueChange={(teks, n) => setForm({ ...form, janji_bayar_nominal: teks ? n : null })} />
+                <Label htmlFor="callmemodialog-nominal-janji-bayar-rp" className="text-xs">Nominal Janji Bayar (Rp)</Label>
+                <InputNominal id="callmemodialog-nominal-janji-bayar-rp" value={form.janji_bayar_nominal ?? ''} onValueChange={(teks, n) => setForm({ ...form, janji_bayar_nominal: teks ? n : null })} />
               </div>
             </div>
           </div>
@@ -384,20 +384,20 @@ export const CallMemoDialog: React.FC<Props> = ({ open, onClose, memo, prefillL0
             <h4 className="text-sm font-semibold">Petugas & Penandatangan</h4>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">Officer Relationship Kredit *</Label>
-                <Input value={form.petugas_penagih} onChange={(e) => setForm({ ...form, petugas_penagih: e.target.value })} />
+                <Label htmlFor="callmemodialog-officer-relationship-kredit" className="text-xs">Officer Relationship Kredit *</Label>
+                <Input id="callmemodialog-officer-relationship-kredit" value={form.petugas_penagih} onChange={(e) => setForm({ ...form, petugas_penagih: e.target.value })} />
               </div>
               <div>
-                <Label className="text-xs">Pemimpin KCP Telihan (Mengetahui) *</Label>
-                <Input
+                <Label htmlFor="callmemodialog-pemimpin-kcp-telihan-mengeta" className="text-xs">Pemimpin KCP Telihan (Mengetahui) *</Label>
+                <Input id="callmemodialog-pemimpin-kcp-telihan-mengeta"
                   value={form.nama_pimpinan || ''}
                   onChange={(e) => setForm({ ...form, nama_pimpinan: e.target.value || null })}
                   placeholder="Nama Pemimpin KCP"
                 />
               </div>
               <div className="col-span-2">
-                <Label className="text-xs">Saksi (opsional)</Label>
-                <Input value={form.saksi || ''} onChange={(e) => setForm({ ...form, saksi: e.target.value || null })} />
+                <Label htmlFor="callmemodialog-saksi-opsional" className="text-xs">Saksi (opsional)</Label>
+                <Input id="callmemodialog-saksi-opsional" value={form.saksi || ''} onChange={(e) => setForm({ ...form, saksi: e.target.value || null })} />
               </div>
             </div>
           </div>
@@ -454,8 +454,8 @@ export const CallMemoDialog: React.FC<Props> = ({ open, onClose, memo, prefillL0
           </div>
 
           <div>
-            <Label className="text-xs">Catatan Tambahan</Label>
-            <Textarea value={form.catatan_tambahan || ''} onChange={(e) => setForm({ ...form, catatan_tambahan: e.target.value || null })} />
+            <Label htmlFor="callmemodialog-catatan-tambahan" className="text-xs">Catatan Tambahan</Label>
+            <Textarea id="callmemodialog-catatan-tambahan" value={form.catatan_tambahan || ''} onChange={(e) => setForm({ ...form, catatan_tambahan: e.target.value || null })} />
           </div>
         </div>
 

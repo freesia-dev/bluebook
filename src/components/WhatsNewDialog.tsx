@@ -37,7 +37,7 @@ const IsiEntri: React.FC<{ entri: EntriPerubahan }> = ({ entri }) => (
     <ul className="mt-3 space-y-2">
       {entri.poin.map((p) => (
         <li key={p} className="flex items-start gap-2.5 text-sm">
-          <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
           <span>{p}</span>
         </li>
       ))}

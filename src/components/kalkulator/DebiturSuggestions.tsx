@@ -52,7 +52,7 @@ export const DebiturSuggestions: React.FC<DebiturSuggestionsProps> = ({ query, f
 
   return (
     <div className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border bg-popover shadow-lg">
-      <p className="flex items-center gap-1.5 border-b bg-muted/50 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+      <p className="flex items-center gap-1.5 border-b bg-muted/50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
         <History className="h-3 w-3" /> Pernah dihitung sebelumnya
       </p>
       <ul className="max-h-64 overflow-y-auto py-1">
@@ -76,7 +76,7 @@ export const DebiturSuggestions: React.FC<DebiturSuggestionsProps> = ({ query, f
           </li>
         ))}
       </ul>
-      <p className="border-t px-3 py-1.5 text-[11px] text-muted-foreground">
+      <p className="border-t px-3 py-1.5 text-xs text-muted-foreground">
         Pilih untuk memakai ulang datanya — hasilnya disimpan sebagai simulasi baru.
       </p>
     </div>

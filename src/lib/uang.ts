@@ -57,3 +57,10 @@ export const formatRupiahRingkas = (nilai: unknown): string => `Rp ${formatNomin
 /** Bilangan biasa (lembar, baris, hari) — pemisah ribuan, tanpa desimal. */
 export const formatAngka = (nilai: unknown): string =>
   keAngka(nilai).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+
+/** Desimal gaya Indonesia: 9.78 → "9,78" (jumlah desimal tetap). */
+export const formatDesimal = (nilai: unknown, desimal = 2): string =>
+  keAngka(nilai).toLocaleString('id-ID', { minimumFractionDigits: desimal, maximumFractionDigits: desimal });
+
+/** Persen gaya Indonesia: 9.78 → "9,78%". Dipakai semua tampilan rasio (NPL, KKR, dll.). */
+export const formatPersen = (nilai: unknown, desimal = 2): string => `${formatDesimal(nilai, desimal)}%`;

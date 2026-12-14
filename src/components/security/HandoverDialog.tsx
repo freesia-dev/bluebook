@@ -184,8 +184,8 @@ export const HandoverDialog: React.FC<Props> = ({ open, onOpenChange, shift }) =
               </div>
               {isPengganti && (
                 <div>
-                  <Label>Nama Security Pengganti (Manual)</Label>
-                  <Input
+                  <Label htmlFor="handoverdialog-nama-security-pengganti-manu">Nama Security Pengganti (Manual)</Label>
+                  <Input id="handoverdialog-nama-security-pengganti-manu"
                     value={penggantiNama}
                     onChange={(e) => setPenggantiNama(e.target.value)}
                     placeholder="Tulis nama lengkap security pengganti"

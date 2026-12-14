@@ -82,7 +82,7 @@ const PindaiPage: React.FC = () => {
           <Card>
             <CardContent className="p-3 flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground">TERAKHIR DISCAN</div>
+                <div className="text-xs font-bold tracking-[0.2em] text-muted-foreground">TERAKHIR DISCAN</div>
                 <div className="font-semibold truncate">{terakhir.nama_debitur}</div>
                 <div className="text-xs font-mono text-muted-foreground">{labelTempat(terakhir.kode_laci)} · #{nomor(terakhir.nomor_urut)}</div>
               </div>

@@ -401,12 +401,12 @@ const SuratMasukPage: React.FC = () => {
               <Input placeholder="Perihal surat" value={formData.perihal} onChange={(e) => setFormData({...formData, perihal: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <Label>Tujuan Disposisi</Label>
-              <Input placeholder="Tujuan disposisi surat" value={formData.tujuanDisposisi} onChange={(e) => setFormData({...formData, tujuanDisposisi: e.target.value})} />
+              <Label htmlFor="suratmasuk-tujuan-disposisi">Tujuan Disposisi</Label>
+              <Input id="suratmasuk-tujuan-disposisi" placeholder="Tujuan disposisi surat" value={formData.tujuanDisposisi} onChange={(e) => setFormData({...formData, tujuanDisposisi: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <Label>Keterangan Lainnya</Label>
-              <Textarea placeholder="Keterangan tambahan (opsional)" value={formData.keterangan} onChange={(e) => setFormData({...formData, keterangan: e.target.value})} />
+              <Label htmlFor="suratmasuk-keterangan-lainnya">Keterangan Lainnya</Label>
+              <Textarea id="suratmasuk-keterangan-lainnya" placeholder="Keterangan tambahan (opsional)" value={formData.keterangan} onChange={(e) => setFormData({...formData, keterangan: e.target.value})} />
             </div>
             <FileUpload
               value={formData.fileUrl}

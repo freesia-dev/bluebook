@@ -118,11 +118,11 @@ const DaftarBerkasPage: React.FC = () => {
                     <tr key={m.id} className="hover:bg-muted/40 cursor-pointer" onClick={() => setDetail(m.id)}>
                       <td className="px-3 py-2.5 whitespace-nowrap">
                         <div className="font-mono font-bold text-primary">{adalahKardus(m.kode_laci) ? `Kardus ${m.kode_laci.slice(1)}` : m.kode_laci.slice(1)} · {nomor(m.nomor_urut)}</div>
-                        <div className="text-[10px] font-mono text-muted-foreground">{m.kode_map}</div>
+                        <div className="text-xs font-mono text-muted-foreground">{m.kode_map}</div>
                       </td>
                       <td className="px-3 py-2.5 min-w-[180px]">
                         <div className="font-semibold">{m.nama_debitur}</div>
-                        <div className="text-[11px] font-mono text-muted-foreground truncate max-w-[260px]">{m.nomor_pk || '—'}</div>
+                        <div className="text-xs font-mono text-muted-foreground truncate max-w-[260px]">{m.nomor_pk || '—'}</div>
                       </td>
                       <td className="px-3 py-2.5 hidden md:table-cell whitespace-nowrap">{tglPanjang(m.tanggal_akad)}</td>
                       <td className="px-3 py-2.5 hidden md:table-cell text-right whitespace-nowrap">{rupiahPendek(m.rekening?.plafon ?? m.plafon)}</td>
@@ -151,7 +151,7 @@ const DaftarBerkasPage: React.FC = () => {
               <div key={r.no_rekening} className="flex items-center gap-3 px-3 py-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{r.nama_debitur}</div>
-                  <div className="text-[11px] font-mono text-muted-foreground truncate">{r.nomor_pk || r.no_rekening} · akad {tglPanjang(r.tanggal_akad)}</div>
+                  <div className="text-xs font-mono text-muted-foreground truncate">{r.nomor_pk || r.no_rekening} · akad {tglPanjang(r.tanggal_akad)}</div>
                 </div>
                 <span className="text-xs text-muted-foreground hidden sm:inline">{rupiahPendek(r.plafon)}</span>
               </div>

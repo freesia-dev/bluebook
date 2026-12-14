@@ -228,8 +228,8 @@ const ReminderTunggakanPage: React.FC = () => {
 
       {!canEdit && (
         <Alert className="mb-4 border-amber-500/50 bg-amber-500/10">
-          <Lock className="h-4 w-4 text-amber-500" />
-          <AlertDescription className="text-amber-600 dark:text-amber-400">
+          <Lock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+          <AlertDescription className="text-amber-700 dark:text-amber-400">
             Mode <strong>View Only</strong> — Anda dapat melihat data reminder & call memo, namun tidak dapat mengirim pesan, menyimpan kontak, atau mengubah template.
           </AlertDescription>
         </Alert>
@@ -291,8 +291,8 @@ const ReminderTunggakanPage: React.FC = () => {
             </Select>
           </div>
           <div>
-            <Label className="text-xs">Min Tunggakan</Label>
-            <InputNominal value={minTunggakan} onValueChange={(_, n) => setMinTunggakan(n ? String(n) : '')} />
+            <Label htmlFor="remindertunggaka-min-tunggakan" className="text-xs">Min Tunggakan</Label>
+            <InputNominal id="remindertunggaka-min-tunggakan" value={minTunggakan} onValueChange={(_, n) => setMinTunggakan(n ? String(n) : '')} />
           </div>
           <div>
             <Label className="text-xs">AO</Label>
@@ -305,8 +305,8 @@ const ReminderTunggakanPage: React.FC = () => {
             </Select>
           </div>
           <div>
-            <Label className="text-xs">Cari</Label>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nama/no rek" />
+            <Label htmlFor="remindertunggaka-cari" className="text-xs">Cari</Label>
+            <Input id="remindertunggaka-cari" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nama/no rek" />
           </div>
           <div className="col-span-2 md:col-span-3 lg:col-span-6 flex flex-wrap gap-4 pt-1">
             <div className="flex items-center gap-2"><Switch id="hh" checked={hideNoHp} onCheckedChange={setHideNoHp} /><Label htmlFor="hh" className="text-sm cursor-pointer">Sembunyikan yang belum ada HP</Label></div>
@@ -345,12 +345,12 @@ const ReminderTunggakanPage: React.FC = () => {
                         <TableCell><Checkbox disabled={!hasHp} checked={selected.has(c.l0lnno)} onCheckedChange={() => toggleOne(c.l0lnno)} /></TableCell>
                         <TableCell>
                           <div className="font-medium">{c.nama}</div>
-                          <div className="text-[10px] font-mono text-muted-foreground">{c.l0lnno} • {c.produk}</div>
+                          <div className="text-xs font-mono text-muted-foreground">{c.l0lnno} • {c.produk}</div>
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge style={{ backgroundColor: KOL_COLOR[c.kol] || '#94a3b8', color: 'white' }}>{kolDisplay(c.kol)}</Badge>
                         </TableCell>
-                        <TableCell className="text-right font-semibold text-amber-600">{fmtIDR(c.tunggakan)}</TableCell>
+                        <TableCell className="text-right font-semibold text-amber-700 dark:text-amber-400">{fmtIDR(c.tunggakan)}</TableCell>
                         <TableCell>
                           {hasHp ? (
                             <span className="font-mono text-xs flex items-center gap-1"><Phone className="w-3 h-3" />{formatPhoneDisplay(c.no_hp)}</span>
@@ -368,7 +368,7 @@ const ReminderTunggakanPage: React.FC = () => {
                                 <TooltipContent>{format(new Date(c.lastSent), 'dd MMM yyyy HH:mm', { locale: idLocale })}</TooltipContent>
                               </Tooltip>
                             ) : <span className="text-muted-foreground">—</span>}
-                            <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[10px] ml-auto" title="Buat Call Memo" disabled={!canEdit} onClick={() => { setMemoPrefillL0lnno(c.l0lnno); setMemoDialogOpen(true); }}>
+                            <Button size="sm" variant="ghost" className="h-6 px-1.5 text-xs ml-auto" title="Buat Call Memo" disabled={!canEdit} onClick={() => { setMemoPrefillL0lnno(c.l0lnno); setMemoDialogOpen(true); }}>
                               <ClipboardList className="w-3 h-3" />
                             </Button>
                           </div>

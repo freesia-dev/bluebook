@@ -1,3 +1,4 @@
+import { formatPersen, formatDesimal } from '@/lib/uang';
 import React, { useMemo, useState, useEffect } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
@@ -42,6 +43,7 @@ const BRANCH_OPTIONS = [
 ];
 
 const MonitoringDashboardPage: React.FC = () => {
+  const [filterTerbuka, setFilterTerbuka] = useState(false);
   const navigate = useNavigate();
   const { permissions } = useAuth();
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -308,8 +310,26 @@ const MonitoringDashboardPage: React.FC = () => {
 
 
 
-      {/* Controls bar */}
-      <Card className="mb-6 overflow-hidden relative border-border/60">
+      {/* Controls bar — di HP diringkas jadi satu baris (bisa dibuka), supaya
+          angka NPL langsung terlihat tanpa menggulir jauh. Desktop tidak berubah. */}
+      <button
+        type="button"
+        onClick={() => setFilterTerbuka((v) => !v)}
+        aria-expanded={filterTerbuka}
+        aria-controls="filter-monitoring"
+        className="mb-3 flex w-full items-center gap-3 rounded-xl border border-border/60 bg-card px-4 py-3 text-left sm:hidden"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">
+            {selectedUploadInfo ? format(new Date(selectedUploadInfo.jobdate), 'dd MMM yyyy', { locale: idLocale }) : 'Pilih periode'} · Cabang {selectedBranch}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground">
+            Ekstrakomtabel {includeEkstrakom ? 'ditampilkan' : 'disembunyikan'}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm font-semibold text-primary">{filterTerbuka ? 'Tutup' : 'Ubah'}</span>
+      </button>
+      <Card id="filter-monitoring" className={cn('mb-6 overflow-hidden relative border-border/60', !filterTerbuka && 'hidden sm:block')}>
         <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5 pointer-events-none" />
         <Activity className="absolute -right-6 -top-6 w-32 h-32 text-primary/5 rotate-12 pointer-events-none" strokeWidth={1.2} />
         <CardContent className="pt-6 relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -381,10 +401,10 @@ const MonitoringDashboardPage: React.FC = () => {
               <ShieldAlert className="absolute -right-4 -bottom-4 w-28 sm:w-40 h-28 sm:h-40 opacity-10 rotate-12 pointer-events-none" strokeWidth={1.2} />
               <Gauge className="absolute right-3 top-3 sm:right-4 sm:top-4 w-5 h-5 sm:w-6 sm:h-6 opacity-80" />
               <p className="text-[11px] sm:text-xs uppercase tracking-wider opacity-90 pr-8">Rasio NPL (KOL 3-5)</p>
-              <p className="text-3xl sm:text-4xl xl:text-5xl font-bold mt-1.5 sm:mt-2 tracking-tight break-words">{stats.nplRatio.toFixed(2)}<span className="text-xl sm:text-2xl opacity-80">%</span></p>
+              <p className="text-3xl sm:text-4xl xl:text-5xl font-bold mt-1.5 sm:mt-2 tracking-tight break-words">{formatDesimal(stats.nplRatio, 2)}<span className="text-xl sm:text-2xl opacity-80">%</span></p>
               <div className="mt-3 sm:mt-4 space-y-1 text-[11px] sm:text-xs opacity-95">
                 <p className="break-words">NPL: <strong>{fmtIDR(stats.nplBaki)}</strong> dari {fmtIDR(stats.nplBaseBaki)}</p>
-                <p className="break-words">{fmtNum(stats.nplCount)} debitur ({stats.nplCountRatio.toFixed(2)}% dari {fmtNum(stats.nplBaseCount)})</p>
+                <p className="break-words">{fmtNum(stats.nplCount)} debitur ({formatPersen(stats.nplCountRatio, 2)} dari {fmtNum(stats.nplBaseCount)})</p>
                 <p className="pt-2 text-[10px] opacity-75">Basis: outstanding non-ekstrakomtabel</p>
               </div>
             </div>
@@ -399,13 +419,13 @@ const MonitoringDashboardPage: React.FC = () => {
               <KPICard icon={AlertTriangle} label="Tunggakan Berjalan" value={fmtIDR(stats.totalTunggakan)}
                 sub={`Pokok ${fmtIDR(stats.totalTungpk)} • Bunga ${fmtIDR(stats.totalTungbg)}`}
                 tint="amber" />
-              <KPICard icon={Percent} label="Rasio Tunggakan / OS" value={`${stats.tunggakanRatio.toFixed(2)}%`}
+              <KPICard icon={Percent} label="Rasio Tunggakan / OS" value={`${formatPersen(stats.tunggakanRatio, 2)}`}
                 sub={`DPK (KOL 2): ${fmtNum(stats.dpkCount)} • ${fmtIDR(stats.dpkBaki)}`}
                 tint="rose" />
-              <KPICard icon={Gauge} label="Rasio KKR (KOL 2-5)" value={`${stats.kkrRatio.toFixed(2)}%`}
-                sub={`${fmtNum(stats.kkrCount)} debitur (${stats.kkrCountRatio.toFixed(2)}%) • ${fmtIDR(stats.kkrBaki)}`}
+              <KPICard icon={Gauge} label="Rasio KKR (KOL 2-5)" value={`${formatPersen(stats.kkrRatio, 2)}`}
+                sub={`${fmtNum(stats.kkrCount)} debitur (${formatPersen(stats.kkrCountRatio, 2)}) • ${fmtIDR(stats.kkrBaki)}`}
                 tint="amber" />
-              <KPICard icon={ShieldAlert} label="Selisih KKR vs NPL" value={`${(stats.kkrRatio - stats.nplRatio).toFixed(2)}%`}
+              <KPICard icon={ShieldAlert} label="Selisih KKR vs NPL" value={`${formatPersen((stats.kkrRatio - stats.nplRatio), 2)}`}
                 sub={`Porsi DPK (KOL 2) terhadap outstanding non-ekstrakom`}
                 tint="blue" />
             </div>
@@ -456,7 +476,7 @@ const MonitoringDashboardPage: React.FC = () => {
                           )}>
                             {UNIT_LABEL[u]}
                           </Badge>
-                          <span className="text-xs font-medium">{pct.toFixed(1)}%</span>
+                          <span className="text-xs font-medium">{formatPersen(pct, 1)}</span>
                         </div>
                         <p className="text-2xl font-bold">{fmtNum(arr.length)} <span className="text-sm font-normal opacity-80">debitur</span></p>
                         <p className="text-xs mt-1 opacity-80">Plafon {fmtIDR(sum(arr, 'pla'))}</p>
@@ -635,7 +655,7 @@ const MonitoringDashboardPage: React.FC = () => {
           <Card className="mb-6 border-border/60">
             <CardHeader className="flex flex-row items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
+                <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <CardTitle className="text-base">Fasilitas Baru Cair Bulan Berjalan</CardTitle>
               </div>
               {selectedUploadInfo && (
@@ -812,11 +832,11 @@ const MonitoringDashboardPage: React.FC = () => {
                         <TableCell className="text-right">{fmtNum(a.count)}</TableCell>
                         <TableCell className="text-right">{fmtIDR(a.baki)}</TableCell>
                         <TableCell className="text-right">
-                          <span className={a.tunggakan > 0 ? 'text-amber-600 font-semibold' : ''}>{fmtIDR(a.tunggakan)}</span>
+                          <span className={a.tunggakan > 0 ? 'text-amber-700 dark:text-amber-400 font-semibold' : ''}>{fmtIDR(a.tunggakan)}</span>
                         </TableCell>
                         <TableCell className="text-right">
                           <Badge variant={a.nplRatio < 2 ? 'secondary' : a.nplRatio < 5 ? 'default' : 'destructive'}>
-                            {a.nplRatio.toFixed(2)}%
+                            {formatPersen(a.nplRatio, 2)}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -831,7 +851,7 @@ const MonitoringDashboardPage: React.FC = () => {
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                 Top 10 Debitur dengan Tunggakan Berjalan Tertinggi
               </CardTitle>
             </CardHeader>
@@ -873,12 +893,12 @@ const MonitoringDashboardPage: React.FC = () => {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">{fmtIDR(Number(d.baki) || 0)}</TableCell>
-                        <TableCell className="text-right font-semibold text-amber-600">{fmtIDR(d.tunggakan)}</TableCell>
+                        <TableCell className="text-right font-semibold text-amber-700 dark:text-amber-400">{fmtIDR(d.tunggakan)}</TableCell>
                         <TableCell className="text-center text-xs">
                           {tandaArrears ? (
                             <span className="text-muted-foreground text-[11px] italic">{tandaArrears}</span>
                           ) : ar?.hariTunggak != null ? (
-                            <Badge variant="outline" className={ar.hariTunggak > 90 ? 'border-rose-500 text-rose-600' : ar.hariTunggak > 30 ? 'border-amber-500 text-amber-600' : ''}>
+                            <Badge variant="outline" className={ar.hariTunggak > 90 ? 'border-rose-500 text-rose-600' : ar.hariTunggak > 30 ? 'border-amber-500 text-amber-700 dark:text-amber-400' : ''}>
                               {fmtHariTunggak(ar)} hari
                             </Badge>
                           ) : <span className="text-muted-foreground">—</span>}
@@ -889,7 +909,7 @@ const MonitoringDashboardPage: React.FC = () => {
                           ) : ar?.lastPaymentDate ? (
                             <>
                               <span className="font-medium">{format(new Date(ar.lastPaymentDate), 'dd/MM/yyyy')}</span>
-                              <span className="block text-emerald-600 font-medium">{fmtIDR(ar.lastPaymentAmount)}</span>
+                              <span className="block text-emerald-700 dark:text-emerald-400 font-medium">{fmtIDR(ar.lastPaymentAmount)}</span>
                             </>
                           ) : <span className="text-muted-foreground">—</span>}
                         </TableCell>
@@ -923,7 +943,7 @@ const HealthPill: React.FC<{ label: string; count: number; amount: number; color
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <span className="text-xs font-bold" style={{ color }}>{pct.toFixed(1)}%</span>
+        <span className="text-xs font-bold" style={{ color }}>{formatPersen(pct, 1)}</span>
       </div>
       <div className="h-2 rounded-full bg-muted overflow-hidden">
         <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: color }} />

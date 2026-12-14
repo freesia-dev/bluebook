@@ -91,7 +91,7 @@ const CetakLabelPage: React.FC = () => {
                       <button key={kode} type="button" onClick={() => gantiLaci(kode)}
                         className={cn('h-12 min-w-[72px] rounded-lg border px-2 text-left', laci.includes(kode) ? 'border-primary bg-primary/10' : 'hover:bg-muted')}>
                         <div className="font-mono text-sm font-bold text-primary">{kode.slice(1)}</div>
-                        <div className="text-[10px] text-muted-foreground">{n} map</div>
+                        <div className="text-xs text-muted-foreground">{n} map</div>
                       </button>
                     );
                   }))}
@@ -165,7 +165,7 @@ const CetakLabelPage: React.FC = () => {
       })()}
       {label.length === 0 && <p className="text-sm text-muted-foreground">Belum ada label. Pilih laci di atas.</p>}
       {maps.length > 0 && !mapTunggal && (
-        <p className="text-[11px] text-muted-foreground mt-3">
+        <p className="text-xs text-muted-foreground mt-3">
           Urutan label mengikuti nomor map: {maps.slice(0, 3).map((m) => `${m.kode_laci.slice(1)}-${nomor(m.nomor_urut)}`).join(', ')}{maps.length > 3 ? ', …' : ''}
         </p>
       )}

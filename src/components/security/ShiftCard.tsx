@@ -73,11 +73,11 @@ export const ShiftCard: React.FC<Props> = ({ shift, insidenOnly }) => {
           <div className="min-w-0">
             <div className="font-semibold flex items-center gap-2 flex-wrap">
               <span className="truncate">{SHIFT_LABEL[shift.shift]}</span>
-              {shift.is_lembur && <Badge variant="secondary" className="text-[10px]">LEMBUR</Badge>}
+              {shift.is_lembur && <Badge variant="secondary" className="text-xs">LEMBUR</Badge>}
               {isActive ? (
-                <Badge className="bg-emerald-500 hover:bg-emerald-500 text-white text-[10px]">AKTIF</Badge>
+                <Badge className="bg-emerald-700 hover:bg-emerald-700 text-white text-xs">AKTIF</Badge>
               ) : (
-                <Badge variant="outline" className="text-[10px] border-white/30 text-white">SELESAI</Badge>
+                <Badge variant="outline" className="text-xs border-white/30 text-white">SELESAI</Badge>
               )}
             </div>
             <div className="text-xs text-white/70 truncate">
@@ -92,7 +92,7 @@ export const ShiftCard: React.FC<Props> = ({ shift, insidenOnly }) => {
               <Button size="sm" className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white" onClick={() => { setEditEntry(null); setEntryOpen(true); }}>
                 <Plus className="w-4 h-4 mr-1" />Catat Kejadian
               </Button>
-              <Button size="sm" variant="outline" className="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-600 text-white border-amber-500" onClick={() => setHandoverOpen(true)}>
+              <Button size="sm" variant="outline" className="flex-1 sm:flex-none bg-amber-700 hover:bg-amber-800 text-white border-amber-700" onClick={() => setHandoverOpen(true)}>
                 <ArrowRightLeft className="w-4 h-4 mr-1" />Akhiri & Serah Terima
               </Button>
             </>
@@ -159,14 +159,14 @@ export const ShiftCard: React.FC<Props> = ({ shift, insidenOnly }) => {
                     <span className="font-medium">
                       {format(new Date(e.waktu_kejadian), 'HH:mm', { locale: idLocale })} WITA
                     </span>
-                    <Badge variant="outline" className={`${jenisColor[e.jenis]} text-[10px]`}>
+                    <Badge variant="outline" className={`${jenisColor[e.jenis]} text-xs`}>
                       {e.jenis === 'mulai_shift' && 'Mulai Shift'}
                       {e.jenis === 'kejadian' && 'Kejadian'}
                       {e.jenis === 'serah_terima' && 'Serah Terima'}
                       {e.jenis === 'akhir_shift' && 'Akhir Shift'}
                     </Badge>
                     {(e as any).is_insiden && (
-                      <Badge className="bg-red-100 text-red-800 border-red-300 border text-[10px] hover:bg-red-100">
+                      <Badge className="bg-red-100 text-red-800 border-red-300 border text-xs hover:bg-red-100">
                         <Flag className="w-2.5 h-2.5 mr-0.5" />INSIDEN
                       </Badge>
                     )}

@@ -320,8 +320,8 @@ export function DatabasePengisianATMFormFields({
             </Select>
           </div>
           <div className="col-span-2 space-y-2">
-            <Label>Teller Selisih (jika ada)</Label>
-            <Input
+            <Label htmlFor="databasepengisia-teller-selisih-jika-ada">Teller Selisih (jika ada)</Label>
+            <Input id="databasepengisia-teller-selisih-jika-ada"
               value={formData.tellerSelisih}
               onChange={(e) => setFormData((p) => ({ ...p, tellerSelisih: e.target.value }))}
               placeholder="Nama/Kode Teller yang menangani selisih"

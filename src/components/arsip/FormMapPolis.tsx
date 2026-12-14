@@ -227,7 +227,7 @@ export const FormMapPolis: React.FC<{
                             ))}
                           </select>
                         ) : <span className="text-xs text-muted-foreground">—</span>}
-                        <div className="text-[11px] text-muted-foreground mt-0.5">{x.alasan}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{x.alasan}</div>
                       </td>
                       <td className="p-2">
                         <button type="button" className="p-1.5 text-muted-foreground hover:text-destructive" title={x.lewati ? 'Pakai lagi' : 'Lewati baris ini'} onClick={() => ubah(x.kunci, { lewati: !x.lewati })}>

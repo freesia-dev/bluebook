@@ -123,11 +123,11 @@ function RowActions<T>({ item, onView, onEdit, onDelete, canEdit, canDelete, row
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary"
+              className="h-10 w-10 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary lg:h-8 lg:w-8"
               onClick={() => onView(item)}
               aria-label="Lihat detail"
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="h-4 w-4" aria-hidden />
             </Button>
           </TooltipTrigger>
           <TooltipContent>Lihat detail</TooltipContent>
@@ -139,11 +139,11 @@ function RowActions<T>({ item, onView, onEdit, onDelete, canEdit, canDelete, row
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary"
+              className="h-10 w-10 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary lg:h-8 lg:w-8"
               onClick={() => onEdit(item)}
               aria-label="Edit"
             >
-              <Edit className="h-4 w-4" />
+              <Edit className="h-4 w-4" aria-hidden />
             </Button>
           </TooltipTrigger>
           <TooltipContent>Edit</TooltipContent>
@@ -155,10 +155,10 @@ function RowActions<T>({ item, onView, onEdit, onDelete, canEdit, canDelete, row
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-muted"
+              className="h-10 w-10 rounded-lg text-muted-foreground hover:bg-muted lg:h-8 lg:w-8"
               aria-label="Aksi lain"
             >
-              <MoreHorizontal className="h-4 w-4" />
+              <MoreHorizontal className="h-4 w-4" aria-hidden />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
@@ -191,12 +191,14 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
   onDelete,
   searchPlaceholder = 'Cari...',
   addLabel = 'Tambah',
-  showActions = true,
+  showActions: showActionsProp,
   canDelete = true,
   canEdit = true,
   toolbarActions,
   rowMenuItems,
 }: DataTableProps<T>) {
+  // Kolom Aksi hanya muncul kalau memang ada aksi (dulu bisa tampil kosong/dobel)
+  const showActions = showActionsProp ?? !!(onView || onEdit || onDelete || rowMenuItems);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filterColumn, setFilterColumn] = useState<string>('');
@@ -310,10 +312,11 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
+        <div className="relative min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-[200px] sm:max-w-sm">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10 h-10 bg-background border-border/60 focus:border-primary/50 transition-colors"
@@ -326,9 +329,10 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
               variant={hasActiveFilter ? "default" : "outline"} 
               size="sm" 
               className="gap-2 h-10"
+              aria-label="Filter data"
             >
-              <Filter className="w-4 h-4" />
-              Filter
+              <Filter className="w-4 h-4" aria-hidden />
+              <span className="hidden sm:inline">Filter</span>
               {hasActiveFilter && (
                 <Badge variant="secondary" className="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-primary-foreground/20">
                   1
@@ -413,7 +417,8 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
           ) : (
             <ArrowUp className="w-4 h-4" />
           )}
-          {sortOrder === 'desc' ? 'Terbaru' : 'Terlama'}
+          <span className="hidden sm:inline">{sortOrder === 'desc' ? 'Terbaru' : 'Terlama'}</span>
+          <span className="sr-only sm:hidden">Urutan: {sortOrder === 'desc' ? 'terbaru' : 'terlama'}</span>
         </Button>
 
         {hasActiveFilter && (
@@ -433,9 +438,9 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
         <div className="flex-1" />
 
         {onExport && (
-          <Button variant="outline" size="sm" className="gap-2 h-10" onClick={onExport}>
-            <Download className="w-4 h-4" />
-            Export
+          <Button variant="outline" size="sm" className="gap-2 h-10" onClick={onExport} aria-label="Ekspor data">
+            <Download className="w-4 h-4" aria-hidden />
+            <span className="hidden sm:inline">Export</span>
           </Button>
         )}
         {onAdd && canEdit && (
@@ -457,7 +462,7 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
       )}
 
       {/* Kartu — tampilan HP / PWA (tabel lebar tidak nyaman di layar kecil) */}
-      <div className="space-y-3 md:hidden">
+      <div className="space-y-3 lg:hidden">
         {paginatedData.length === 0 ? (
           <EmptyState search={debouncedSearch} onAdd={onAdd && canEdit ? onAdd : undefined} addLabel={addLabel} />
         ) : (
@@ -483,7 +488,7 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     {kolomNomor && (
-                      <span className="mb-0.5 block text-[11px] text-muted-foreground">
+                      <span className="mb-0.5 block text-xs text-muted-foreground">
                         {kolomNomor.header}{' '}
                         {kolomNomor.render ? kolomNomor.render(item) : String(item[kolomNomor.key as keyof T] ?? '-')}
                       </span>
@@ -521,7 +526,9 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
       </div>
 
       {/* Tabel — tampilan layar lebar */}
-      <div className="hidden rounded-xl border border-border/50 bg-card shadow-card overflow-hidden md:block">
+      {/* Layar lebar (≥ 1024 px). Kolom Aksi menempel di kanan sehingga selalu
+          terlihat walau tabel lebih lebar dari layar laptop. */}
+      <div className="hidden rounded-xl border border-border/50 bg-card shadow-card overflow-hidden lg:block">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/60 hover:bg-muted/60 border-b-2 border-border/30">
@@ -530,7 +537,11 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
                   {col.header}
                 </TableHead>
               ))}
-              {showActions && <TableHead className="w-[110px] text-center">Aksi</TableHead>}
+              {showActions && (
+                <TableHead className="sticky right-0 z-[1] w-[110px] bg-muted text-center shadow-[-8px_0_8px_-8px_hsl(var(--foreground)/0.15)]">
+                  Aksi
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -547,10 +558,8 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
               paginatedData.map((item, index) => (
                 <TableRow 
                   key={item.id} 
-                  className={cn(
-                    "group transition-all duration-150",
-                    index % 2 === 1 && "bg-muted/20"
-                  )}
+                  data-baris={index}
+                  className="group transition-colors duration-150"
                 >
                   {columns.map((col) => (
                     <TableCell
@@ -563,11 +572,18 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
                         col.className,
                       )}
                     >
-                      {col.render ? col.render(item) : String(item[col.key as keyof T] ?? '-')}
+                      {col.render ? (
+                        col.render(item)
+                      ) : (
+                        // Teks panjang (perihal, nama instansi) dipotong 2 baris; isi lengkap di tooltip
+                        <span className="line-clamp-2 min-w-[6rem] max-w-[24rem]" title={String(item[col.key as keyof T] ?? '')}>
+                          {String(item[col.key as keyof T] ?? '-')}
+                        </span>
+                      )}
                     </TableCell>
                   ))}
                   {showActions && (
-                    <TableCell className="py-3.5">
+                    <TableCell className="sticky right-0 z-[1] bg-card py-3.5 shadow-[-8px_0_8px_-8px_hsl(var(--foreground)/0.15)] group-hover:bg-muted">
                       <div className="flex items-center justify-center">
                         <RowActions
                           item={item}
@@ -626,20 +642,22 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
               <Button
                 variant="outline"
                 size="icon"
-                className="hidden h-8 w-8 sm:inline-flex"
+                className="hidden h-10 w-10 sm:inline-flex lg:h-8 lg:w-8"
                 onClick={() => setPage(1)}
                 disabled={currentPage <= 1}
+                aria-label="Halaman pertama"
               >
-                <ChevronsLeft className="h-4 w-4" />
+                <ChevronsLeft className="h-4 w-4" aria-hidden />
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-10 w-10 lg:h-8 lg:w-8"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
+                aria-label="Halaman sebelumnya"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" aria-hidden />
               </Button>
               <span className="text-sm text-muted-foreground px-2 whitespace-nowrap">
                 Hal <span className="font-medium text-foreground">{currentPage}</span> / {totalPages}
@@ -647,20 +665,22 @@ export function DataTable<T extends { id: string; created_at?: string; nomor?: n
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-10 w-10 lg:h-8 lg:w-8"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages}
+                aria-label="Halaman berikutnya"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" aria-hidden />
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                className="hidden h-8 w-8 sm:inline-flex"
+                className="hidden h-10 w-10 sm:inline-flex lg:h-8 lg:w-8"
                 onClick={() => setPage(totalPages)}
                 disabled={currentPage >= totalPages}
+                aria-label="Halaman terakhir"
               >
-                <ChevronsRight className="h-4 w-4" />
+                <ChevronsRight className="h-4 w-4" aria-hidden />
               </Button>
             </div>
           </div>

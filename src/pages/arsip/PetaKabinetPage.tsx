@@ -26,7 +26,7 @@ const Stat: React.FC<{ ikon: React.ElementType; warna: string; judul: string; an
       <div className="min-w-0">
         <div className="text-xs text-muted-foreground">{judul}</div>
         <div className="font-display text-2xl font-bold leading-tight">{angka}</div>
-        <div className="text-[11px] text-muted-foreground truncate">{sub}</div>
+        <div className="text-xs text-muted-foreground truncate">{sub}</div>
       </div>
     </CardContent>
   </Card>
@@ -99,7 +99,7 @@ const PetaKabinetPage: React.FC = () => {
         actions={
           <>
             <Button variant="outline" className="h-11" onClick={() => setCari(true)}>
-              <Search className="w-4 h-4 mr-2" /> Cari map <kbd className="ml-2 hidden sm:inline text-[10px] rounded border px-1">Ctrl K</kbd>
+              <Search className="w-4 h-4 mr-2" /> Cari map <kbd className="ml-2 hidden sm:inline text-xs rounded border px-1">Ctrl K</kbd>
             </Button>
             <Button className="h-11" onClick={() => navigate('/arsip/pindai')}><ScanLine className="w-4 h-4 mr-2" />Pindai QR</Button>
             <DropdownMenu>
@@ -143,9 +143,9 @@ const PetaKabinetPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <div className="flex rounded-lg border overflow-hidden">
               {(['berkas', 'khasanah'] as Ruang[]).map((r) => (
-                <button key={r} type="button" onClick={() => setRuang(r)}
-                  className={cn('px-4 h-9 text-sm font-semibold', ruang === r ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
-                  {r === 'berkas' ? 'Kabinet berkas kredit' : 'Khasanah jaminan'}
+                <button key={r} type="button" onClick={() => setRuang(r)} aria-pressed={ruang === r}
+                  className={cn('min-h-[40px] whitespace-nowrap px-3 text-sm font-semibold sm:px-4', ruang === r ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}>
+                  {r === 'berkas' ? <>Kabinet<span className="hidden sm:inline"> berkas kredit</span></> : <>Khasanah<span className="hidden sm:inline"> jaminan</span></>}
                 </button>
               ))}
             </div>

@@ -1,3 +1,4 @@
+import { formatPersen } from '@/lib/uang';
 import React, { useState, useEffect, useMemo } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -142,9 +143,9 @@ const ExportPDFPage: React.FC = () => {
       // ===== KPI cards (2x2) =====
       const kpis: Array<{ label: string; value: string; color: [number, number, number]; sub?: string }> = [
         { label: 'Total Debitur', value: fmtNum(stats.totalDebitur), color: hexToRgb('3b82f6'), sub: `Outstanding ${fmtIDR(stats.totalBaki)}` },
-        { label: 'Rasio NPL (KOL 3-5)', value: `${stats.nplRatio.toFixed(2)}%`, color: hexToRgb('ef4444'), sub: `${fmtNum(stats.nplCount)} debitur • ${fmtIDR(stats.nplBaki)}` },
+        { label: 'Rasio NPL (KOL 3-5)', value: `${formatPersen(stats.nplRatio, 2)}`, color: hexToRgb('ef4444'), sub: `${fmtNum(stats.nplCount)} debitur • ${fmtIDR(stats.nplBaki)}` },
         { label: 'Tunggakan Berjalan', value: fmtIDR(stats.totalTunggakan), color: hexToRgb('f59e0b'), sub: `Pokok ${fmtIDR(stats.totalTungpk)} | Bunga ${fmtIDR(stats.totalTungbg)}` },
-        { label: 'Rasio Tunggakan / OS', value: `${stats.tunggakanRatio.toFixed(2)}%`, color: hexToRgb('10b981'), sub: `Plafon ${fmtIDR(stats.totalPlafon)}` },
+        { label: 'Rasio Tunggakan / OS', value: `${formatPersen(stats.tunggakanRatio, 2)}`, color: hexToRgb('10b981'), sub: `Plafon ${fmtIDR(stats.totalPlafon)}` },
       ];
       const cardW = (W - M * 2 - 6) / 2;
       const cardH = 26;
@@ -392,7 +393,7 @@ const ExportPDFPage: React.FC = () => {
                 <Stat label="Outstanding" value={fmtIDR(stats.totalBaki)} />
                 <Stat label="Tunggakan Berjalan" value={fmtIDR(stats.totalTunggakan)} />
                 <Stat label="NPL" value={`${fmtNum(stats.nplCount)} • ${fmtIDR(stats.nplBaki)}`} />
-                <Stat label="Rasio NPL" value={`${stats.nplRatio.toFixed(2)}%`} />
+                <Stat label="Rasio NPL" value={`${formatPersen(stats.nplRatio, 2)}`} />
               </div>
             )}
 

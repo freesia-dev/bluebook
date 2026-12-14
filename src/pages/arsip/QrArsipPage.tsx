@@ -79,7 +79,7 @@ const QrArsipPage: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#c2621c]">{judulLabel}</div>
+              <div className="text-xs font-extrabold tracking-[0.14em] uppercase text-[#c2621c]">{judulLabel}</div>
               <div className="font-display text-3xl font-bold text-primary mt-1">{nama}</div>
               <div className="text-sm text-muted-foreground">{sub}</div>
               <p className="text-sm mt-4 leading-relaxed">{galat ?? pesan}</p>

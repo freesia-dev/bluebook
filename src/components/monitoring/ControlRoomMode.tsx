@@ -1,3 +1,4 @@
+import { formatPersen, formatDesimal } from '@/lib/uang';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { format } from 'date-fns';
@@ -116,7 +117,7 @@ const Gauge: React.FC<{
   };
   return (
     <div className="flex min-w-0 flex-col items-center">
-      <svg viewBox="0 0 200 115" className="w-full max-w-[260px]" role="img" aria-label={`${label} ${value.toFixed(2)}%`}>
+      <svg viewBox="0 0 200 115" className="w-full max-w-[260px]" role="img" aria-label={`${label} ${formatPersen(value, 2)}`}>
         <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(148,163,184,0.15)" strokeWidth={14} strokeLinecap="round" />
         <path
           d="M 20 100 A 80 80 0 0 1 180 100"
@@ -130,7 +131,7 @@ const Gauge: React.FC<{
         {marker(warn, TONE_HEX.warn)}
         {marker(bad, TONE_HEX.bad)}
         <text x="100" y="96" textAnchor="middle" className="fill-white" style={{ fontSize: 28, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-          {value.toFixed(2)}
+          {formatDesimal(value, 2)}
           <tspan style={{ fontSize: 14, fontWeight: 600 }} dx="2">%</tspan>
         </text>
       </svg>
@@ -413,7 +414,7 @@ export const ControlRoomMode: React.FC<Props> = ({
                 <span className="w-14 text-right tabular-nums text-slate-400">{fmtNum(k.count)}</span>
                 <span className="w-20 text-right font-semibold tabular-nums text-white">{shortIDR(k.baki)}</span>
                 <span className="w-14 text-right text-xs tabular-nums text-slate-400">
-                  {((k.baki / kolTotal) * 100).toFixed(1)}%
+                  {formatPersen(((k.baki / kolTotal) * 100), 1)}
                 </span>
               </li>
             ))}
@@ -432,7 +433,7 @@ export const ControlRoomMode: React.FC<Props> = ({
                   <li key={a.ao}>
                     <div className="flex items-baseline justify-between gap-2 text-sm">
                       <span className="truncate font-semibold text-white">{a.ao}</span>
-                      <span className={cn('text-xs font-bold tabular-nums', TONE_TEXT[t])}>NPL {a.nplRatio.toFixed(1)}%</span>
+                      <span className={cn('text-xs font-bold tabular-nums', TONE_TEXT[t])}>NPL {formatPersen(a.nplRatio, 1)}</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/5">
                       <div

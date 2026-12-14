@@ -112,7 +112,7 @@ const KondisiKantorTemplatePage: React.FC = () => {
                 <div className="text-xs text-muted-foreground w-10 pt-1">#{item.urutan}</div>
                 <div className="flex-1">
                   <p className={`text-sm ${item.is_active ? '' : 'opacity-50 line-through'}`}>{item.label}</p>
-                  {!item.is_active && <span className="text-[10px] text-amber-600 uppercase">Nonaktif</span>}
+                  {!item.is_active && <span className="text-xs text-amber-700 dark:text-amber-400 uppercase">Nonaktif</span>}
                 </div>
                 {isAdmin && (
                   <div className="flex gap-1">
@@ -131,12 +131,12 @@ const KondisiKantorTemplatePage: React.FC = () => {
           <DialogHeader><DialogTitle>{editing ? 'Edit Template' : 'Tambah Template'}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div>
-              <Label>Label Kondisi</Label>
-              <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="contoh: Kantor aman terkendali..." />
+              <Label htmlFor="kondisikantortem-label-kondisi">Label Kondisi</Label>
+              <Input id="kondisikantortem-label-kondisi" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="contoh: Kantor aman terkendali..." />
             </div>
             <div>
-              <Label>Urutan</Label>
-              <Input type="number" value={urutan} onChange={(e) => setUrutan(Number(e.target.value) || 0)} />
+              <Label htmlFor="kondisikantortem-urutan">Urutan</Label>
+              <Input id="kondisikantortem-urutan" type="number" value={urutan} onChange={(e) => setUrutan(Number(e.target.value) || 0)} />
               <p className="text-xs text-muted-foreground mt-1">Semakin kecil semakin atas.</p>
             </div>
             <div className="flex items-center gap-2">

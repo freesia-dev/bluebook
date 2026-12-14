@@ -186,7 +186,7 @@ const KardusDetailPage: React.FC = () => {
             <CardContent className="p-4 space-y-3">
               <div className="flex items-center gap-3">
                 <div className="shrink-0">
-                  <div className="text-[11px] text-muted-foreground">Map ke</div>
+                  <div className="text-xs text-muted-foreground">Map ke</div>
                   <div className="font-mono text-3xl font-bold text-primary leading-none">{nomor(berikut)}</div>
                 </div>
                 <div className={cn('relative flex-1', manual && 'invisible')}>
@@ -236,8 +236,8 @@ const KardusDetailPage: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold">{r.nama_debitur}</span>
-                        <span className={cn('text-[10px] rounded-full px-2 py-0.5 font-semibold', r.status === 'aktif' ? 'bg-warning/20' : 'bg-info/15 text-info')}>{r.status === 'aktif' ? 'masih aktif' : 'lunas'}</span>
-                        {r.cif && <span className="text-[10px] font-mono text-primary">CIF {r.cif}</span>}
+                        <span className={cn('text-xs rounded-full px-2 py-0.5 font-semibold', r.status === 'aktif' ? 'bg-warning/20' : 'bg-info/15 text-info')}>{r.status === 'aktif' ? 'masih aktif' : 'lunas'}</span>
+                        {r.cif && <span className="text-xs font-mono text-primary">CIF {r.cif}</span>}
                       </div>
                       <div className="text-xs text-muted-foreground font-mono mt-0.5">{r.nomor_pk || '(tanpa nomor PK)'}</div>
                       <div className="text-xs text-muted-foreground">Akad {tgl(r.tanggal_akad)} · terakhir di MLF {tgl(r.terakhir_lihat)}</div>
@@ -280,7 +280,7 @@ const KardusDetailPage: React.FC = () => {
                     <span className="font-mono text-xs font-bold rounded-md px-1.5 py-1 bg-primary/10 text-primary">{nomor(m.nomor_urut)}</span>
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setSp({ map: m.id }, { replace: true })}>
                       <span className="block text-sm font-semibold truncate">{m.nama_debitur}</span>
-                      <span className="block text-[11px] text-muted-foreground">akad {tgl(m.tanggal_akad)} · {m.jenis_laci}{m.sumber === 'manual' ? ' · dari sampul' : ''}</span>
+                      <span className="block text-xs text-muted-foreground">akad {tgl(m.tanggal_akad)} · {m.jenis_laci}{m.sumber === 'manual' ? ' · dari sampul' : ''}</span>
                     </button>
                     {bolehBatal(m) && (
                       <button type="button" className="p-1.5 text-muted-foreground hover:text-destructive" title="Batalkan catatan ini" onClick={() => batal(m)}>

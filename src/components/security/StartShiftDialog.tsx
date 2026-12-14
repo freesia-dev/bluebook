@@ -156,13 +156,13 @@ export const StartShiftDialog: React.FC<Props> = ({ open, onOpenChange, todayShi
           )}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Tanggal</Label>
-              <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
+              <Label htmlFor="startshiftdialog-tanggal">Tanggal</Label>
+              <Input id="startshiftdialog-tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
             </div>
             <div>
-              <Label>Jam Mulai</Label>
-              <Input type="time" value={jamMulai} onChange={(e) => setJamMulai(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Sesuaikan jika input tidak realtime</p>
+              <Label htmlFor="startshiftdialog-jam-mulai">Jam Mulai</Label>
+              <Input id="startshiftdialog-jam-mulai" type="time" value={jamMulai} onChange={(e) => setJamMulai(e.target.value)} />
+              <p className="text-xs text-muted-foreground mt-1">Sesuaikan jika input tidak realtime</p>
             </div>
           </div>
           <div>
@@ -197,8 +197,8 @@ export const StartShiftDialog: React.FC<Props> = ({ open, onOpenChange, todayShi
           </div>
           {isPengganti && (
             <div>
-              <Label>Nama Security Pengganti (Manual)</Label>
-              <Input
+              <Label htmlFor="startshiftdialog-nama-security-pengganti-manu">Nama Security Pengganti (Manual)</Label>
+              <Input id="startshiftdialog-nama-security-pengganti-manu"
                 value={namaPengganti}
                 onChange={(e) => setNamaPengganti(e.target.value)}
                 placeholder="Tulis nama lengkap security pengganti"

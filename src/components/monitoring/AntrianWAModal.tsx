@@ -94,7 +94,7 @@ export const AntrianWAModal: React.FC<Props> = ({ open, items, onClose }) => {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <MessageCircle className="w-5 h-5 text-emerald-600" />
+            <MessageCircle className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
             Antrian Pengiriman WhatsApp
           </DialogTitle>
           <DialogDescription>
@@ -110,14 +110,14 @@ export const AntrianWAModal: React.FC<Props> = ({ open, items, onClose }) => {
             </div>
             <Progress value={pct} />
             <div className="flex gap-3 text-xs mt-2 text-muted-foreground">
-              <span className="text-emerald-600">✓ Terkirim: <strong>{sent}</strong></span>
-              <span className="text-amber-600">↷ Dilewati: <strong>{skipped}</strong></span>
+              <span className="text-emerald-700 dark:text-emerald-400">✓ Terkirim: <strong>{sent}</strong></span>
+              <span className="text-amber-700 dark:text-amber-400">↷ Dilewati: <strong>{skipped}</strong></span>
             </div>
           </div>
 
           {done ? (
             <div className="text-center py-8 space-y-3">
-              <CheckCircle2 className="w-16 h-16 mx-auto text-emerald-500" />
+              <CheckCircle2 className="w-16 h-16 mx-auto text-emerald-700 dark:text-emerald-400" />
               <h3 className="text-xl font-bold">Antrian selesai</h3>
               <p className="text-muted-foreground">
                 {sent} reminder berhasil dibuka, {skipped} dilewati.
@@ -133,7 +133,7 @@ export const AntrianWAModal: React.FC<Props> = ({ open, items, onClose }) => {
                 </div>
                 <div className="text-right">
                   <Badge variant="outline" className="font-mono">{formatPhoneDisplay(current.no_hp)}</Badge>
-                  <p className="text-xs text-amber-600 mt-1">KOL {current.kol} • Tunggakan {formatRupiah(current.tunggakan)}</p>
+                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">KOL {current.kol} • Tunggakan {formatRupiah(current.tunggakan)}</p>
                 </div>
               </div>
               <Textarea value={current.pesan} readOnly className="font-mono text-xs h-48 resize-none" />

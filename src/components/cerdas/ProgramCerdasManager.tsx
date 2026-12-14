@@ -73,7 +73,7 @@ const ProgramCerdasManager: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-500" /> Periode & Status
+            <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" /> Periode & Status
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -85,16 +85,16 @@ const ProgramCerdasManager: React.FC = () => {
             </div>
           </div>
           <div>
-            <Label>Nama Program</Label>
-            <Input value={form.nama_program || ''} onChange={(e) => setForm({ ...form, nama_program: e.target.value })} />
+            <Label htmlFor="programcerdasman-nama-program">Nama Program</Label>
+            <Input id="programcerdasman-nama-program" value={form.nama_program || ''} onChange={(e) => setForm({ ...form, nama_program: e.target.value })} />
           </div>
           <div>
-            <Label>Periode Mulai</Label>
-            <Input type="date" value={form.periode_mulai || ''} onChange={(e) => setForm({ ...form, periode_mulai: e.target.value })} />
+            <Label htmlFor="programcerdasman-periode-mulai">Periode Mulai</Label>
+            <Input id="programcerdasman-periode-mulai" type="date" value={form.periode_mulai || ''} onChange={(e) => setForm({ ...form, periode_mulai: e.target.value })} />
           </div>
           <div>
-            <Label>Periode Selesai</Label>
-            <Input type="date" value={form.periode_selesai || ''} onChange={(e) => setForm({ ...form, periode_selesai: e.target.value })} />
+            <Label htmlFor="programcerdasman-periode-selesai">Periode Selesai</Label>
+            <Input id="programcerdasman-periode-selesai" type="date" value={form.periode_selesai || ''} onChange={(e) => setForm({ ...form, periode_selesai: e.target.value })} />
           </div>
         </CardContent>
       </Card>
@@ -105,20 +105,20 @@ const ProgramCerdasManager: React.FC = () => {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <Label>Debitur Baru</Label>
-            <Input type="number" step="0.01" value={form.bunga_debitur_baru ?? ''} onChange={(e) => setForm({ ...form, bunga_debitur_baru: e.target.value })} />
+            <Label htmlFor="programcerdasman-debitur-baru">Debitur Baru</Label>
+            <Input id="programcerdasman-debitur-baru" type="number" step="0.01" value={form.bunga_debitur_baru ?? ''} onChange={(e) => setForm({ ...form, bunga_debitur_baru: e.target.value })} />
           </div>
           <div>
-            <Label>Take Over</Label>
-            <Input type="number" step="0.01" value={form.bunga_take_over ?? ''} onChange={(e) => setForm({ ...form, bunga_take_over: e.target.value })} />
+            <Label htmlFor="programcerdasman-take-over">Take Over</Label>
+            <Input id="programcerdasman-take-over" type="number" step="0.01" value={form.bunga_take_over ?? ''} onChange={(e) => setForm({ ...form, bunga_take_over: e.target.value })} />
           </div>
           <div>
-            <Label>Top Up</Label>
-            <Input type="number" step="0.01" value={form.bunga_top_up ?? ''} onChange={(e) => setForm({ ...form, bunga_top_up: e.target.value })} />
+            <Label htmlFor="programcerdasman-top-up">Top Up</Label>
+            <Input id="programcerdasman-top-up" type="number" step="0.01" value={form.bunga_top_up ?? ''} onChange={(e) => setForm({ ...form, bunga_top_up: e.target.value })} />
           </div>
           <div className="md:col-span-3">
-            <Label>Diskon Provisi Top Up (%)</Label>
-            <Input type="number" step="1" value={form.diskon_provisi_top_up_pct ?? ''} onChange={(e) => setForm({ ...form, diskon_provisi_top_up_pct: e.target.value })} className="md:w-48" />
+            <Label htmlFor="programcerdasman-diskon-provisi-top-up">Diskon Provisi Top Up (%)</Label>
+            <Input id="programcerdasman-diskon-provisi-top-up" type="number" step="1" value={form.diskon_provisi_top_up_pct ?? ''} onChange={(e) => setForm({ ...form, diskon_provisi_top_up_pct: e.target.value })} className="md:w-48" />
           </div>
         </CardContent>
       </Card>
@@ -155,18 +155,18 @@ const ProgramCerdasManager: React.FC = () => {
             <div key={t} className="grid grid-cols-1 md:grid-cols-[140px_1fr_1fr] gap-3 rounded-lg border p-3 items-end">
               <div>
                 <div className="text-sm font-semibold text-primary">Tier {t}</div>
-                <div className="text-[11px] text-muted-foreground">{tierRange(t)}</div>
+                <div className="text-xs text-muted-foreground">{tierRange(t)}</div>
               </div>
               <div>
-                <Label className="text-xs">Cap Debitur Baru</Label>
-                <InputNominal
+                <Label htmlFor="programcerdasman-cap-debitur-baru" className="text-xs">Cap Debitur Baru</Label>
+                <InputNominal id="programcerdasman-cap-debitur-baru"
                   value={form[`cap_tier_${t}_baru_str`] || ''}
                   onValueChange={(teks) => setForm({ ...form, [`cap_tier_${t}_baru_str`]: teks })}
                 />
               </div>
               <div>
-                <Label className="text-xs">Cap Take Over</Label>
-                <InputNominal
+                <Label htmlFor="programcerdasman-cap-take-over" className="text-xs">Cap Take Over</Label>
+                <InputNominal id="programcerdasman-cap-take-over"
                   value={form[`cap_tier_${t}_takeover_str`] || ''}
                   onValueChange={(teks) => setForm({ ...form, [`cap_tier_${t}_takeover_str`]: teks })}
                 />

@@ -91,8 +91,8 @@ export const TemplateEditor: React.FC<Props> = ({ open, template, onClose, defau
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="space-y-3">
             <div>
-              <Label>Nama Template</Label>
-              <Input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="cth: Reminder Tegas KOL 3+" />
+              <Label htmlFor="templateeditor-nama-template">Nama Template</Label>
+              <Input id="templateeditor-nama-template" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="cth: Reminder Tegas KOL 3+" />
             </div>
             <div>
               <Label>Kategori Pesan</Label>
@@ -107,7 +107,7 @@ export const TemplateEditor: React.FC<Props> = ({ open, template, onClose, defau
             <div>
               <div className="flex items-center justify-between mb-1">
                 <Label>Isi Pesan</Label>
-                <span className="text-[10px] text-muted-foreground">{isi.length} karakter</span>
+                <span className="text-xs text-muted-foreground">{isi.length} karakter</span>
               </div>
               <Textarea ref={textareaRef} value={isi} onChange={(e) => setIsi(e.target.value)} className="font-mono text-xs h-64" />
             </div>

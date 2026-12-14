@@ -595,7 +595,7 @@ const MonthlyView: React.FC<{ report: AuditReport }> = ({ report }) => {
                     {incidents > 0 && <span className="w-1.5 h-1.5 rounded-full bg-red-500" />}
                   </div>
                 )}
-                {shifts.length > 0 && <div className="text-[10px] text-muted-foreground">{shifts.length}s</div>}
+                {shifts.length > 0 && <div className="text-xs text-muted-foreground">{shifts.length}s</div>}
               </button>
             );
           })}
@@ -622,11 +622,11 @@ const MonthlyView: React.FC<{ report: AuditReport }> = ({ report }) => {
                   <div className="flex items-center justify-between text-sm">
                     <div className="font-medium">{SHIFT_LABEL[s.shift] || s.shift} · {s.nama_petugas}</div>
                     {s.ttd_pimpinan_at ? (
-                      <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 border text-[10px]">
+                      <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 border text-xs">
                         <CheckCircle2 className="w-3 h-3 mr-0.5" />Disetujui
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px]">Belum disetujui</Badge>
+                      <Badge variant="outline" className="text-xs">Belum disetujui</Badge>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
@@ -640,7 +640,7 @@ const MonthlyView: React.FC<{ report: AuditReport }> = ({ report }) => {
                         <li key={e.id} className={`pl-2 border-l-2 ${e.is_insiden ? 'border-red-400' : 'border-slate-300'}`}>
                           <div>
                             <span className="text-muted-foreground">{format(new Date(e.waktu_kejadian), 'HH:mm')}</span>{' '}
-                            {e.is_insiden && <Flag className="w-3 h-3 inline text-red-500" />} {e.kejadian}
+                            {e.is_insiden && <Flag className="w-3 h-3 inline text-red-600" />} {e.kejadian}
                           </div>
                           {Array.isArray(e.foto_urls) && e.foto_urls.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1">
@@ -663,7 +663,7 @@ const MonthlyView: React.FC<{ report: AuditReport }> = ({ report }) => {
                               href={e.video_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-[11px] text-primary hover:underline inline-flex items-center gap-1 mt-1"
+                              className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1"
                             >
                               ▶ Lihat video
                             </a>
@@ -717,7 +717,7 @@ const RangeTable: React.FC<{ report: AuditReport }> = ({ report }) => {
             return (
               <tr key={s.id} className="border-b hover:bg-slate-50/50">
                 <td className="px-4 py-2.5 whitespace-nowrap">{format(parseISO(s.tanggal), 'dd MMM yyyy', { locale: idLocale })}</td>
-                <td className="px-4 py-2.5">{SHIFT_LABEL[s.shift] || s.shift}{s.is_lembur && <Badge variant="secondary" className="ml-1 text-[10px]">Lembur</Badge>}</td>
+                <td className="px-4 py-2.5">{SHIFT_LABEL[s.shift] || s.shift}{s.is_lembur && <Badge variant="secondary" className="ml-1 text-xs">Lembur</Badge>}</td>
                 <td className="px-4 py-2.5">{s.nama_petugas}</td>
                 <td className="px-4 py-2.5 text-xs whitespace-nowrap">
                   {s.jam_mulai && format(new Date(s.jam_mulai), 'HH:mm')}
@@ -725,12 +725,12 @@ const RangeTable: React.FC<{ report: AuditReport }> = ({ report }) => {
                 </td>
                 <td className="px-4 py-2.5 text-center">{ents.length}</td>
                 <td className="px-4 py-2.5 text-center">
-                  {insiden > 0 ? <Badge className="bg-red-100 text-red-800 border-red-300 border text-[10px]">{insiden}</Badge> : '-'}
+                  {insiden > 0 ? <Badge className="bg-red-100 text-red-800 border-red-300 border text-xs">{insiden}</Badge> : '-'}
                 </td>
                 <td className="px-4 py-2.5 text-xs">
                   {s.ttd_pimpinan_at ? (
                     <>
-                      <CheckCircle2 className="w-3 h-3 inline text-emerald-600 mr-1" />
+                      <CheckCircle2 className="w-3 h-3 inline text-emerald-700 dark:text-emerald-400 mr-1" />
                       {s.ttd_pimpinan_nama}<br />
                       <span className="text-muted-foreground">{format(new Date(s.ttd_pimpinan_at), 'dd MMM yyyy', { locale: idLocale })}</span>
                     </>
@@ -750,7 +750,7 @@ const IncidentList: React.FC<{ report: AuditReport }> = ({ report }) => {
   if (insidens.length === 0) {
     return (
       <Card className="p-10 text-center text-muted-foreground mt-4">
-        <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-500 mb-2" />
+        <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-700 dark:text-emerald-400 mb-2" />
         Tidak ada insiden tercatat dalam periode ini.
       </Card>
     );
@@ -761,7 +761,7 @@ const IncidentList: React.FC<{ report: AuditReport }> = ({ report }) => {
         <Card key={e.id} className="p-4 border-l-4 border-l-red-500">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
-              <Flag className="w-3.5 h-3.5 text-red-500" />
+              <Flag className="w-3.5 h-3.5 text-red-600" />
               {format(parseISO(e.tanggal), 'EEEE, dd MMMM yyyy', { locale: idLocale })} · {SHIFT_LABEL[e.shift] || e.shift} · {format(new Date(e.waktu_kejadian), 'HH:mm')} WITA
             </div>
             <div>Petugas: {e.nama_petugas}</div>

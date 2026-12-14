@@ -1,55 +1,45 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { COMMAND_PAGES } from '@/lib/command-pages';
 import { Home } from 'lucide-react';
+import { halamanDariPath } from '@/lib/navigasi';
 
 /**
- * Jejak halaman di header: "Bluebook / <kelompok> / <halaman>".
- *
- * Datanya diambil dari COMMAND_PAGES (daftar yang sama dipakai Ctrl+K), jadi
- * tidak ada daftar kedua yang harus ikut diperbarui tiap ada halaman baru.
- * Kelompoknya sekadar penanda posisi, bukan tautan — memang tidak ada halaman
- * "kelompok" untuk dituju.
+ * Jejak halaman di header: "Bluebook / <kelompok> / <menu> / <halaman>".
+ * Diambil dari src/lib/navigasi.ts — sumber yang sama dengan sidebar dan
+ * pencarian — jadi bentuknya seragam di semua halaman. Sekalian mengatur
+ * judul tab browser.
  */
 export const HeaderBreadcrumb: React.FC = () => {
   const { pathname } = useLocation();
-
-  const halaman =
-    COMMAND_PAGES.find((p) => p.path === pathname) ??
-    // halaman detail (mis. /surat-masuk/123) → ambil induk dengan prefix terpanjang
-    [...COMMAND_PAGES]
-      .filter((p) => p.path !== '/' && pathname.startsWith(p.path + '/'))
-      .sort((a, b) => b.path.length - a.path.length)[0];
-
+  const halaman = halamanDariPath(pathname);
   const diDashboard = pathname === '/' || pathname === '/dashboard';
+
+  useEffect(() => {
+    document.title = halaman && !diDashboard ? `${halaman.label} · Bluebook Telihan` : 'Bluebook Telihan';
+  }, [halaman?.label, diDashboard]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const potongan = halaman
+    ? [halaman.seksi, ...(halaman.grup !== halaman.seksi && halaman.grup !== halaman.label ? [halaman.grup] : []), halaman.label]
+    : [];
 
   return (
     <nav aria-label="Jejak halaman" className="hidden min-w-0 items-center gap-1.5 text-sm text-muted-foreground lg:flex">
-      <Link
-        to="/dashboard"
-        className="flex shrink-0 items-center gap-1.5 rounded px-1 transition-colors hover:text-foreground"
-      >
-        <Home className="h-3.5 w-3.5" />
+      <Link to="/dashboard" className="flex shrink-0 items-center gap-1.5 rounded px-1 transition-colors hover:text-foreground">
+        <Home className="h-4 w-4" aria-hidden />
         <span className="font-medium">Bluebook</span>
       </Link>
-      {!diDashboard && halaman && (
-        <>
-          <span aria-hidden className="text-border">
-            /
-          </span>
-          {halaman.group && (
-            <>
-              <span className="shrink-0 truncate">{halaman.group}</span>
-              <span aria-hidden className="text-border">
-                /
-              </span>
-            </>
-          )}
-          <span className="truncate font-semibold text-foreground" aria-current="page">
-            {halaman.label}
-          </span>
-        </>
-      )}
+      {!diDashboard &&
+        potongan.map((p, i) => (
+          <React.Fragment key={`${p}-${i}`}>
+            <span aria-hidden className="text-muted-foreground/50">/</span>
+            <span
+              className={i === potongan.length - 1 ? 'truncate font-semibold text-foreground' : 'shrink-0 truncate'}
+              aria-current={i === potongan.length - 1 ? 'page' : undefined}
+            >
+              {p}
+            </span>
+          </React.Fragment>
+        ))}
     </nav>
   );
 };

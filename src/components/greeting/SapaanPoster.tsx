@@ -151,10 +151,10 @@ export const SapaanPoster: React.FC<Props> = ({ nama, ayat, kunci, salam: salamP
         </header>
       )}
 
-      <h1 className="sp-judul" style={{ '--n': n } as React.CSSProperties}>
+      <p role="heading" aria-level={2} className="sp-judul" style={{ '--n': n } as React.CSSProperties}>
         <span className="sp-baris sp-baris-1">{salam},</span>
         <span className="sp-baris sp-baris-2">{panggilan}.</span>
-      </h1>
+      </p>
 
       {ayat && (
         <blockquote className={`sp-kutip sp-kutip--${ukuran}`}>

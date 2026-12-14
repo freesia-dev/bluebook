@@ -257,8 +257,8 @@ const BAPengisianContent = () => {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <Label className="mb-2 block">Nomor Berita Acara</Label>
-                  <Input
+                  <Label htmlFor="bapengisianconte-nomor-berita-acara" className="mb-2 block">Nomor Berita Acara</Label>
+                  <Input id="bapengisianconte-nomor-berita-acara"
                     value={nomorBA}
                     onChange={(e) => setNomorBA(e.target.value)}
                     placeholder={nomorBAOtomatis(selectedData)}
@@ -348,12 +348,12 @@ const BAPengisianContent = () => {
                 <Label className="text-sm font-medium">Tambah Kartu Tertelan Baru</Label>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <Label className="text-xs text-muted-foreground">Nomor Kartu *</Label>
-                    <Input placeholder="Nomor kartu..." value={newKartuNomor} onChange={(e) => setNewKartuNomor(e.target.value)} />
+                    <Label htmlFor="bapengisianconte-nomor-kartu" className="text-xs text-muted-foreground">Nomor Kartu *</Label>
+                    <Input id="bapengisianconte-nomor-kartu" placeholder="Nomor kartu..." value={newKartuNomor} onChange={(e) => setNewKartuNomor(e.target.value)} />
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground">Nama Nasabah</Label>
-                    <Input placeholder="Nama nasabah (opsional)..." value={newKartuNama} onChange={(e) => setNewKartuNama(e.target.value)} />
+                    <Label htmlFor="bapengisianconte-nama-nasabah" className="text-xs text-muted-foreground">Nama Nasabah</Label>
+                    <Input id="bapengisianconte-nama-nasabah" placeholder="Nama nasabah (opsional)..." value={newKartuNama} onChange={(e) => setNewKartuNama(e.target.value)} />
                   </div>
                   <div>
                     <Label className="text-xs text-muted-foreground">Bank</Label>

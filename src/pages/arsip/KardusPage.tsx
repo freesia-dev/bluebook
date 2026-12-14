@@ -133,8 +133,8 @@ const KardusPage: React.FC = () => {
                 <Box className="w-5 h-5 text-muted-foreground" />
                 <span className="font-display text-xl font-bold">Kardus {x.nomor}</span>
                 {x.ditutup_at
-                  ? <span className="ml-auto text-[10px] rounded-full bg-muted px-2 py-0.5 flex items-center gap-1"><Lock className="w-3 h-3" />ditutup</span>
-                  : <span className="ml-auto text-[10px] rounded-full bg-success/15 text-success px-2 py-0.5">terbuka</span>}
+                  ? <span className="ml-auto text-xs rounded-full bg-muted px-2 py-0.5 flex items-center gap-1"><Lock className="w-3 h-3" />ditutup</span>
+                  : <span className="ml-auto text-xs rounded-full bg-success/15 text-success px-2 py-0.5">terbuka</span>}
               </div>
               <div className="text-sm mt-1">{isi.length} map</div>
               <div className="h-1.5 rounded-full bg-muted mt-2 overflow-hidden"><div className="h-full bg-secondary" style={{ width: `${penuh}%` }} /></div>
@@ -192,7 +192,7 @@ const KardusPage: React.FC = () => {
                       <span className="font-mono text-xs rounded bg-primary/10 text-primary px-1.5 py-0.5">{nomor(m.nomor_urut)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold truncate">{m.nama_debitur}</span>
-                        <span className="block text-[11px] text-muted-foreground">
+                        <span className="block text-xs text-muted-foreground">
                           {m.kredit === 'topup' ? 'ter-top up' : 'lunas'} · akad {m.tanggal_akad ? tglPanjang(m.tanggal_akad) : '?'}
                         </span>
                       </span>

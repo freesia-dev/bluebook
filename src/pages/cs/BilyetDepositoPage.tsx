@@ -149,8 +149,8 @@ const BilyetDepositoPage: React.FC = () => {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <Label>Nominal</Label>
-          <InputNominal value={form.nominal} onValueChange={(_, n) => setForm({ ...form, nominal: n })} />
+          <Label htmlFor="bilyetdepositopa-nominal">Nominal</Label>
+          <InputNominal id="bilyetdepositopa-nominal" value={form.nominal} onValueChange={(_, n) => setForm({ ...form, nominal: n })} />
         </div>
         <div className="space-y-1"><Label>Jangka Waktu (bulan)</Label><Input type="number" value={form.jangka_waktu_bulan} onChange={(e) => setForm({ ...form, jangka_waktu_bulan: Number(e.target.value) })} /></div>
       </div>
@@ -174,7 +174,7 @@ const BilyetDepositoPage: React.FC = () => {
   return (
     <MainLayout>
       <PageHeader title="Register Bilyet Deposito" description="Daftar bilyet deposito keluar" />
-      <div className="flex gap-2 mb-4">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={handleExport}>
           <Download className="h-4 w-4 mr-2" /> Export Excel
         </Button>

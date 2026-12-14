@@ -78,7 +78,7 @@ export const SilentBoundary: React.FC<{ name: string; children: React.ReactNode 
 export const PageErrorFallback: React.FC<{ error: Error; onRetry: () => void }> = ({ error, onRetry }) => (
   <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
     <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10">
-      <AlertTriangle className="h-6 w-6 text-amber-600" />
+      <AlertTriangle className="h-6 w-6 text-amber-700 dark:text-amber-400" />
     </div>
     <h2 className="font-display text-lg font-semibold">Halaman ini sedang bermasalah</h2>
     <p className="mt-1 text-sm text-muted-foreground">

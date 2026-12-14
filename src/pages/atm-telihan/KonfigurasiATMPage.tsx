@@ -186,8 +186,8 @@ const KonfigurasiATMPage = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Keterangan</Label>
-              <Input 
+              <Label htmlFor="konfigurasiatmpa-keterangan">Keterangan</Label>
+              <Input id="konfigurasiatmpa-keterangan" 
                 value={formData.keterangan} 
                 onChange={(e) => setFormData(prev => ({...prev, keterangan: e.target.value}))} 
                 placeholder="Keterangan tambahan (opsional)" 
@@ -238,8 +238,8 @@ const KonfigurasiATMPage = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Keterangan</Label>
-              <Input 
+              <Label htmlFor="konfigurasiatmpa-keterangan-2">Keterangan</Label>
+              <Input id="konfigurasiatmpa-keterangan-2" 
                 value={formData.keterangan} 
                 onChange={(e) => setFormData(prev => ({...prev, keterangan: e.target.value}))} 
                 placeholder="Keterangan tambahan (opsional)" 

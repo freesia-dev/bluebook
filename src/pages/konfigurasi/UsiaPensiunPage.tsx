@@ -93,16 +93,16 @@ export const UsiaPensiunSection: React.FC = () => {
           <DialogHeader><DialogTitle>{form.id ? 'Edit' : 'Tambah'} Aturan Pensiun</DialogTitle></DialogHeader>
           <div className="space-y-3 py-2">
             <div>
-              <Label>Pilihan Karir</Label>
-              <Input
+              <Label htmlFor="usiapensiunpage-pilihan-karir">Pilihan Karir</Label>
+              <Input id="usiapensiunpage-pilihan-karir"
                 value={form.pilihan_karir ?? ''}
                 onChange={(e) => setForm({ ...form, pilihan_karir: e.target.value })}
                 placeholder="mis. PNS Fungsional"
               />
             </div>
             <div>
-              <Label>Usia Pensiun (tahun)</Label>
-              <Input
+              <Label htmlFor="usiapensiunpage-usia-pensiun-tahun">Usia Pensiun (tahun)</Label>
+              <Input id="usiapensiunpage-usia-pensiun-tahun"
                 type="number"
                 value={form.usia_pensiun ?? ''}
                 onChange={(e) => setForm({ ...form, usia_pensiun: parseInt(e.target.value) || 0 })}

@@ -65,8 +65,15 @@ export const CSDeleteAllButton: React.FC<Props> = ({ table, label, onDone, filte
 
   return (
     <>
-      <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>
-        <Trash2 className="h-4 w-4 mr-2" /> Hapus Semua
+      {/* Aksi berbahaya: dipisah ke kanan & tidak berwarna penuh, supaya tidak
+          sejajar sama kuat dengan tombol harian (Ekspor/Impor/Tambah). */}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setOpen(true)}
+        className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive sm:ml-auto"
+      >
+        <Trash2 className="h-4 w-4 mr-2" aria-hidden /> Hapus semua data…
       </Button>
       <AlertDialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setConfirm(''); }}>
         <AlertDialogContent>
@@ -82,8 +89,9 @@ export const CSDeleteAllButton: React.FC<Props> = ({ table, label, onDone, filte
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2 py-2">
-            <Label>Konfirmasi</Label>
+            <Label htmlFor="konfirmasi-hapus-semua">Konfirmasi</Label>
             <Input
+              id="konfirmasi-hapus-semua"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="HAPUS SEMUA"

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { NavAgendaKredit } from '@/components/agenda-kredit/NavAgendaKredit';
 import { PageHeader } from "@/components/ui/page-header";
 import { DataTable } from "@/components/ui/data-table";
 import type { Column } from "@/components/ui/data-table";
@@ -316,7 +317,8 @@ export default function NomorLoanPage() {
 
   return (
     <MainLayout>
-      <PageHeader title="Nomor Loan" description="Generator nomor loan berdasarkan data PK" />
+      <PageHeader title="Nomor Loan" description="Semua unit (Telihan & Meranti) — generator nomor loan dari data PK" />
+      <NavAgendaKredit />
 
       <DataTable
         data={data}

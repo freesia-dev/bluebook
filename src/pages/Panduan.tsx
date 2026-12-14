@@ -139,23 +139,23 @@ const Panduan = () => {
                 <h4 className="font-semibold text-slate-900 mb-2">Fitur Utama:</h4>
                 <ul className="space-y-1 text-slate-700">
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                     Manajemen Surat Masuk dan Surat Keluar
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                     Agenda Kredit (SPPK, PK, KK/MPAK, Nomor Loan)
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                     Dashboard statistik real-time
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                     Export data ke Excel
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                     Sistem role-based (Admin, User, Demo)
                   </li>
                 </ul>
@@ -227,19 +227,19 @@ const Panduan = () => {
                   <h4 className="font-semibold text-slate-900 mb-2">Informasi yang ditampilkan:</h4>
                   <ul className="space-y-2 text-slate-700">
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                       Jumlah total surat masuk dan surat keluar
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                       Jumlah SPPK, PK, KK/MPAK yang tercatat
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                       Total plafon kredit yang dikelola
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                       Data terbaru yang diinput ke sistem
                     </li>
                   </ul>
@@ -270,7 +270,7 @@ const Panduan = () => {
 
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <Plus className="w-5 h-5 text-green-600 mt-0.5 shrink-0" />
+                  <Plus className="w-5 h-5 text-green-700 dark:text-green-400 mt-0.5 shrink-0" />
                   <div>
                     <h4 className="font-semibold text-slate-900">Menambah Surat Masuk Baru</h4>
                     <ol className="mt-2 space-y-1 text-sm text-slate-600">
@@ -293,7 +293,7 @@ const Panduan = () => {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Edit className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+                  <Edit className="w-5 h-5 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
                   <div>
                     <h4 className="font-semibold text-slate-900">Mengedit Surat</h4>
                     <p className="mt-1 text-sm text-slate-600">
@@ -336,7 +336,7 @@ const Panduan = () => {
             <CardContent className="p-6 space-y-4">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
-                  <FileText className="w-5 h-5 text-green-600" />
+                  <FileText className="w-5 h-5 text-green-700 dark:text-green-400" />
                 </div>
                 <div>
                   <p className="text-slate-700 mb-2">
@@ -362,7 +362,7 @@ const Panduan = () => {
             <CardContent className="p-6 space-y-6">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-                  <CreditCard className="w-5 h-5 text-amber-600" />
+                  <CreditCard className="w-5 h-5 text-amber-700 dark:text-amber-400" />
                 </div>
                 <p className="text-slate-700">
                   Menu Agenda Kredit digunakan untuk mengelola seluruh proses kredit, mulai dari SPPK hingga Nomor Loan.

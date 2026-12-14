@@ -9,6 +9,7 @@ import { Eye, EyeOff, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
 import logoImage from '@/assets/logo_bluebook.png';
+import { judulHalaman } from '@/lib/navigasi';
 
 const loginSchema = z.object({
   email: z.string().email('Email tidak valid'),
@@ -72,12 +73,12 @@ const Login: React.FC = () => {
   // Tujuan setelah login (mis. dari QR label arsip). Hanya alamat di dalam aplikasi.
   const tujuan = (() => {
     const t = new URLSearchParams(window.location.search).get('lanjut') || '';
-    return t.startsWith('/') && !t.startsWith('//') ? t : '/dashboard';
+    return t.startsWith('/') && !t.startsWith('//') && !t.startsWith('/\\') && !t.startsWith('/login') ? t : '/dashboard';
   })();
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(tujuan);
+      navigate(tujuan, { replace: true });
     }
   }, [isAuthenticated, navigate, tujuan]);
 
@@ -115,7 +116,7 @@ const Login: React.FC = () => {
       });
       // Keep loading screen visible during navigation
       setTimeout(() => {
-        navigate(tujuan);
+        navigate(tujuan, { replace: true });
       }, 500);
     }
     setIsLoading(false);
@@ -226,6 +227,11 @@ const Login: React.FC = () => {
             <TabsContent value="login">
               <h2 className="font-display text-xl font-bold">Masuk ke Bluebook</h2>
               <p className="mt-1 text-sm text-muted-foreground">Pakai email kantor yang sudah didaftarkan.</p>
+              {tujuan !== '/dashboard' && (
+                <p className="mt-3 rounded-lg bg-info/10 px-3 py-2 text-sm text-info-foreground-strong">
+                  Setelah masuk, kamu kembali ke <b>{judulHalaman(tujuan)}</b>.
+                </p>
+              )}
               <form onSubmit={handleLogin} className="mt-6 space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="login-email">Email</Label>

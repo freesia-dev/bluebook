@@ -267,12 +267,61 @@ function bacaSimulasi(t: string): Perintah | null {
 export const normalkan = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
 
 /**
+ * Kamus bahasa sehari-hari & singkatan → bentuk baku yang dikenali pola.
+ * Supaya pertanyaan santai ("brp npl tlh skrg", "debitur dpk", "yg macet")
+ * tetap terjawab tanpa harus ditulis kaku.
+ */
+const KAMUS: [RegExp, string][] = [
+  [/\bbrp\b|\bbrapa\b|\bberapakah\b/g, 'berapa'],
+  [/\byg\b/g, 'yang'],
+  [/\bdgn\b|\bdg\b/g, 'dengan'],
+  [/\bblm\b/g, 'belum'],
+  [/\bsdh\b|\budh\b|\bdah\b/g, 'sudah'],
+  [/\bgmn\b|\bgimana\b/g, 'bagaimana'],
+  [/\bskrg\b|\bskr\b|\bsekarg\b/g, 'sekarang'],
+  [/\bbln\b/g, 'bulan'],
+  [/\bthn\b/g, 'tahun'],
+  [/\btgl\b/g, 'tanggal'],
+  [/\bjatuhtempo\b|\bjt tempo\b|\bjth tempo\b|\bjatuh tmpo\b|\bjatem\b/g, 'jatuh tempo'],
+  [/\bkolek(?:tibilitas|tabilitas)?\b|\bkolektabilitas\b|\bkol\.\s*/g, 'kol '],
+  [/\bkol\s*-\s*/g, 'kol '],
+  [/\bdpk\b|\bdalam perhatian khusus\b/g, 'kol 2'],
+  [/\bkurang lancar\b/g, 'kol 3'],
+  [/\bdiragukan\b/g, 'kol 4'],
+  [/\bmacet\b/g, 'kol 5'],
+  [/\bnunggak\b|\bmenunggak\b|\bnungak\b|\bnunggaknya\b/g, 'menunggak'],
+  [/\bdebt\b|\bdebitor\b|\bdeb\b/g, 'debitur'],
+  [/\bnsbh\b/g, 'nasabah'],
+  [/\bos\b|\bo\/s\b|\bbaki debet\b|\bbakidebet\b/g, 'baki'],
+  [/\btlh\b|\btelihan\b|\bkcp telihan\b|\bunit telihan\b/g, 'telihan'],
+  [/\bmrt\b|\bmrnti\b|\bmeranty\b|\bunit meranti\b/g, 'meranti'],
+  [/\bnpl\s*nya\b|\bnplnya\b/g, 'npl'],
+  [/\btopup\b|\btop-up\b/g, 'top up'],
+  [/\blunasnya\b/g, 'lunas'],
+  [/\bcairnya\b/g, 'cair'],
+  [/\bkredit macet\b/g, 'kol 5'],
+];
+export const bakukan = (t: string) => KAMUS.reduce((x, [re, ganti]) => x.replace(re, ganti), t).replace(/\s+/g, ' ').trim();
+
+/** Kata yang menandakan kalimat adalah pertanyaan, bukan sekadar nama orang. */
+const KATA_PERINTAH = /\b(berapa|siapa|apa|kapan|daftar|list|total|jumlah|npl|kol|lunas|cair|tempo|tunggak|menunggak|angsuran|cicilan|map|berkas|laci|simulasi|rencana|jadwal|bulan|tahun|minggu|hari|top up|baki|plafon|rasio|ringkasan|rekap|tolong|bantuan|help|halo|hai)\b/;
+
+/** "endang purwaningsih" (tanpa kata perintah) → kemungkinan besar nama debitur. */
+export const tebakNama = (kalimat: string): string | null => {
+  const t = bakukan(normalkan(kalimat)).replace(/[?!.]+$/, '');
+  if (!t || t.length < 3 || t.length > 50 || KATA_PERINTAH.test(t)) return null;
+  const kata = t.split(' ');
+  if (kata.length > 5 || !kata.every((k) => /^[a-z'.-]+$/.test(k))) return null;
+  return rapikanNama(t) || null;
+};
+
+/**
  * Terjemahkan pertanyaan menjadi perintah. Kembalikan null kalau tidak ada
  * pola yang cocok — pemanggil lalu meminta bantuan Workers AI.
  */
 export function pahami(kalimat: string, hariIni = new Date()): Perintah | null {
   const asli = kalimat.trim();
-  const t = normalkan(asli);
+  const t = bakukan(normalkan(asli));
   if (!t) return null;
 
   if (/^(bantuan|help|halo|hai|hi|hallo|tolong|menu|contoh|bisa apa|apa saja yang bisa|cara pakai)\b|^\?+$/.test(t) && t.length < 40) {
@@ -311,7 +360,7 @@ export function pahami(kalimat: string, hariIni = new Date()): Perintah | null {
 
   // posisi map arsip
   if (/\b(map|berkas|arsip|dokumen)\b/.test(t) && /\b(laci|di ?mana|posisi|letak|simpan|disimpan|ada di)\b/.test(t)) {
-    const m = t.match(/\b(?:map|berkas|arsip|dokumen)\s+(?:kredit\s+)?(?:debitur\s+|nasabah\s+|atas nama\s+|a\.?\s?n\.?\s+|milik\s+)?(.+)$/);
+    const m = t.match(/\b(?:map|berkas|arsip|dokumen)(?:\s+(?:map|berkas|arsip|dokumen|kredit))*\s+(?:debitur\s+|nasabah\s+|atas nama\s+|a\.?\s?n\.?\s+|milik\s+)?(.+)$/);
     const nama = namaKutip || (m ? rapikanNama(m[1]) : '');
     if (nama && nama.length >= 2) return { jenis: 'posisi_map', nama };
   }
@@ -378,8 +427,41 @@ export function pahami(kalimat: string, hariIni = new Date()): Perintah | null {
     return { jenis: 'ringkasan', unit: bacaUnit(t), produktif: /\bproduktif\b/.test(t) ? true : /\bkonsumtif\b/.test(t) ? false : null };
   }
 
+  // Hanya nama (mis. "endang purwaningsih") → tampilkan profilnya
+  const nama = tebakNama(asli);
+  if (nama) return { jenis: 'profil', nama: namaKutip || nama };
+
   return null;
 }
+
+/* ------------------------------------------------------------------ saran */
+/** Contoh pertanyaan yang dipakai untuk menyarankan "mungkin maksudmu…". */
+export const contohPertanyaan = () => [
+  'Berapa NPL Telihan sekarang?',
+  'Debitur kol 2 ke atas, urut tunggakan terbesar',
+  'Siapa saja yang menunggak?',
+  `Siapa saja yang jatuh tempo bulan ${bulanDepanLabel()}?`,
+  `Siapa saja yang lunas bulan ${bulanIniLabel()}?`,
+  'Pencairan bulan ini',
+  'Calon top up Telihan',
+  'Debitur yang bayar tanggal 25',
+  'Rencana kunjungan debitur yang baru cair 3 bulan terakhir, Telihan',
+  'Map berkas atas nama … ada di laci mana?',
+  'Info debitur atas nama …',
+  'Ringkasan portofolio Meranti',
+  'Berapa yang harus ditagih biar NPL di bawah 2%?',
+  'Angsuran plafon 100 juta 5 tahun bunga 10%',
+];
+
+/** Urutkan contoh berdasarkan kata yang sama dengan kalimat pengguna. */
+export const saranMirip = (kalimat: string, n = 3): string[] => {
+  const kataPengguna = new Set(bakukan(normalkan(kalimat)).split(/[^a-z0-9]+/).filter((k) => k.length > 2));
+  return contohPertanyaan()
+    .map((c) => ({ c, s: normalkan(c).split(/[^a-z0-9]+/).filter((k) => kataPengguna.has(k)).length }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, n)
+    .map((x) => x.c);
+};
 
 /** Contoh nama bulan untuk saran pertanyaan. */
 export const bulanDepanLabel = (d = new Date()) => namaBulan(new Date(d.getFullYear(), d.getMonth() + 1, 1).getMonth());

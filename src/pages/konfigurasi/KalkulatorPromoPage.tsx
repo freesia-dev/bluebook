@@ -104,7 +104,7 @@ const KalkulatorPromoPage: React.FC = () => {
       <Tabs defaultValue="promo" className="w-full">
         <TabsList className="mb-4">
           <TabsTrigger value="promo"><Tag className="w-4 h-4 mr-2" /> Promo Umum</TabsTrigger>
-          <TabsTrigger value="cerdas"><Sparkles className="w-4 h-4 mr-2 text-amber-500" /> Program CERDAS</TabsTrigger>
+          <TabsTrigger value="cerdas"><Sparkles className="w-4 h-4 mr-2 text-amber-700 dark:text-amber-400" /> Program CERDAS</TabsTrigger>
         </TabsList>
 
         <TabsContent value="promo" className="space-y-6">
@@ -162,10 +162,10 @@ const KalkulatorPromoPage: React.FC = () => {
                             {new Date(p.periode_mulai).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} —{' '}
                             {new Date(p.periode_selesai).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
                           </TableCell>
-                          <TableCell><Badge variant="outline" className="text-[10px] uppercase">{p.target_skema}</Badge></TableCell>
+                          <TableCell><Badge variant="outline" className="text-xs uppercase">{p.target_skema}</Badge></TableCell>
                           <TableCell>{p.bunga_override != null ? `${p.bunga_override}%` : '—'}</TableCell>
                           <TableCell>{p.provisi_diskon_pct > 0 ? `${p.provisi_diskon_pct}%` : '—'}</TableCell>
-                          <TableCell>{p.gratis_asuransi ? <Badge className="bg-emerald-600 text-white text-[10px]">GRATIS</Badge> : '—'}</TableCell>
+                          <TableCell>{p.gratis_asuransi ? <Badge className="bg-emerald-600 text-white text-xs">GRATIS</Badge> : '—'}</TableCell>
                           <TableCell>{p.cap_subsidi > 0 ? fmtRp(p.cap_subsidi) : '—'}</TableCell>
                           <TableCell>
                             {isOngoing(p) ? (
@@ -203,18 +203,18 @@ const KalkulatorPromoPage: React.FC = () => {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
+              <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               {form.id ? 'Edit Promo' : 'Tambah Promo Baru'}
             </DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
             <div className="md:col-span-2">
-              <Label>Nama Promo *</Label>
-              <Input value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} placeholder="cth: Bunga Spesial HUT Bank" />
+              <Label htmlFor="kalkulatorpromop-nama-promo">Nama Promo *</Label>
+              <Input id="kalkulatorpromop-nama-promo" value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} placeholder="cth: Bunga Spesial HUT Bank" />
             </div>
             <div className="md:col-span-2">
-              <Label>Deskripsi</Label>
-              <Textarea value={form.deskripsi || ''} onChange={(e) => setForm({ ...form, deskripsi: e.target.value })} rows={2} />
+              <Label htmlFor="kalkulatorpromop-deskripsi">Deskripsi</Label>
+              <Textarea id="kalkulatorpromop-deskripsi" value={form.deskripsi || ''} onChange={(e) => setForm({ ...form, deskripsi: e.target.value })} rows={2} />
             </div>
             <div>
               <Label className="flex items-center gap-1"><Calendar className="w-3 h-3" /> Periode Mulai *</Label>
@@ -238,8 +238,8 @@ const KalkulatorPromoPage: React.FC = () => {
               </Select>
             </div>
             <div>
-              <Label>Urutan Tampil</Label>
-              <Input type="number" value={form.urutan} onChange={(e) => setForm({ ...form, urutan: e.target.value })} />
+              <Label htmlFor="kalkulatorpromop-urutan-tampil">Urutan Tampil</Label>
+              <Input id="kalkulatorpromop-urutan-tampil" type="number" value={form.urutan} onChange={(e) => setForm({ ...form, urutan: e.target.value })} />
             </div>
             <div>
               <Label className="flex items-center gap-1"><Percent className="w-3 h-3" /> Bunga Override (% p.a.)</Label>
@@ -253,22 +253,22 @@ const KalkulatorPromoPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, provisi_diskon_pct: e.target.value })} />
             </div>
             <div>
-              <Label>Cap Subsidi Asuransi (Rp)</Label>
-              <InputNominal value={form.cap_subsidi_str}
+              <Label htmlFor="kalkulatorpromop-cap-subsidi-asuransi-rp">Cap Subsidi Asuransi (Rp)</Label>
+              <InputNominal id="kalkulatorpromop-cap-subsidi-asuransi-rp" value={form.cap_subsidi_str}
                 onValueChange={(teks) => setForm({ ...form, cap_subsidi_str: teks })} />
             </div>
             <div className="flex items-end gap-3 rounded-lg border p-3 bg-muted/30">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
               <div className="flex-1">
                 <Label htmlFor="gratis" className="cursor-pointer">Gratis Asuransi</Label>
-                <p className="text-[10px] text-muted-foreground">Subsidi penuh premi AJK</p>
+                <p className="text-xs text-muted-foreground">Subsidi penuh premi AJK</p>
               </div>
               <Switch id="gratis" checked={!!form.gratis_asuransi}
                 onCheckedChange={(v) => setForm({ ...form, gratis_asuransi: v })} />
             </div>
             <div className="md:col-span-2">
-              <Label>Syarat & Ketentuan</Label>
-              <Textarea value={form.syarat || ''} onChange={(e) => setForm({ ...form, syarat: e.target.value })} rows={3}
+              <Label htmlFor="kalkulatorpromop-syarat-ketentuan">Syarat & Ketentuan</Label>
+              <Textarea id="kalkulatorpromop-syarat-ketentuan" value={form.syarat || ''} onChange={(e) => setForm({ ...form, syarat: e.target.value })} rows={3}
                 placeholder="cth: berlaku khusus debitur baru, minimum plafon Rp 50jt, dll." />
             </div>
             <div className="md:col-span-2 flex items-center gap-3 rounded-lg border p-3 bg-emerald-50/40 dark:bg-emerald-950/20">

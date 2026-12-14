@@ -168,8 +168,8 @@ export const ProdukKalkulatorSection: React.FC = () => {
           <DialogHeader><DialogTitle>{form.id ? 'Edit' : 'Tambah'} Produk Kredit</DialogTitle></DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
             <div className="md:col-span-2">
-              <Label>Nama Produk</Label>
-              <Input value={form.nama ?? ''} onChange={(e) => setForm({ ...form, nama: e.target.value })} />
+              <Label htmlFor="produkkalkulator-nama-produk">Nama Produk</Label>
+              <Input id="produkkalkulator-nama-produk" value={form.nama ?? ''} onChange={(e) => setForm({ ...form, nama: e.target.value })} />
             </div>
             <div>
               <Label>Skema Bunga</Label>
@@ -194,8 +194,8 @@ export const ProdukKalkulatorSection: React.FC = () => {
               </Select>
             </div>
             <div>
-              <Label>Max Tenor (bulan)</Label>
-              <Input
+              <Label htmlFor="produkkalkulator-max-tenor-bulan">Max Tenor (bulan)</Label>
+              <Input id="produkkalkulator-max-tenor-bulan"
                 type="number"
                 value={form.max_tenor_bulan ?? 120}
                 onChange={(e) => setForm({ ...form, max_tenor_bulan: parseInt(e.target.value) || 0 })}
@@ -243,8 +243,8 @@ export const ProdukKalkulatorSection: React.FC = () => {
               </Select>
             </div>
             <div>
-              <Label>Urutan</Label>
-              <Input
+              <Label htmlFor="produkkalkulator-urutan">Urutan</Label>
+              <Input id="produkkalkulator-urutan"
                 type="number"
                 value={form.urutan ?? 0}
                 onChange={(e) => setForm({ ...form, urutan: parseInt(e.target.value) || 0 })}

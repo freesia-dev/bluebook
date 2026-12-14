@@ -157,7 +157,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         </div>
 
         {options.length > 8 && (
-          <p className="border-t px-3 py-1.5 text-[11px] text-muted-foreground">
+          <p className="border-t px-3 py-1.5 text-xs text-muted-foreground">
             {hasil.length} dari {options.length} pilihan
           </p>
         )}

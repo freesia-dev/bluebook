@@ -99,14 +99,14 @@ export const CariArsip: React.FC<{
             {m.tanggal_akad ? tglPanjang(m.tanggal_akad) : 'akad ?'} · {m.nomor_pk || m.kode_map}
           </span>
           {m.kredit === 'topup' && (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-secondary/15 px-2 py-0.5 text-[11px] text-secondary-foreground">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-secondary/15 px-2 py-0.5 text-xs text-secondary-foreground">
               <Link2 className="w-3 h-3" /> Sudah ter-top up, tertaut otomatis ke akad barunya
             </span>
           )}
         </span>
         <span className="text-right shrink-0">
           <span className="block text-sm font-bold text-primary">{labelTempat(m.kode_laci)}</span>
-          <span className="block text-[11px] font-mono text-muted-foreground">Map {nomor(m.nomor_urut)}</span>
+          <span className="block text-xs font-mono text-muted-foreground">Map {nomor(m.nomor_urut)}</span>
         </span>
         {i < 0 && null}
       </button>
@@ -147,9 +147,9 @@ export const CariArsip: React.FC<{
             {kata.trim().length < 2 && (
               <p className="py-10 text-center text-sm text-muted-foreground">Ketik minimal dua huruf. {k.maps.length} map tersimpan di arsip.</p>
             )}
-            {hasil.tepat.length > 0 && <div className="px-1 pt-1 text-[10px] font-bold tracking-[0.2em] text-muted-foreground">DEBITUR</div>}
+            {hasil.tepat.length > 0 && <div className="px-1 pt-1 text-xs font-bold tracking-[0.2em] text-muted-foreground">DEBITUR</div>}
             {hasil.tepat.map(baris)}
-            {hasil.mirip.length > 0 && <div className="px-1 pt-3 text-[10px] font-bold tracking-[0.2em] text-muted-foreground">NAMA MIRIP</div>}
+            {hasil.mirip.length > 0 && <div className="px-1 pt-3 text-xs font-bold tracking-[0.2em] text-muted-foreground">NAMA MIRIP</div>}
             {hasil.mirip.map(baris)}
             {kata.trim().length >= 2 && daftar.length === 0 && (
               <p className="py-10 text-center text-sm text-muted-foreground">Tidak ada map yang cocok.</p>
@@ -159,7 +159,7 @@ export const CariArsip: React.FC<{
           <div className="hidden md:block border-l bg-muted/30 p-4 overflow-y-auto">
             {pilih ? (
               <>
-                <div className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground">POSISI DI {labelTempat(pilih.kode_laci).toUpperCase()}</div>
+                <div className="text-xs font-bold tracking-[0.2em] text-muted-foreground">POSISI DI {labelTempat(pilih.kode_laci).toUpperCase()}</div>
                 <div className="flex items-baseline gap-3 mt-1">
                   <span className="font-mono text-5xl font-bold text-primary">{pilih.kode_laci.slice(1)}</span>
                   <LencanaJenis jenis={pilih.jenis_laci} />
@@ -168,7 +168,7 @@ export const CariArsip: React.FC<{
                 <div className="mt-3 space-y-1.5">
                   {tetangga.map((m) => (
                     <div key={m.id} className={cn('rounded-lg border px-3 py-1.5', m.id === pilih.id ? 'border-secondary bg-secondary/10' : 'bg-background')}>
-                      <div className="text-[10px] font-mono text-muted-foreground">
+                      <div className="text-xs font-mono text-muted-foreground">
                         {nomor(m.nomor_urut)} · {m.id === pilih.id ? 'yang dicari' : m.nomor_urut < pilih.nomor_urut ? 'di belakangnya' : 'di depannya'}
                       </div>
                       <div className="text-sm font-semibold truncate">{m.nama_debitur}</div>
