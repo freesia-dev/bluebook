@@ -93,7 +93,7 @@ const ProgramPromoManager: React.FC = () => {
         <CardHeader className="flex flex-row items-center justify-between gap-3">
           <div>
             <CardTitle className="text-base flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" /> Program Promo Kredit
+              <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" /> Program Promo Kredit
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
               Semua program promo (termasuk CERDAS) diatur di sini. Program aktif otomatis muncul di kalkulator konsumtif.
@@ -156,51 +156,51 @@ const ProgramPromoManager: React.FC = () => {
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" /> {form.id ? 'Edit Program Promo' : 'Tambah Program Promo'}
+              <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" /> {form.id ? 'Edit Program Promo' : 'Tambah Program Promo'}
             </DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-2">
             <div className="md:col-span-2">
-              <Label>Nama Program *</Label>
-              <Input value={form.nama_program || ''} onChange={(e) => setForm({ ...form, nama_program: e.target.value })} placeholder="cth: Program CERDAS 2026" />
+              <Label htmlFor="programpromomana-nama-program">Nama Program *</Label>
+              <Input id="programpromomana-nama-program" value={form.nama_program || ''} onChange={(e) => setForm({ ...form, nama_program: e.target.value })} placeholder="cth: Program CERDAS 2026" />
             </div>
             <div className="flex items-end gap-2">
               <Switch checked={!!form.aktif} onCheckedChange={(v) => setForm({ ...form, aktif: v })} />
               <Label className="pb-2">Aktif</Label>
             </div>
             <div className="md:col-span-3">
-              <Label>Deskripsi</Label>
-              <Textarea rows={2} value={form.deskripsi || ''} onChange={(e) => setForm({ ...form, deskripsi: e.target.value })} />
+              <Label htmlFor="programpromomana-deskripsi">Deskripsi</Label>
+              <Textarea id="programpromomana-deskripsi" rows={2} value={form.deskripsi || ''} onChange={(e) => setForm({ ...form, deskripsi: e.target.value })} />
             </div>
             <div>
-              <Label>Periode Mulai *</Label>
-              <Input type="date" value={form.periode_mulai || ''} onChange={(e) => setForm({ ...form, periode_mulai: e.target.value })} />
+              <Label htmlFor="programpromomana-periode-mulai">Periode Mulai *</Label>
+              <Input id="programpromomana-periode-mulai" type="date" value={form.periode_mulai || ''} onChange={(e) => setForm({ ...form, periode_mulai: e.target.value })} />
             </div>
             <div>
-              <Label>Periode Selesai *</Label>
-              <Input type="date" value={form.periode_selesai || ''} onChange={(e) => setForm({ ...form, periode_selesai: e.target.value })} />
+              <Label htmlFor="programpromomana-periode-selesai">Periode Selesai *</Label>
+              <Input id="programpromomana-periode-selesai" type="date" value={form.periode_selesai || ''} onChange={(e) => setForm({ ...form, periode_selesai: e.target.value })} />
             </div>
             <div>
-              <Label>Urutan Tampil</Label>
-              <Input type="number" value={form.urutan ?? 0} onChange={(e) => setForm({ ...form, urutan: e.target.value })} />
+              <Label htmlFor="programpromomana-urutan-tampil">Urutan Tampil</Label>
+              <Input id="programpromomana-urutan-tampil" type="number" value={form.urutan ?? 0} onChange={(e) => setForm({ ...form, urutan: e.target.value })} />
             </div>
 
             <div className="md:col-span-3 text-sm font-semibold pt-2">Bunga Promo (% p.a. fixed)</div>
             <div>
-              <Label>Debitur Baru</Label>
-              <Input type="number" step="0.01" value={form.bunga_debitur_baru ?? ''} onChange={(e) => setForm({ ...form, bunga_debitur_baru: e.target.value })} />
+              <Label htmlFor="programpromomana-debitur-baru">Debitur Baru</Label>
+              <Input id="programpromomana-debitur-baru" type="number" step="0.01" value={form.bunga_debitur_baru ?? ''} onChange={(e) => setForm({ ...form, bunga_debitur_baru: e.target.value })} />
             </div>
             <div>
-              <Label>Take Over</Label>
-              <Input type="number" step="0.01" value={form.bunga_take_over ?? ''} onChange={(e) => setForm({ ...form, bunga_take_over: e.target.value })} />
+              <Label htmlFor="programpromomana-take-over">Take Over</Label>
+              <Input id="programpromomana-take-over" type="number" step="0.01" value={form.bunga_take_over ?? ''} onChange={(e) => setForm({ ...form, bunga_take_over: e.target.value })} />
             </div>
             <div>
-              <Label>Top Up</Label>
-              <Input type="number" step="0.01" value={form.bunga_top_up ?? ''} onChange={(e) => setForm({ ...form, bunga_top_up: e.target.value })} />
+              <Label htmlFor="programpromomana-top-up">Top Up</Label>
+              <Input id="programpromomana-top-up" type="number" step="0.01" value={form.bunga_top_up ?? ''} onChange={(e) => setForm({ ...form, bunga_top_up: e.target.value })} />
             </div>
             <div>
-              <Label>Diskon Provisi Top Up (%)</Label>
-              <Input type="number" step="1" value={form.diskon_provisi_top_up_pct ?? ''} onChange={(e) => setForm({ ...form, diskon_provisi_top_up_pct: e.target.value })} />
+              <Label htmlFor="programpromomana-diskon-provisi-top-up">Diskon Provisi Top Up (%)</Label>
+              <Input id="programpromomana-diskon-provisi-top-up" type="number" step="1" value={form.diskon_provisi_top_up_pct ?? ''} onChange={(e) => setForm({ ...form, diskon_provisi_top_up_pct: e.target.value })} />
             </div>
 
             <div className="md:col-span-3 text-sm font-semibold pt-2">Batas Plafon Tier</div>
@@ -219,18 +219,18 @@ const ProgramPromoManager: React.FC = () => {
               <div key={t} className="md:col-span-3 grid grid-cols-1 md:grid-cols-[140px_1fr_1fr] gap-3 rounded-lg border p-3 items-end">
                 <div>
                   <div className="text-sm font-semibold text-primary">Tier {t}</div>
-                  <div className="text-[11px] text-muted-foreground">{tierRange(t)}</div>
+                  <div className="text-xs text-muted-foreground">{tierRange(t)}</div>
                 </div>
                 <div>
-                  <Label className="text-xs">Cap Debitur Baru</Label>
-                  <InputNominal
+                  <Label htmlFor="programpromomana-cap-debitur-baru" className="text-xs">Cap Debitur Baru</Label>
+                  <InputNominal id="programpromomana-cap-debitur-baru"
                     value={form[`cap_tier_${t}_baru_str`] || ''}
                     onValueChange={(teks) => setForm({ ...form, [`cap_tier_${t}_baru_str`]: teks })}
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Cap Take Over</Label>
-                  <InputNominal
+                  <Label htmlFor="programpromomana-cap-take-over" className="text-xs">Cap Take Over</Label>
+                  <InputNominal id="programpromomana-cap-take-over"
                     value={form[`cap_tier_${t}_takeover_str`] || ''}
                     onValueChange={(teks) => setForm({ ...form, [`cap_tier_${t}_takeover_str`]: teks })}
                   />

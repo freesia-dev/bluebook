@@ -4,7 +4,7 @@ import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import type { ExecutiveKPI } from '@/pages/executive/ExecutiveDashboardPage';
-import { formatNominal } from '@/lib/uang';
+import { formatNominal, formatPersen } from '@/lib/uang';
 
 const IDR = '#,##0;(#,##0);"-"';
 const PCT = '0.00"%"';
@@ -150,9 +150,9 @@ export const exportExecutivePDF = (k: ExecutiveKPI) => {
   const cards = [
     { l: 'Outstanding', v: `Rp ${money(k.totalBaki)}`, s: `Plafon Rp ${money(k.totalPlafon)}` },
     { l: 'Total Debitur', v: money(k.totalDebitur), s: `${k.growthDebitur >= 0 ? '+' : ''}${money(k.growthDebitur)} vs lalu` },
-    { l: 'NPL (KOL 3-5)', v: `${k.nplRatio.toFixed(2)}%`, s: `Rp ${money(k.nplBaki)} · ${money(k.nplCount)} debitur` },
-    { l: 'KKR (KOL 2-5)', v: `${k.kkrRatio.toFixed(2)}%`, s: `Rp ${money(k.kkrBaki)}` },
-    { l: 'Pertumbuhan', v: `${k.growthBakiPct.toFixed(2)}%`, s: `Rp ${money(k.growthBaki)}` },
+    { l: 'NPL (KOL 3-5)', v: `${formatPersen(k.nplRatio, 2)}`, s: `Rp ${money(k.nplBaki)} · ${money(k.nplCount)} debitur` },
+    { l: 'KKR (KOL 2-5)', v: `${formatPersen(k.kkrRatio, 2)}`, s: `Rp ${money(k.kkrBaki)}` },
+    { l: 'Pertumbuhan', v: `${formatPersen(k.growthBakiPct, 2)}`, s: `Rp ${money(k.growthBaki)}` },
     { l: 'Tunggakan', v: `Rp ${money(k.totalTunggakan)}`, s: `Pokok Rp ${money(k.totalTungpk)}` },
   ];
   const cw = (W - 28 - 5 * 4) / 6;
@@ -181,7 +181,7 @@ export const exportExecutivePDF = (k: ExecutiveKPI) => {
     startY: 60,
     head: [['Kolektibilitas', 'Debitur', 'Baki Debet (Rp)', 'Tunggakan (Rp)', 'Porsi']],
     body: [
-      ...k.kolData.map((d) => [d.name, money(d.count), money(d.baki), money(d.tunggakan), `${d.share.toFixed(1)}%`]),
+      ...k.kolData.map((d) => [d.name, money(d.count), money(d.baki), money(d.tunggakan), `${formatPersen(d.share, 1)}`]),
       ['TOTAL', money(k.totalDebitur), money(k.totalBaki), money(k.totalTunggakan), '100%'],
     ],
     headStyles: head,
@@ -195,7 +195,7 @@ export const exportExecutivePDF = (k: ExecutiveKPI) => {
   autoTable(doc, {
     startY: 60,
     head: [['Cabang', 'Debitur', 'Baki Debet (Rp)', 'NPL']],
-    body: k.branchData.map((b) => [`${b.code} · ${b.name}`, money(b.count), money(b.baki), `${b.nplRatio.toFixed(2)}%`]),
+    body: k.branchData.map((b) => [`${b.code} · ${b.name}`, money(b.count), money(b.baki), `${formatPersen(b.nplRatio, 2)}`]),
     headStyles: head,
     styles: body,
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
@@ -213,7 +213,7 @@ export const exportExecutivePDF = (k: ExecutiveKPI) => {
       ...k.pipeline.map((p) => [p.label, money(p.count), money(p.plafon)]),
       ['Total Aktif', money(k.pipelineTotal.count), money(k.pipelineTotal.plafon)],
       ['Dibatalkan', money(k.pipelineTotal.batal), '-'],
-      ['Konversi ke Cair', `${k.pipelineTotal.konversi.toFixed(2)}%`, '-'],
+      ['Konversi ke Cair', `${formatPersen(k.pipelineTotal.konversi, 2)}`, '-'],
     ],
     headStyles: head,
     styles: body,
@@ -245,7 +245,7 @@ export const exportExecutivePDF = (k: ExecutiveKPI) => {
   autoTable(doc, {
     startY: 18,
     head: [['Account Officer', 'Debitur', 'Baki Debet (Rp)', 'Tunggakan (Rp)', 'NPL']],
-    body: k.aoData.map((a) => [a.ao, money(a.count), money(a.baki), money(a.tunggakan), `${a.nplRatio.toFixed(2)}%`]),
+    body: k.aoData.map((a) => [a.ao, money(a.count), money(a.baki), money(a.tunggakan), `${formatPersen(a.nplRatio, 2)}`]),
     headStyles: head,
     styles: body,
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },

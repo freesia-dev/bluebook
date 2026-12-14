@@ -1,14 +1,15 @@
 import React, { ReactNode, useState, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { useStatusSesi, LayarMemeriksaSesi, KeLogin } from './PenjagaSesi';
 import { Sidebar } from './Sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
-import { Menu, Eye, Pin, PinOff } from 'lucide-react';
+import { Menu, Eye, Pin, PinOff, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { FontSizeToggle } from '@/components/FontSizeToggle';
-import { GlobalSearch } from '@/components/search/GlobalSearch';
+import { TampilanMenu } from '@/components/TampilanMenu';
+import { bukaPencarian, catatHalamanTerakhir, diMac } from '@/components/search/CommandPalette';
+import { DockBawah } from './DockBawah';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { isRouteAllowedFor } from '@/lib/role-permissions';
 
@@ -29,7 +30,8 @@ const AUTO_COLLAPSE_MS = 5000;
 const PIN_KEY = 'bluebook-sidebar-pinned';
 
 export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
-  const { isAuthenticated, isDemo, permissions, peranSiap } = useAuth();
+  const { isAuthenticated, isDemo, permissions } = useAuth();
+  const statusSesi = useStatusSesi();
   const location = useLocation();
   const [pinned, setPinned] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -58,6 +60,11 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     if (isAuthenticated) catatBukaHarian();
   }, [isAuthenticated]);
 
+  // Catat halaman untuk daftar "Terakhir dibuka" di pencarian
+  useEffect(() => {
+    if (statusSesi === 'masuk') catatHalamanTerakhir(location.pathname);
+  }, [location.pathname, statusSesi]);
+
   // Update sidebar state on window resize
   useEffect(() => {
     const handleResize = () => {
@@ -77,18 +84,10 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     return () => clearTimeout(t);
   }, [pinned, sidebarOpen, sidebarHovered, location.pathname]);
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  // Tunggu peran terbaca dulu sebelum menilai boleh-tidaknya halaman ini.
-  if (!peranSiap) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="h-8 w-8 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
-      </div>
-    );
-  }
+  // Jangan memutuskan apa pun sebelum sesi & peran selesai dibaca — dulu
+  // halaman yang di-refresh langsung dilempar ke /login lalu ke /dashboard.
+  if (statusSesi === 'memuat') return <LayarMemeriksaSesi />;
+  if (statusSesi === 'keluar') return <KeLogin />;
 
   // Role-based route guard: redirect to /dashboard if current route isn't allowed
   if (!isRouteAllowedFor(location.pathname, permissions)) {
@@ -111,12 +110,15 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
         sidebarOpen ? "left-0 lg:left-64" : "left-0 lg:left-[76px]"
       )}>
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             size="icon"
+            className="h-10 w-10"
             onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label={sidebarOpen ? 'Ciutkan menu' : 'Buka menu'}
+            aria-expanded={sidebarOpen}
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-5 h-5" aria-hidden />
           </Button>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -128,7 +130,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 aria-label={pinned ? 'Lepas pin sidebar' : 'Pin sidebar'}
                 className="hidden lg:inline-flex"
               >
-                {pinned ? <Pin className="w-5 h-5 text-primary" /> : <PinOff className="w-5 h-5" />}
+                {pinned ? <Pin className="w-5 h-5 text-primary" aria-hidden /> : <PinOff className="w-5 h-5" aria-hidden />}
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -136,7 +138,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             </TooltipContent>
           </Tooltip>
           {/* Layar lebar: jejak halaman. HP/tablet: judul aplikasi saja. */}
-          <h1 className="hidden font-display text-lg font-bold sm:block lg:hidden">Bluebook Telihan</h1>
+          <p className="truncate font-display text-base font-bold sm:text-lg lg:hidden">Bluebook Telihan</p>
           <HeaderBreadcrumb />
         </div>
 
@@ -145,28 +147,40 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             <SilentBoundary name="presence-bar"><PresenceBar /></SilentBoundary>
           </span>
           <span data-tur="cari">
-            <GlobalSearch />
+            {/* Satu pintu pencarian: halaman, data, aksi, dan Tanya Bluebook */}
+            <button
+              type="button"
+              onClick={() => bukaPencarian()}
+              aria-label="Cari di seluruh Bluebook"
+              className="flex h-10 w-10 items-center justify-center gap-2 rounded-lg text-sm text-muted-foreground transition-colors hover:bg-muted md:w-64 md:justify-start md:border md:border-border md:bg-muted/40 md:px-3"
+            >
+              <Search className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="hidden flex-1 truncate text-left md:inline">Cari halaman, nasabah, map…</span>
+              <kbd className="hidden rounded border bg-background px-1.5 py-0.5 font-sans text-xs font-medium text-muted-foreground md:inline">
+                {diMac() ? '⌘K' : 'Ctrl K'}
+              </kbd>
+            </button>
           </span>
           <span data-tur="notifikasi">
             <NotificationBell />
           </span>
-          <span data-tur="tampilan" className="flex items-center gap-1 sm:gap-2">
-            <FontSizeToggle />
-            <ThemeToggle />
+          <span data-tur="tampilan" className="flex items-center">
+            <TampilanMenu />
           </span>
         </div>
       </header>
 
       {/* Main Content - shifts when sidebar is open on desktop */}
       <main className={cn(
-        "min-h-screen min-w-0 overflow-x-clip pt-[calc(4rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] transition-all duration-300",
+        // pb: ruang untuk dock menu bawah di HP/tablet
+        "min-h-screen min-w-0 overflow-x-clip pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-[env(safe-area-inset-bottom)] transition-all duration-300",
         sidebarOpen ? "lg:ml-64" : "ml-0 lg:ml-[76px]"
       )}>
         <div className="min-w-0 px-3 py-4 sm:p-4 md:p-6">
           {isDemo && (
             <Alert className="mb-4 border-amber-500/50 bg-amber-500/10">
-              <Eye className="h-4 w-4 text-amber-500" />
-              <AlertDescription className="text-amber-600 dark:text-amber-400">
+              <Eye className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+              <AlertDescription className="text-amber-700 dark:text-amber-400">
                 Anda login sebagai <strong>Demo User</strong> (View Only). Anda hanya dapat melihat data, tidak dapat menambah, mengubah, atau menghapus.
               </AlertDescription>
             </Alert>
@@ -180,6 +194,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           </ErrorBoundary>
         </div>
       </main>
+
+      <DockBawah onBukaMenu={() => setSidebarOpen(true)} />
 
       {/* Tur pengenalan (pegawai baru) & ringkasan pembaruan — keduanya
           menampilkan diri sendiri hanya kalau memang perlu. */}

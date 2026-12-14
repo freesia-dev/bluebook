@@ -258,7 +258,7 @@ export const UploadMLFPanel: React.FC = () => {
             </Button>
             {lastResult && (
               <Alert className="mt-4 border-green-500/50 bg-green-500/10">
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
+                <CheckCircle2 className="h-4 w-4 text-green-700 dark:text-green-400" />
                 <AlertDescription className="text-green-700 dark:text-green-400">{lastResult}</AlertDescription>
               </Alert>
             )}
@@ -292,7 +292,7 @@ export const UploadMLFPanel: React.FC = () => {
                     </div>
                   </div>
                   {isAdmin && (
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(u.id, u.filename)} className="text-destructive">
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(u.id, u.filename)} className="text-destructive" aria-label={`Hapus unggahan ${u.filename}`}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   )}

@@ -164,7 +164,7 @@ const KartuATMPage: React.FC = () => {
           </div>
         </TabsContent>
         <TabsContent value="mutasi" className="mt-4">
-          <div className="flex gap-2 mb-4">
+          <div className="mb-4 flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={handleExport}>
               <Download className="h-4 w-4 mr-2" /> Export Excel
             </Button>

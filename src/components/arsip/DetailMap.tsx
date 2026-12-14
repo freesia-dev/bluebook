@@ -80,17 +80,19 @@ export const DetailMap: React.FC<{
     }
   };
 
+  // Di dalam pop up, halaman di belakangnya sudah punya H1
+  const Judul = popup ? 'h2' : 'h1';
   return (
     <>
       <div className={cn('flex flex-col md:flex-row md:items-start gap-3', popup ? 'mb-4 pr-8' : 'mb-5')}>
         <div className="min-w-0">
-          <h1 className={cn('font-display font-bold flex flex-wrap items-center gap-2', popup ? 'text-2xl' : 'text-3xl')}>
+          <Judul className={cn('font-display font-bold flex flex-wrap items-center gap-2', popup ? 'text-2xl' : 'text-3xl')}>
             {map.nama_debitur}
             <LencanaKredit status={map.kredit} />
             <LencanaJenis jenis={map.jenis_laci} />
-            {r?.kol != null && <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', r.kol > 1 ? 'bg-destructive/15 text-destructive' : 'bg-success/15 text-success')}>Kol {r.kol}</span>}
+            {r?.kol != null && <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', r.kol > 1 ? 'bg-destructive/15 text-destructive' : 'bg-success/15 text-success')}>Kol {r.kol}</span>}
             {map.fisik !== 'tersimpan' && <LencanaFisik status={map.fisik} />}
-          </h1>
+          </Judul>
           <p className="font-mono text-sm text-muted-foreground mt-1 break-all">
             PK {map.nomor_pk || '—'}{map.no_rekening && <> · rekening {map.no_rekening}</>} · {map.kode_map}
           </p>
@@ -130,7 +132,7 @@ export const DetailMap: React.FC<{
                   <div className={cn('rounded-xl border p-3', ini && 'border-secondary/60 bg-secondary/5')}>
                     <div className="text-xs text-muted-foreground">{b.tanggal_akad ? tglPanjang(b.tanggal_akad) : 'tanggal akad ?'}</div>
                     <div className="font-display font-bold">{i === 0 ? 'Akad pertama' : i === riwayat.length - 1 && b.status === 'aktif' ? 'Akad berjalan' : `Akad ke-${i + 1}`}</div>
-                    <div className="text-[11px] font-mono text-muted-foreground break-all">{b.nomor_pk || b.no_rekening || '—'}</div>
+                    <div className="text-xs font-mono text-muted-foreground break-all">{b.nomor_pk || b.no_rekening || '—'}</div>
                     <div className="flex items-center justify-between mt-1.5">
                       <span className="font-semibold text-sm">{b.plafon ? fmtIDR(b.plafon) : '—'}</span>
                       <LencanaKredit status={b.status === 'lunas' ? 'lunas' : b.status === 'aktif' ? 'aktif' : 'tidak_dikenali'} />
@@ -145,7 +147,7 @@ export const DetailMap: React.FC<{
             })}
           </ol>
           {riwayat.length > 1 && (
-            <p className="mt-3 text-[11px] text-muted-foreground flex gap-1.5"><Zap className="w-3 h-3 mt-0.5 text-secondary shrink-0" />Akad-akad ini dikenali sebagai satu debitur dari nama di MLF dan sambungan di arsip.</p>
+            <p className="mt-3 text-xs text-muted-foreground flex gap-1.5"><Zap className="w-3 h-3 mt-0.5 text-secondary shrink-0" />Akad-akad ini dikenali sebagai satu debitur dari nama di MLF dan sambungan di arsip.</p>
           )}
         </Kotak>
 
@@ -167,18 +169,18 @@ export const DetailMap: React.FC<{
                     cek[d] ? 'bg-success/10 border-success/30' : 'bg-warning/10 border-warning/30')}>
                   {cek[d] ? <CheckCircle2 className="w-4 h-4 text-success" /> : <Circle className="w-4 h-4 text-warning-foreground/60" />}
                   <span className="flex-1">{d}</span>
-                  {!cek[d] && <span className="text-[10px] font-bold text-warning-foreground">belum ada</span>}
+                  {!cek[d] && <span className="text-xs font-bold text-warning-foreground">belum ada</span>}
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1"><Pencil className="w-3 h-3" /> Ketuk untuk mencentang.</p>
+            <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1"><Pencil className="w-3 h-3" /> Ketuk untuk mencentang.</p>
           </Kotak>
         </div>
 
         <div className="space-y-4">
           <Kotak ikon={QrCode} judul="Label map" kanan="siap cetak">
             <div className="flex justify-center overflow-hidden"><LabelMap map={map} skala={1} /></div>
-            <p className="text-[11px] text-muted-foreground mt-2">Label tidak memuat lokasi, jadi tidak perlu dicetak ulang saat laci dirapikan. 62 × 29 mm.</p>
+            <p className="text-xs text-muted-foreground mt-2">Label tidak memuat lokasi, jadi tidak perlu dicetak ulang saat laci dirapikan. 62 × 29 mm.</p>
           </Kotak>
           <Kotak ikon={History} judul="Riwayat pinjam" kanan={`${pinjamMap.length} kali`}>
             <div className="divide-y">

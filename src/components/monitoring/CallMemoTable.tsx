@@ -147,21 +147,21 @@ export const CallMemoTable: React.FC = () => {
                     <TableCell className="font-mono">{m.nomor}</TableCell>
                     <TableCell>
                       <div>{format(new Date(m.tanggal), 'dd MMM yyyy', { locale: idLocale })}</div>
-                      <div className="text-[10px] text-muted-foreground">{m.jam}</div>
+                      <div className="text-xs text-muted-foreground">{m.jam}</div>
                     </TableCell>
                     <TableCell>
                       <div className="font-medium flex items-center gap-1">
                         {m.nama_debitur}
                         {m.lampiran_urls.length > 0 && <Paperclip className="w-3 h-3 text-muted-foreground" />}
                       </div>
-                      <div className="text-[10px] font-mono text-muted-foreground">{m.no_rek || '—'}</div>
+                      <div className="text-xs font-mono text-muted-foreground">{m.no_rek || '—'}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px]">{JENIS_AKTIVITAS_LABEL[m.jenis_aktivitas]}</Badge>
+                      <Badge variant="outline" className="text-xs">{JENIS_AKTIVITAS_LABEL[m.jenis_aktivitas]}</Badge>
                     </TableCell>
-                    <TableCell className="text-right font-semibold text-amber-600">{fmtIDR(m.total_tunggakan)}</TableCell>
+                    <TableCell className="text-right font-semibold text-amber-700 dark:text-amber-400">{fmtIDR(m.total_tunggakan)}</TableCell>
                     <TableCell>
-                      <Badge className={`${STATUS_KOMITMEN_COLOR[m.status_komitmen]} text-white text-[10px]`}>
+                      <Badge className={`${STATUS_KOMITMEN_COLOR[m.status_komitmen]} text-white text-xs`}>
                         {STATUS_KOMITMEN_LABEL[m.status_komitmen]}
                       </Badge>
                     </TableCell>

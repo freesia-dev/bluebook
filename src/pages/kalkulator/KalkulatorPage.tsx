@@ -1095,7 +1095,7 @@ const KalkulatorPage: React.FC = () => {
 
       {dariId && editRow && (
         <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm dark:border-amber-500/40 dark:bg-amber-500/10">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
           <div>
             <p className="font-semibold text-amber-900 dark:text-amber-200">
               Data diambil dari simulasi{' '}
@@ -1127,14 +1127,19 @@ const KalkulatorPage: React.FC = () => {
                 <CardHeader><CardTitle className="text-base">Data Calon Debitur</CardTitle></CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="relative">
-                    <Label>Nomor KTP</Label>
-                    <Input
+                    <Label htmlFor="kalkulatorpage-nomor-ktp">Nomor KTP</Label>
+                    <Input id="kalkulatorpage-nomor-ktp"
                       value={nomorKtp}
                       onChange={(e) => setNomorKtp(e.target.value.replace(/\D/g, '').slice(0, 16))}
                       onFocus={() => setSaranField('ktp')}
                       onBlur={() => setSaranField((f) => (f === 'ktp' ? null : f))}
                       placeholder="16 digit"
+                      inputMode="numeric"
+                      aria-describedby="kalkulatorpage-nomor-ktp-ket"
                     />
+                    {nomorKtp.length > 0 && nomorKtp.length < 16 && (
+                      <p id="kalkulatorpage-nomor-ktp-ket" className="mt-1 text-xs text-muted-foreground">{nomorKtp.length}/16 angka</p>
+                    )}
                     {nomorKtp.length === 16 && nikInfo.valid && (
                       <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -1160,7 +1165,7 @@ const KalkulatorPage: React.FC = () => {
                     )}
                     {/* Peringatan hanya kalau sudah selesai mengetik — biar tidak nyinyir di tengah jalan */}
                     {!nikInfo.valid && nikInfo.pesan && (nomorKtp.length === 16 || saranField !== 'ktp') && (
-                      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+                      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400">
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {nikInfo.pesan}
                       </p>
                     )}
@@ -1169,8 +1174,8 @@ const KalkulatorPage: React.FC = () => {
                     )}
                   </div>
                   <div className="relative">
-                    <Label>Nama Calon Debitur *</Label>
-                    <Input
+                    <Label htmlFor="kalkulatorpage-nama-calon-debitur">Nama Calon Debitur *</Label>
+                    <Input id="kalkulatorpage-nama-calon-debitur"
                       value={namaDebitur}
                       onChange={(e) => setNamaDebitur(e.target.value)}
                       onFocus={() => setSaranField('nama')}
@@ -1181,8 +1186,8 @@ const KalkulatorPage: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <Label>Tanggal Lahir</Label>
-                    <Input type="date" value={tanggalLahir} onChange={(e) => setTanggalLahir(e.target.value)} />
+                    <Label htmlFor="kalkulatorpage-tanggal-lahir">Tanggal Lahir</Label>
+                    <Input id="kalkulatorpage-tanggal-lahir" type="date" value={tanggalLahir} onChange={(e) => setTanggalLahir(e.target.value)} />
                   </div>
                   <div>
                     <Label>Jenis Kelamin</Label>
@@ -1212,20 +1217,20 @@ const KalkulatorPage: React.FC = () => {
                   </div>
                   {jenisPPPK && (
                     <div>
-                      <Label>Tanggal SK Diterbitkan</Label>
-                      <Input type="date" value={tanggalSk} onChange={(e) => setTanggalSk(e.target.value)} />
+                      <Label htmlFor="kalkulatorpage-tanggal-sk-diterbitkan">Tanggal SK Diterbitkan</Label>
+                      <Input id="kalkulatorpage-tanggal-sk-diterbitkan" type="date" value={tanggalSk} onChange={(e) => setTanggalSk(e.target.value)} />
                       <p className="text-xs text-muted-foreground mt-1">
                         PPPK {jenisPPPK === 'penuh' ? 'Penuh Waktu (kontrak 5 tahun, tenor maks 59 bln)' : 'Paruh Waktu (kontrak 12 bulan, tenor maks 10 bln)'}
                       </p>
                     </div>
                   )}
                   <div>
-                    <Label>Pekerjaan</Label>
-                    <Input value={pekerjaan} onChange={(e) => setPekerjaan(e.target.value)} />
+                    <Label htmlFor="kalkulatorpage-pekerjaan">Pekerjaan</Label>
+                    <Input id="kalkulatorpage-pekerjaan" value={pekerjaan} onChange={(e) => setPekerjaan(e.target.value)} />
                   </div>
                   <div>
-                    <Label>Instansi</Label>
-                    <Input value={instansi} onChange={(e) => setInstansi(e.target.value)} />
+                    <Label htmlFor="kalkulatorpage-instansi">Instansi</Label>
+                    <Input id="kalkulatorpage-instansi" value={instansi} onChange={(e) => setInstansi(e.target.value)} />
                   </div>
                   {pppkInfo && (
                     <div className="md:col-span-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
@@ -1292,14 +1297,14 @@ const KalkulatorPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <Label>Plafon Pengajuan</Label>
-                    <InputNominal value={plafonStr} onValueChange={(teks) => setPlafonStr(teks)} placeholder="0" />
+                    <Label htmlFor="kalkulatorpage-plafon-pengajuan">Plafon Pengajuan</Label>
+                    <InputNominal id="kalkulatorpage-plafon-pengajuan" value={plafonStr} onValueChange={(teks) => setPlafonStr(teks)} placeholder="0" />
                   </div>
                   <div>
-                    <Label>Jangka Waktu (bulan)</Label>
-                    <Input type="number" value={tenor} onChange={(e) => setTenor(e.target.value)} />
+                    <Label htmlFor="kalkulatorpage-jangka-waktu-bulan">Jangka Waktu (bulan)</Label>
+                    <Input id="kalkulatorpage-jangka-waktu-bulan" type="number" value={tenor} onChange={(e) => setTenor(e.target.value)} />
                     {tenorMelebihiPensiun && (
-                      <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+                      <p className="text-xs text-amber-700 dark:text-amber-400 mt-1 flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" />{' '}
                         {pppkInfo
                           ? `Tenor melebihi batas masa kontrak PPPK (maks ${pppkInfo.maxTenor} bulan)`
@@ -1308,14 +1313,14 @@ const KalkulatorPage: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <Label>Tanggal Akad</Label>
-                    <Input type="date" value={tanggalAkad} onChange={(e) => setTanggalAkad(e.target.value)} />
+                    <Label htmlFor="kalkulatorpage-tanggal-akad">Tanggal Akad</Label>
+                    <Input id="kalkulatorpage-tanggal-akad" type="date" value={tanggalAkad} onChange={(e) => setTanggalAkad(e.target.value)} />
                   </div>
                   <div>
                     <Label className="flex items-center justify-between">
                       <span>Bunga p.a. (%)</span>
                       {cerdasResult && (
-                        <span className="text-[10px] font-normal text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                        <span className="text-xs font-normal text-amber-700 dark:text-amber-400 flex items-center gap-1">
                           <Sparkles className="w-3 h-3" /> Promo: {cerdasResult.bungaFinal}%
                         </span>
                       )}
@@ -1346,12 +1351,12 @@ const KalkulatorPage: React.FC = () => {
                     {adaPelunasan && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-lg border border-dashed p-3 bg-muted/20">
                         <div>
-                          <Label>Outstanding Pokok (Rp)</Label>
-                          <InputNominal value={outstandingPokok} onValueChange={(teks) => setOutstandingPokok(teks)} placeholder="Lihat di core" />
+                          <Label htmlFor="kalkulatorpage-outstanding-pokok-rp">Outstanding Pokok (Rp)</Label>
+                          <InputNominal id="kalkulatorpage-outstanding-pokok-rp" value={outstandingPokok} onValueChange={(teks) => setOutstandingPokok(teks)} placeholder="Lihat di core" />
                         </div>
                         <div>
-                          <Label>Outstanding Bunga (Rp)</Label>
-                          <InputNominal value={outstandingBunga} onValueChange={(teks) => setOutstandingBunga(teks)} placeholder="Lihat di core" />
+                          <Label htmlFor="kalkulatorpage-outstanding-bunga-rp">Outstanding Bunga (Rp)</Label>
+                          <InputNominal id="kalkulatorpage-outstanding-bunga-rp" value={outstandingBunga} onValueChange={(teks) => setOutstandingBunga(teks)} placeholder="Lihat di core" />
                         </div>
                         <p className="md:col-span-2 text-xs text-muted-foreground">Diisi manual sesuai data outstanding di core banking.</p>
                       </div>
@@ -1366,10 +1371,10 @@ const KalkulatorPage: React.FC = () => {
                   <CardHeader>
                     <CardTitle className="text-base flex items-center justify-between gap-3 flex-wrap">
                       <span className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                         Program Promo
                         {promoCfg && (
-                          <Badge variant="outline" className="text-[10px] font-normal">
+                          <Badge variant="outline" className="text-xs font-normal">
                             {new Date(promoCfg.periode_mulai).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} — {new Date(promoCfg.periode_selesai).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
                           </Badge>
                         )}
@@ -1427,7 +1432,7 @@ const KalkulatorPage: React.FC = () => {
                                     <div className={`text-2xl font-bold mt-1 ${isTopUp ? 'text-amber-700 dark:text-amber-400' : 'text-primary'}`}>
                                       {isTopUp ? `${promoCfg.diskon_provisi_top_up_pct}%` : `${bungaSk.toFixed(2).replace('.', ',')}%`}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground">
+                                    <div className="text-xs text-muted-foreground">
                                       {isTopUp ? `Diskon provisi · Bunga ${bungaSk}% p.a.` : 'p.a. fixed · Subsidi AJK'}
                                     </div>
                                   </div>
@@ -1449,9 +1454,9 @@ const KalkulatorPage: React.FC = () => {
                           >
                             <div className="flex items-start gap-2">
                               {cerdasResult.status === 'gratis' ? (
-                                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                                <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                               ) : cerdasResult.status === 'selisih' ? (
-                                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                                <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
                               ) : (
                                 <Sparkles className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
                               )}
@@ -1480,7 +1485,7 @@ const KalkulatorPage: React.FC = () => {
                             </div>
                           </div>
                         )}
-                        <p className="text-[11px] text-muted-foreground italic">
+                        <p className="text-xs text-muted-foreground italic">
                           Catatan: pelunasan dipercepat/top up ≤ 1 tahun wajib mengganti premi AJK yang telah disubsidi bank.
                         </p>
                       </>
@@ -1496,8 +1501,8 @@ const KalkulatorPage: React.FC = () => {
                 <CardHeader><CardTitle className="text-base">Penghasilan & DSR</CardTitle></CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label>Gaji Pokok / Bulan</Label>
-                    <InputNominal value={gajiPokokStr} onValueChange={(teks) => setGajiPokokStr(teks)} placeholder="0" />
+                    <Label htmlFor="kalkulatorpage-gaji-pokok-bulan">Gaji Pokok / Bulan</Label>
+                    <InputNominal id="kalkulatorpage-gaji-pokok-bulan" value={gajiPokokStr} onValueChange={(teks) => setGajiPokokStr(teks)} placeholder="0" />
                     <div className="flex items-center gap-2 mt-2">
                       <Checkbox id="ag" checked={adaAngsuranGaji} onCheckedChange={(c) => setAdaAngsuranGaji(!!c)} />
                       <Label htmlFor="ag" className="cursor-pointer font-normal text-sm">Angsuran Gaji (jika ada)</Label>
@@ -1521,8 +1526,8 @@ const KalkulatorPage: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <Label>Pendapatan Lainnya (TTP)</Label>
-                    <InputNominal value={ttpStr} onValueChange={(teks) => setTtpStr(teks)} placeholder="0" />
+                    <Label htmlFor="kalkulatorpage-pendapatan-lainnya-ttp">Pendapatan Lainnya (TTP)</Label>
+                    <InputNominal id="kalkulatorpage-pendapatan-lainnya-ttp" value={ttpStr} onValueChange={(teks) => setTtpStr(teks)} placeholder="0" />
                     <div className="flex items-center gap-2 mt-2">
                       <Checkbox id="ap" checked={adaAngsuranPraja} onCheckedChange={(c) => setAdaAngsuranPraja(!!c)} />
                       <Label htmlFor="ap" className="cursor-pointer font-normal text-sm">Angsuran Praja (jika ada)</Label>
@@ -1583,7 +1588,7 @@ const KalkulatorPage: React.FC = () => {
                     <Label className="flex items-center justify-between">
                       <span>Provisi (%)</span>
                       {cerdasResult?.skema === 'top_up' && (
-                        <span className="text-[10px] font-normal text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                        <span className="text-xs font-normal text-amber-700 dark:text-amber-400 flex items-center gap-1">
                           <Sparkles className="w-3 h-3" /> Promo: {cerdasResult.provisiFinalPct.toFixed(2)}%
                         </span>
                       )}
@@ -1633,18 +1638,20 @@ const KalkulatorPage: React.FC = () => {
                       <div key={i} className="flex gap-2 items-center">
                         <Input
                           className="flex-1"
+                          aria-label={`Nama biaya ${i + 1}`}
                           placeholder="Nama biaya (mis. Biaya Notaris)"
                           value={b.label}
                           onChange={(e) => updateBiaya(i, { label: e.target.value })}
                         />
                         <InputNominal
-                          className="w-48"
+                          className="w-36 sm:w-48"
+                          aria-label={`Nominal biaya ${b.label || i + 1}`}
                           placeholder="0"
                           value={b.nominalStr}
                           onValueChange={(teks) => updateBiaya(i, { nominalStr: teks })}
                         />
-                        <Button type="button" size="icon" variant="ghost" onClick={() => setBiayaRows(biayaRows.filter((_, idx) => idx !== i))}>
-                          <X className="w-4 h-4 text-rose-600" />
+                        <Button type="button" size="icon" variant="ghost" aria-label={`Hapus biaya ${b.label || i + 1}`} onClick={() => setBiayaRows(biayaRows.filter((_, idx) => idx !== i))}>
+                          <X className="w-4 h-4 text-rose-600" aria-hidden />
                         </Button>
                       </div>
                     ))}
@@ -1660,7 +1667,7 @@ const KalkulatorPage: React.FC = () => {
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div>
                         <div className="text-sm font-semibold">Asuransi Jiwa (AJK)</div>
-                        <div className="text-[11px] text-muted-foreground">Kena subsidi Program Promo bila aktif.</div>
+                        <div className="text-xs text-muted-foreground">Kena subsidi Program Promo bila aktif.</div>
                       </div>
                       <Select value={asuransiProvider} onValueChange={(v) => setAsuransiProvider(v as AsuransiProvider)}>
                         <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
@@ -1673,8 +1680,8 @@ const KalkulatorPage: React.FC = () => {
 
                     {asuransiProvider === 'manual' && (
                       <div>
-                        <Label>Premi Asuransi Jiwa (Rp) — Pialang</Label>
-                        <InputNominal value={asuransiJiwaStr} onValueChange={(teks) => setAsuransiJiwaStr(teks)} placeholder="0" />
+                        <Label htmlFor="kalkulatorpage-premi-asuransi-jiwa-rp-piala">Premi Asuransi Jiwa (Rp) — Pialang</Label>
+                        <InputNominal id="kalkulatorpage-premi-asuransi-jiwa-rp-piala" value={asuransiJiwaStr} onValueChange={(teks) => setAsuransiJiwaStr(teks)} placeholder="0" />
                         <p className="text-xs text-muted-foreground mt-1">Nominal premi jiwa dari quotation Pialang Asuransi.</p>
                       </div>
                     )}
@@ -1682,7 +1689,7 @@ const KalkulatorPage: React.FC = () => {
                     {asuransiProvider === 'alamin' && (
                       <div className="space-y-3">
                         {(!tanggalLahir || plafon <= 0 || tenorBulan <= 0) && (
-                          <p className="text-sm text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                          <p className="text-sm text-amber-700 dark:text-amber-400 flex items-center gap-1">
                             <AlertTriangle className="w-4 h-4" /> Isi tanggal lahir, plafon, dan tenor untuk menghitung premi Al-Amin.
                           </p>
                         )}
@@ -1697,11 +1704,11 @@ const KalkulatorPage: React.FC = () => {
                               <span>Umur saat akad</span><span className="text-right text-foreground">{umur} tahun</span>
                               <span>Ujroh Gross (10%)</span><span className="text-right">{fmtRp(alamin.ujrohGross)}</span>
                               <span>Pajak Ujroh (2%)</span><span className="text-right">{fmtRp(alamin.pajak)}</span>
-                              <span>Ujroh Net (feebase bank)</span><span className="text-right text-emerald-600 font-medium">{fmtRp(alamin.ujrohNet)}</span>
+                              <span>Ujroh Net (feebase bank)</span><span className="text-right text-emerald-700 dark:text-emerald-400 font-medium">{fmtRp(alamin.ujrohNet)}</span>
                               <span>{'Premi Net (bank -> Al-Amin)'}</span><span className="text-right">{fmtRp(alamin.premiNet)}</span>
                             </div>
                             {alamin.cappedToMin && (
-                              <p className="text-xs text-amber-600">Premi di-cap minimum Rp {fmtNumber(alaminConfig?.premi_min ?? 5000)}.</p>
+                              <p className="text-xs text-amber-700 dark:text-amber-400">Premi di-cap minimum Rp {fmtNumber(alaminConfig?.premi_min ?? 5000)}.</p>
                             )}
                           </div>
                         ) : (
@@ -1733,13 +1740,13 @@ const KalkulatorPage: React.FC = () => {
                   <div className="rounded-lg border p-4 space-y-3 bg-muted/10">
                     <div>
                       <div className="text-sm font-semibold">Asuransi Kredit — Pialang Asuransi</div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         Nominal diisi manual. <strong>Tidak</strong> mendapatkan subsidi Program Promo.
                       </div>
                     </div>
                     <div>
-                      <Label>Premi Asuransi Kredit (Rp)</Label>
-                      <InputNominal value={asuransiKreditStr} onValueChange={(teks) => setAsuransiKreditStr(teks)} placeholder="0" />
+                      <Label htmlFor="kalkulatorpage-premi-asuransi-kredit-rp">Premi Asuransi Kredit (Rp)</Label>
+                      <InputNominal id="kalkulatorpage-premi-asuransi-kredit-rp" value={asuransiKreditStr} onValueChange={(teks) => setAsuransiKreditStr(teks)} placeholder="0" />
                     </div>
                   </div>
                 </CardContent>
@@ -1766,17 +1773,17 @@ const KalkulatorPage: React.FC = () => {
                   <div className="flex justify-between items-center gap-2">
                     <span className="text-muted-foreground">Skema</span>
                     <span className="flex items-center gap-2 font-medium text-right">
-                      <Badge variant="outline" className={`text-[10px] ${SEGMEN_BADGE_CLASS[segmen]}`}>{SEGMEN_LABELS[segmen]}</Badge>
+                      <Badge variant="outline" className={`text-xs ${SEGMEN_BADGE_CLASS[segmen]}`}>{SEGMEN_LABELS[segmen]}</Badge>
                       {SKEMA_LABELS[skema]}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground -mt-1">{SKEMA_DESKRIPSI[skema]}</p>
+                  <p className="text-xs text-muted-foreground -mt-1">{SKEMA_DESKRIPSI[skema]}</p>
                   {cerdasResult && (
                     <div className="flex justify-between items-center -mt-1">
                       <span className="text-muted-foreground flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-amber-500" /> {promoNama}
+                        <Sparkles className="w-3 h-3 text-amber-700 dark:text-amber-400" /> {promoNama}
                       </span>
-                      <Badge variant="outline" className="text-[10px]">{cerdasResult.skemaLabel}</Badge>
+                      <Badge variant="outline" className="text-xs">{cerdasResult.skemaLabel}</Badge>
                     </div>
                   )}
                   <Row label="Plafon" value={fmtRp(plafon)} />

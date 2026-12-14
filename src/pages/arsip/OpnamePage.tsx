@@ -106,8 +106,8 @@ const OpnamePage: React.FC = () => {
                   return (
                     <button key={kode} type="button" onClick={() => setSp({ laci: kode })} className="rounded-xl border p-2.5 text-left hover:border-primary hover:bg-primary/5">
                       <div className="font-mono font-bold text-primary">{kode.slice(1)}</div>
-                      <div className="text-[11px] text-muted-foreground">{n} map</div>
-                      <div className="text-[10px] text-muted-foreground truncate">{op ? `opname ${tglPanjang(op.created_at)}` : 'belum opname'}</div>
+                      <div className="text-xs text-muted-foreground">{n} map</div>
+                      <div className="text-xs text-muted-foreground truncate">{op ? `opname ${tglPanjang(op.created_at)}` : 'belum opname'}</div>
                     </button>
                   );
                 }))}
@@ -180,8 +180,8 @@ const OpnamePage: React.FC = () => {
           </div>
           {saran.map((m) => (
             <button key={m.id} type="button" onClick={() => tambah(m)} className="w-full flex items-center gap-3 rounded-xl border px-3 py-2 text-left hover:bg-muted/50">
-              <span className="min-w-0 flex-1"><span className="block font-semibold truncate">{m.nama_debitur}</span><span className="block text-[11px] text-muted-foreground font-mono">{m.nomor_pk || m.kode_map}</span></span>
-              <span className={cn('text-[11px] font-mono rounded px-1.5 py-0.5', m.kode_laci === laci ? 'bg-primary/10 text-primary' : 'bg-warning/20')}>{m.kode_laci.slice(1)} #{nomor(m.nomor_urut)}</span>
+              <span className="min-w-0 flex-1"><span className="block font-semibold truncate">{m.nama_debitur}</span><span className="block text-xs text-muted-foreground font-mono">{m.nomor_pk || m.kode_map}</span></span>
+              <span className={cn('text-xs font-mono rounded px-1.5 py-0.5', m.kode_laci === laci ? 'bg-primary/10 text-primary' : 'bg-warning/20')}>{m.kode_laci.slice(1)} #{nomor(m.nomor_urut)}</span>
             </button>
           ))}
         </div>
@@ -204,7 +204,7 @@ const OpnamePage: React.FC = () => {
                     <span className={cn('font-mono text-xs font-bold rounded-md px-1.5 py-1', posBaru === urutan.length ? 'bg-secondary text-white' : 'bg-primary text-primary-foreground')}>{nomor(posBaru)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold truncate">{m.nama_debitur}</span>
-                      <span className="block text-[11px] text-muted-foreground">
+                      <span className="block text-xs text-muted-foreground">
                         {salah ? `tercatat di laci ${m.kode_laci.slice(1)} — akan dipindah ke sini` : `dulu #${nomor(m.nomor_urut)} · QR tetap`}
                       </span>
                     </span>
@@ -216,7 +216,7 @@ const OpnamePage: React.FC = () => {
             </div>
             <div className="mt-3 rounded-xl bg-secondary/10 px-3 py-2 text-xs flex gap-2"><Sparkles className="w-3.5 h-3.5 mt-0.5 text-secondary" />Nomor slot diberikan otomatis sesuai urutan scan. Map yang sedang dipinjam tidak perlu discan.</div>
             {sisaLama.length > 0 && urutan.length > 0 && (
-              <p className="mt-2 text-[11px] text-muted-foreground">Belum discan: {sisaLama.slice(0, 6).map((m) => m.nama_debitur).join(', ')}{sisaLama.length > 6 ? `, dan ${sisaLama.length - 6} lainnya` : ''}</p>
+              <p className="mt-2 text-xs text-muted-foreground">Belum discan: {sisaLama.slice(0, 6).map((m) => m.nama_debitur).join(', ')}{sisaLama.length > 6 ? `, dan ${sisaLama.length - 6} lainnya` : ''}</p>
             )}
             <div className="grid grid-cols-[auto_1fr] gap-2 mt-3">
               <Button variant="outline" className="h-11" onClick={() => setUrutan((u) => u.slice(0, -1))} disabled={!urutan.length}><Undo className="w-4 h-4" /></Button>

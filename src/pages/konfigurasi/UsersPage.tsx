@@ -10,7 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Pencil, KeyRound, Check, X, UserPlus, Eye } from 'lucide-react';
+import { KeyRound, Check, X, UserPlus, Mail, Copy, RefreshCw, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -20,6 +22,7 @@ import {
   useDeleteUserRole,
   useApproveUser,
   useRejectUser,
+  useInfoAkun,
   UserRoleDisplay,
   PendingUser
 } from '@/hooks/use-users-data';
@@ -41,8 +44,42 @@ const UsersPage: React.FC = () => {
   const approveMutation = useApproveUser();
   const rejectMutation = useRejectUser();
 
-  const data = usersData?.rolesWithProfile || [];
+  const { isAdmin } = useAuth();
+  const dataMentah = usersData?.rolesWithProfile || [];
   const pendingUsers = usersData?.pendingUsers || [];
+  const tanpaPeran = usersData?.tanpaPeran || [];
+  const { data: infoAkun = {}, isFetching: memuatEmail } = useInfoAkun(dataMentah.map((d) => d.userId), isAdmin);
+  // Email dilengkapi dari fungsi admin (bukan kode UUID); juga ikut dicari di kotak cari
+  const data = dataMentah.map((d) => ({ ...d, email: infoAkun[d.userId]?.email ?? d.email, terakhirMasuk: infoAkun[d.userId]?.terakhirMasuk }));
+  const [lihatPw, setLihatPw] = useState(false);
+  const [mengirimTautan, setMengirimTautan] = useState(false);
+
+  const buatPasswordAcak = () => {
+    const huruf = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const acak = new Uint32Array(12);
+    crypto.getRandomValues(acak);
+    setNewPassword(Array.from(acak, (n) => huruf[n % huruf.length]).join(''));
+    setLihatPw(true);
+  };
+
+  const kirimTautanReset = async () => {
+    const email = selectedItem?.email;
+    if (!email) {
+      toast({ title: 'Email belum diketahui', description: 'Tunggu sebentar sampai email akun termuat, lalu coba lagi.', variant: 'destructive' });
+      return;
+    }
+    setMengirimTautan(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+      if (error) throw error;
+      toast({ title: 'Tautan terkirim', description: `Tautan untuk membuat password baru dikirim ke ${email}.` });
+      setIsResetPasswordOpen(false);
+    } catch (error: unknown) {
+      toast({ title: 'Gagal mengirim tautan', description: error instanceof Error ? error.message : 'Coba lagi nanti.', variant: 'destructive' });
+    } finally {
+      setMengirimTautan(false);
+    }
+  };
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -71,7 +108,7 @@ const UsersPage: React.FC = () => {
 
   const handleAdd = async () => {
     if (!formData.userId) {
-      toast({ title: 'Error', description: 'Harap isi User ID.', variant: 'destructive' });
+      toast({ title: 'Pilih pengguna dulu', description: 'Pilih akun yang akan diberi peran.', variant: 'destructive' });
       return;
     }
     try {
@@ -220,76 +257,47 @@ const UsersPage: React.FC = () => {
     setIsResetPasswordOpen(true);
   };
 
+  const inisial = (nama?: string) =>
+    (nama || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
+
   const columns = [
-    { 
-      key: 'nama', 
-      header: 'Nama', 
-      render: (item: UserRoleDisplay) => (
-        <span className="font-medium">{item.nama || '-'}</span>
-      )
-    },
-    { 
-      key: 'email', 
-      header: 'Email / User ID', 
-      render: (item: UserRoleDisplay) => (
-        <div className="flex flex-col">
-          {item.email ? (
-            <>
-              <span>{item.email}</span>
-              <span className="text-xs text-muted-foreground">{item.userId}</span>
-            </>
-          ) : (
-            <span className="font-mono text-sm">{item.userId}</span>
-          )}
+    {
+      key: 'nama',
+      header: 'Pengguna',
+      render: (item: UserRoleDisplay & { terakhirMasuk?: string }) => (
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary" aria-hidden>
+            {inisial(item.nama)}
+          </span>
+          <div className="min-w-0">
+            <div className="truncate font-medium">{item.nama || 'Tanpa nama'}</div>
+            <div className="truncate text-sm text-muted-foreground">
+              {item.email || (memuatEmail ? 'memuat email…' : 'email tidak tersedia')}
+            </div>
+          </div>
         </div>
-      )
+      ),
     },
-    { 
-      key: 'role', 
-      header: 'Role', 
+    { key: 'email', header: 'Email', className: 'hidden', render: (item: UserRoleDisplay) => item.email || '-' },
+    {
+      key: 'role',
+      header: 'Peran',
       render: (item: UserRoleDisplay) => (
         <Badge variant={item.role === 'admin' ? 'default' : (item.role === 'demo' || item.role === 'pemimpin') ? 'outline' : 'secondary'}>
           {ROLE_LABELS[item.role] ?? item.role}
         </Badge>
-      )
+      ),
     },
     {
-      key: 'actions',
-      header: 'Aksi',
-      render: (item: UserRoleDisplay) => (
-        <div className="flex gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => { e.stopPropagation(); openViewDialog(item); }}
-            title="Lihat Detail"
-          >
-            <Eye className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => { e.stopPropagation(); openEditDialog(item); }}
-            title="Edit Role"
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => { e.stopPropagation(); openResetPasswordDialog(item); }}
-            title="Reset Password"
-          >
-            <KeyRound className="h-4 w-4" />
-          </Button>
-        </div>
-      )
-    }
+      key: 'terakhirMasuk',
+      header: 'Terakhir masuk',
+      render: (item: UserRoleDisplay & { terakhirMasuk?: string }) =>
+        item.terakhirMasuk ? new Date(item.terakhirMasuk).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-',
+    },
   ];
 
   const pendingColumns = [
     { key: 'nama', header: 'Nama', render: (item: PendingUser) => <span className="font-medium">{item.nama || '-'}</span> },
-    { key: 'userId', header: 'User ID', render: (item: PendingUser) => <span className="font-mono text-sm">{item.userId}</span> },
     { key: 'createdAt', header: 'Tanggal Daftar', render: (item: PendingUser) => item.createdAt.toLocaleDateString('id-ID') },
     {
       key: 'actions',
@@ -300,11 +308,11 @@ const UsersPage: React.FC = () => {
             variant="default"
             size="sm"
             onClick={() => handleApproveUser(item.userId)}
-            className="bg-green-600 hover:bg-green-700"
+            className="bg-success text-success-foreground hover:bg-success/90"
             disabled={approveMutation.isPending}
           >
             <Check className="h-4 w-4 mr-1" />
-            Approve
+            Setujui
           </Button>
           <Button
             variant="destructive"
@@ -333,13 +341,16 @@ const UsersPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-        <PageHeader title="Pengaturan User" description="Kelola pengguna dan role sistem" />
-        <Button onClick={() => setIsCreateUserOpen(true)} className="gap-2">
-          <UserPlus className="w-4 h-4" />
-          Buat User Baru
-        </Button>
-      </div>
+      <PageHeader
+        title="Pengguna & peran"
+        description="Akun, peran, persetujuan, dan reset password"
+        actions={
+          <Button onClick={() => setIsCreateUserOpen(true)} className="gap-2">
+            <UserPlus className="w-4 h-4" aria-hidden />
+            Buat akun baru
+          </Button>
+        }
+      />
       <Tabs defaultValue="roles" className="w-full">
         <TabsList className="mb-4">
           <TabsTrigger value="roles">Role User ({data.length})</TabsTrigger>
@@ -355,10 +366,17 @@ const UsersPage: React.FC = () => {
           <DataTable 
             data={data} 
             columns={columns} 
-            onAdd={() => { resetForm(); setIsAddOpen(true); }} 
-            onDelete={(item) => { setSelectedItem(item); setIsDeleteOpen(true); }} 
-            searchPlaceholder="Cari user..." 
-            addLabel="Tambah Role" 
+            onAdd={tanpaPeran.length > 0 ? () => { resetForm(); setIsAddOpen(true); } : undefined}
+            onView={(item) => openViewDialog(item)}
+            onEdit={(item) => openEditDialog(item)}
+            onDelete={(item) => { setSelectedItem(item); setIsDeleteOpen(true); }}
+            rowMenuItems={(item) => (
+              <DropdownMenuItem onClick={() => openResetPasswordDialog(item)}>
+                <KeyRound className="mr-2 h-4 w-4" aria-hidden /> Reset password
+              </DropdownMenuItem>
+            )}
+            searchPlaceholder="Cari nama, email, atau peran..."
+            addLabel="Beri peran"
           />
         </TabsContent>
 
@@ -380,16 +398,19 @@ const UsersPage: React.FC = () => {
       {/* Add Dialog */}
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Tambah Role User</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Beri peran ke pengguna</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>User ID (UUID) <span className="text-destructive">*</span></Label>
-              <Input 
-                value={formData.userId} 
-                onChange={(e) => setFormData({...formData, userId: e.target.value})} 
-                placeholder="e.g., 550e8400-e29b-41d4-a716-446655440000"
-              />
-              <p className="text-xs text-muted-foreground">Salin User ID dari tab Menunggu Approval atau dari backend</p>
+              <Label htmlFor="beri-peran-pengguna">Pengguna <span className="text-destructive">*</span></Label>
+              <Select value={formData.userId} onValueChange={(v) => setFormData({ ...formData, userId: v })}>
+                <SelectTrigger id="beri-peran-pengguna"><SelectValue placeholder="Pilih pengguna yang belum punya peran" /></SelectTrigger>
+                <SelectContent>
+                  {tanpaPeran.map((u) => (
+                    <SelectItem key={u.userId} value={u.userId}>{u.nama}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Hanya akun yang sudah disetujui dan belum punya peran.</p>
             </div>
             <div className="space-y-2">
               <Label>Role</Label>
@@ -415,14 +436,13 @@ const UsersPage: React.FC = () => {
       {/* Edit Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Edit Role User</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Ubah peran</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label>User</Label>
               <div className="p-2 bg-muted rounded-md">
                 <div className="font-medium">{selectedItem?.nama || '-'}</div>
                 {selectedItem?.email && <div className="text-sm text-muted-foreground">{selectedItem.email}</div>}
-                <div className="text-xs text-muted-foreground font-mono">{selectedItem?.userId}</div>
               </div>
             </div>
             <div className="space-y-2">
@@ -447,31 +467,55 @@ const UsersPage: React.FC = () => {
       </Dialog>
 
       {/* Reset Password Dialog */}
-      <Dialog open={isResetPasswordOpen} onOpenChange={setIsResetPasswordOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Reset Password</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>User</Label>
-              <div className="p-2 bg-muted rounded-md">
-                <div className="font-medium">{selectedItem?.nama || '-'}</div>
-                <div className="text-xs text-muted-foreground font-mono">{selectedItem?.userId}</div>
+      <Dialog open={isResetPasswordOpen} onOpenChange={(o) => { setIsResetPasswordOpen(o); if (!o) setLihatPw(false); }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Reset password</DialogTitle></DialogHeader>
+          <div className="space-y-5 py-2">
+            <div className="rounded-lg bg-muted p-3">
+              <div className="font-medium">{selectedItem?.nama || '-'}</div>
+              <div className="text-sm text-muted-foreground">{selectedItem?.email || 'email belum termuat'}</div>
+            </div>
+
+            <section className="space-y-2" aria-labelledby="reset-cara-1">
+              <h3 id="reset-cara-1" className="text-sm font-semibold">Cara 1 · Kirim tautan ke email pengguna</h3>
+              <p className="text-sm text-muted-foreground">Pengguna membuat password sendiri lewat tautan di email. Paling aman.</p>
+              <Button variant="outline" onClick={kirimTautanReset} disabled={mengirimTautan || !selectedItem?.email} className="gap-2">
+                {mengirimTautan ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Mail className="h-4 w-4" aria-hidden />} Kirim tautan reset
+              </Button>
+            </section>
+
+            <section className="space-y-2 border-t pt-4" aria-labelledby="reset-cara-2">
+              <h3 id="reset-cara-2" className="text-sm font-semibold">Cara 2 · Atur password baru sekarang</h3>
+              <Label htmlFor="reset-pw-baru">Password baru</Label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Input
+                    id="reset-pw-baru"
+                    type={lihatPw ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    aria-describedby="reset-pw-ket"
+                    className="pr-10"
+                  />
+                  <button type="button" onClick={() => setLihatPw((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground" aria-label={lihatPw ? 'Sembunyikan password' : 'Tampilkan password'}>
+                    {lihatPw ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+                  </button>
+                </div>
+                <Button type="button" variant="outline" onClick={buatPasswordAcak} className="gap-1.5"><RefreshCw className="h-4 w-4" aria-hidden /> Buat acak</Button>
+                {newPassword && (
+                  <Button type="button" variant="outline" size="icon" aria-label="Salin password" onClick={() => { navigator.clipboard?.writeText(newPassword); toast({ title: 'Password disalin' }); }}>
+                    <Copy className="h-4 w-4" aria-hidden />
+                  </Button>
+                )}
               </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Password Baru <span className="text-destructive">*</span></Label>
-              <Input 
-                type="password"
-                value={newPassword} 
-                onChange={(e) => setNewPassword(e.target.value)} 
-                placeholder="Minimal 6 karakter"
-              />
-            </div>
+              <p id="reset-pw-ket" className="text-xs text-muted-foreground">Minimal 8 karakter. Sampaikan langsung ke pengguna, lalu minta ia menggantinya lewat menu akun → Ubah password.</p>
+            </section>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsResetPasswordOpen(false)}>Batal</Button>
-            <Button onClick={handleResetPassword} disabled={isResetting}>
-              {isResetting ? 'Mereset...' : 'Reset Password'}
+            <Button variant="outline" onClick={() => setIsResetPasswordOpen(false)}>Tutup</Button>
+            <Button onClick={handleResetPassword} disabled={isResetting || newPassword.length < 8}>
+              {isResetting ? 'Menyimpan…' : 'Simpan password baru'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -523,7 +567,7 @@ const UsersPage: React.FC = () => {
                 type="password"
                 value={createUserForm.password} 
                 onChange={(e) => setCreateUserForm({...createUserForm, password: e.target.value})} 
-                placeholder="Minimal 6 karakter"
+                placeholder="Minimal 8 karakter"
               />
             </div>
             <div className="space-y-2">
@@ -559,7 +603,6 @@ const UsersPage: React.FC = () => {
                 <div><span className="text-muted-foreground">Email:</span> <span className="font-medium">{String(viewDetail.email ?? '-')}</span></div>
                 <div><span className="text-muted-foreground">Telepon:</span> <span className="font-medium">{String(viewDetail.phone ?? '-')}</span></div>
                 <div><span className="text-muted-foreground">Role:</span> <Badge className="ml-1">{ROLE_LABELS[selectedItem?.role as AppRole] ?? selectedItem?.role}</Badge></div>
-                <div><span className="text-muted-foreground">User ID:</span> <span className="font-mono text-xs">{selectedItem?.userId}</span></div>
                 <div><span className="text-muted-foreground">Email Terverifikasi:</span> <span className="font-medium">{viewDetail.email_confirmed_at ? new Date(String(viewDetail.email_confirmed_at)).toLocaleString('id-ID') : 'Belum'}</span></div>
                 <div><span className="text-muted-foreground">Login Terakhir:</span> <span className="font-medium">{viewDetail.last_sign_in_at ? new Date(String(viewDetail.last_sign_in_at)).toLocaleString('id-ID') : '-'}</span></div>
                 <div><span className="text-muted-foreground">Terdaftar:</span> <span className="font-medium">{viewDetail.created_at ? new Date(String(viewDetail.created_at)).toLocaleString('id-ID') : '-'}</span></div>

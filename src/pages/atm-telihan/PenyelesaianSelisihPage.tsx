@@ -162,7 +162,7 @@ const PenyelesaianSelisihPage = () => {
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-amber-500/10">
-                  <AlertTriangle className="w-5 h-5 text-amber-600" />
+                  <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{totalUnresolved}</p>
@@ -175,7 +175,7 @@ const PenyelesaianSelisihPage = () => {
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-sky-500/10">
-                  <Clock className="w-5 h-5 text-sky-600" />
+                  <Clock className="w-5 h-5 text-sky-700 dark:text-sky-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{totalInProcess}</p>
@@ -188,7 +188,7 @@ const PenyelesaianSelisihPage = () => {
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-emerald-500/10">
-                  <CheckCircle className="w-5 h-5 text-emerald-600" />
+                  <CheckCircle className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{totalResolved}</p>
@@ -290,7 +290,7 @@ const PenyelesaianSelisihPage = () => {
                             <FileText className="mr-1 h-4 w-4" /> Cetak
                           </Button>
                           {item.status === 'Dalam Proses' && (
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-emerald-600" onClick={() => handleMarkComplete(item)} title="Tandai selesai">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-emerald-700 dark:text-emerald-400" onClick={() => handleMarkComplete(item)} title="Tandai selesai">
                               <CheckCircle className="h-4 w-4" />
                             </Button>
                           )}
@@ -342,7 +342,7 @@ const PenyelesaianSelisihPage = () => {
                                   <FileText className="w-4 h-4" />
                                 </Button>
                                 {item.status === 'Dalam Proses' && (
-                                  <Button variant="ghost" size="sm" className="text-emerald-600" onClick={() => handleMarkComplete(item)}>
+                                  <Button variant="ghost" size="sm" className="text-emerald-700 dark:text-emerald-400" onClick={() => handleMarkComplete(item)}>
                                     <CheckCircle className="w-4 h-4" />
                                   </Button>
                                 )}
@@ -426,8 +426,8 @@ const PenyelesaianSelisihPage = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Catatan / Kronologi</Label>
-              <Textarea 
+              <Label htmlFor="penyelesaianseli-catatan-kronologi">Catatan / Kronologi</Label>
+              <Textarea id="penyelesaianseli-catatan-kronologi" 
                 value={formCatatan} 
                 onChange={e => setFormCatatan(e.target.value)}
                 placeholder="Tuliskan catatan atau kronologi penyelesaian..."

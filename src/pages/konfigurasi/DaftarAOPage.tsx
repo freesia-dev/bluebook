@@ -101,16 +101,16 @@ export const DaftarAOSection: React.FC = () => {
           <DialogHeader><DialogTitle>{form.id ? 'Edit' : 'Tambah'} AO</DialogTitle></DialogHeader>
           <div className="space-y-3 py-2">
             <div>
-              <Label>Nama AO *</Label>
-              <Input value={form.nama ?? ''} onChange={(e) => setForm({ ...form, nama: e.target.value })} />
+              <Label htmlFor="daftaraopage-nama-ao">Nama AO *</Label>
+              <Input id="daftaraopage-nama-ao" value={form.nama ?? ''} onChange={(e) => setForm({ ...form, nama: e.target.value })} />
             </div>
             <div>
-              <Label>Jabatan</Label>
-              <Input value={form.jabatan ?? ''} onChange={(e) => setForm({ ...form, jabatan: e.target.value })} placeholder="mis. Account Officer Konsumer" />
+              <Label htmlFor="daftaraopage-jabatan">Jabatan</Label>
+              <Input id="daftaraopage-jabatan" value={form.jabatan ?? ''} onChange={(e) => setForm({ ...form, jabatan: e.target.value })} placeholder="mis. Account Officer Konsumer" />
             </div>
             <div>
-              <Label>Urutan</Label>
-              <Input type="number" value={form.urutan ?? 0} onChange={(e) => setForm({ ...form, urutan: parseInt(e.target.value) || 0 })} />
+              <Label htmlFor="daftaraopage-urutan">Urutan</Label>
+              <Input id="daftaraopage-urutan" type="number" value={form.urutan ?? 0} onChange={(e) => setForm({ ...form, urutan: parseInt(e.target.value) || 0 })} />
             </div>
             <div className="flex items-center gap-2">
               <Switch checked={form.is_active ?? true} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />

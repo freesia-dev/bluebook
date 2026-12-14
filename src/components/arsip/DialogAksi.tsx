@@ -18,10 +18,10 @@ import { toast } from 'sonner';
 const KartuMap: React.FC<{ map: MapLengkap }> = ({ map }) => (
   <div className="rounded-xl border p-3">
     <div className="font-display font-bold text-primary">{map.nama_debitur}</div>
-    <div className="text-[11px] font-mono text-muted-foreground mt-0.5">{map.nomor_pk || map.kode_map}</div>
+    <div className="text-xs font-mono text-muted-foreground mt-0.5">{map.nomor_pk || map.kode_map}</div>
     <div className="mt-2 flex flex-wrap gap-1.5">
       <LencanaKredit status={map.kredit} />
-      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[11px] font-semibold">
+      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-semibold">
         <MapPin className="w-3 h-3" /> Laci {map.kode_laci} · #{nomor(map.nomor_urut)}
       </span>
     </div>
@@ -178,7 +178,7 @@ export const KembaliDialog: React.FC<{
         </DialogHeader>
         <div className="rounded-xl border p-3">
           <div className="font-display font-bold text-primary">{map.nama_debitur}</div>
-          <div className={cn('mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold', lewat > 0 ? 'bg-destructive/15 text-destructive' : 'bg-success/15 text-success')}>
+          <div className={cn('mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold', lewat > 0 ? 'bg-destructive/15 text-destructive' : 'bg-success/15 text-success')}>
             {lewat > 0 ? `Lewat tenggat ${lewat} hari` : 'Tepat waktu'}
           </div>
         </div>
@@ -266,14 +266,14 @@ export const SerahDialog: React.FC<{ map: MapLengkap | null; onClose: () => void
           </div>
         )}
         <div className="space-y-1.5">
-          <Label>Diterima oleh</Label>
-          <Input value={kepada} onChange={(e) => setKepada(e.target.value)} className="h-11" />
+          <Label htmlFor="dialogaksi-diterima-oleh">Diterima oleh</Label>
+          <Input id="dialogaksi-diterima-oleh" value={kepada} onChange={(e) => setKepada(e.target.value)} className="h-11" />
         </div>
         <Textarea value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan (mis. diwakilkan, nomor KTP penerima disimpan di berkas)" rows={2} />
         <Button className="w-full h-11" onClick={simpan} disabled={!kepada.trim() || serahkan.isPending}>
           <HandHeart className="w-4 h-4 mr-2" /> Catat serah-terima
         </Button>
-        <p className="text-[11px] text-muted-foreground text-center">Tercatat {tglPanjang(new Date().toISOString())}</p>
+        <p className="text-xs text-muted-foreground text-center">Tercatat {tglPanjang(new Date().toISOString())}</p>
       </DialogContent>
     </Dialog>
   );

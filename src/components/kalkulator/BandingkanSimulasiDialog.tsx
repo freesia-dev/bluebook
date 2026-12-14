@@ -82,11 +82,11 @@ export const BandingkanSimulasiDialog: React.FC<Props> = ({ rows, onOpenChange }
                     </span>
                     <Badge
                       variant="outline"
-                      className={cn('mt-1 text-[10px]', SEGMEN_BADGE_CLASS[normalizeSegmen(s.segmen)])}
+                      className={cn('mt-1 text-xs', SEGMEN_BADGE_CLASS[normalizeSegmen(s.segmen)])}
                     >
                       {SEGMEN_LABELS[normalizeSegmen(s.segmen)]}
                     </Badge>
-                    <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+                    <span className="mt-1 block text-xs font-normal text-muted-foreground">
                       {new Date(s.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </span>
                   </th>
@@ -124,7 +124,7 @@ export const BandingkanSimulasiDialog: React.FC<Props> = ({ rows, onOpenChange }
                           className={cn(
                             'px-2 py-2 align-top tabular-nums',
                             b.tebal && 'font-semibold',
-                            juara && 'font-semibold text-emerald-600 dark:text-emerald-400',
+                            juara && 'font-semibold text-emerald-700 dark:text-emerald-400',
                           )}
                         >
                           <span className="inline-flex items-center gap-1">

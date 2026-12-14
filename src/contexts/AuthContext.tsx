@@ -1,3 +1,4 @@
+import { tandaiKeluarSengaja } from '@/lib/sesi';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { usePrefetchData } from '@/hooks/use-prefetch-data';
 import { User, Session } from '@supabase/supabase-js';
@@ -178,6 +179,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = async () => {
+    tandaiKeluarSengaja();
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);

@@ -132,10 +132,10 @@ const MenuRolePage: React.FC = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium">{f.label}</span>
-                      {isOverridden && <Badge variant="outline" className="text-[10px]">custom</Badge>}
+                      {isOverridden && <Badge variant="outline" className="text-xs">custom</Badge>}
                     </div>
                     {f.desc && <p className="text-xs text-muted-foreground mt-0.5">{f.desc}</p>}
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       Default: {base[f.key] ? 'Aktif' : 'Nonaktif'}
                     </p>
                   </div>

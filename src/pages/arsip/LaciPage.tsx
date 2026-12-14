@@ -107,10 +107,10 @@ const LaciPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-2 text-sm font-semibold">
                 <Sparkles className="w-4 h-4 text-secondary" />
                 {pilih ? 'Map terangkat — ketuk label atau kartunya untuk detail' : 'Ketuk label map di laci untuk melihat detailnya'}
-                {ms !== null && <span className="ml-auto rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">{ms} ms</span>}
+                {ms !== null && <span className="ml-auto rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary">{ms} ms</span>}
               </div>
               <LaciTerbuka kode={kode} isi={isi} pilih={pilih} onPilih={bukaMap} onBuka={(m) => setDetail(m.id)} judulKabinet={namaKabinet(kode)} jenisLabel={jenisLabel} />
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-[#e9cd8f]" /> Map di tempat</span>
                 <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-slate-300" /> Lunas</span>
                 <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-secondary" /> Yang dipilih</span>
@@ -144,7 +144,7 @@ const LaciPage: React.FC = () => {
                   <span className={cn('font-mono text-xs font-bold rounded-md px-1.5 py-1', pilih?.id === m.id ? 'bg-secondary text-white' : 'bg-primary/10 text-primary')}>{nomor(m.nomor_urut)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold truncate">{m.nama_debitur}</span>
-                    <span className="block text-[11px] text-muted-foreground">{m.tanggal_akad ? tglPanjang(m.tanggal_akad) : 'akad ?'} · {rupiahPendek(m.plafon ?? m.rekening?.plafon)}</span>
+                    <span className="block text-xs text-muted-foreground">{m.tanggal_akad ? tglPanjang(m.tanggal_akad) : 'akad ?'} · {rupiahPendek(m.plafon ?? m.rekening?.plafon)}</span>
                   </span>
                   <LencanaFisik status={m.fisik} />
                 </button>

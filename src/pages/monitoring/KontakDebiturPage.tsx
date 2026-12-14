@@ -115,7 +115,7 @@ const KontakDebiturPage: React.FC = () => {
       <Card className="mb-4">
         <CardContent className="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatPill label="Total Debitur" value={stats.total} color="text-foreground" />
-          <StatPill label="Sudah ada No HP" value={stats.adaHp} color="text-emerald-600" />
+          <StatPill label="Sudah ada No HP" value={stats.adaHp} color="text-emerald-700 dark:text-emerald-400" />
           <StatPill label="Belum ada No HP" value={stats.belum} color="text-rose-600" />
         </CardContent>
       </Card>
@@ -180,7 +180,7 @@ const KontakDebiturPage: React.FC = () => {
                         <TableCell className="text-center">
                           <Badge style={{ backgroundColor: KOL_COLOR[r.kol] || '#94a3b8', color: 'white' }}>{kolDisplay(r.kol)}</Badge>
                         </TableCell>
-                        <TableCell className={`text-right ${r.tunggakan > 0 ? 'text-amber-600 font-semibold' : ''}`}>{fmtIDR(r.tunggakan)}</TableCell>
+                        <TableCell className={`text-right ${r.tunggakan > 0 ? 'text-amber-700 dark:text-amber-400 font-semibold' : ''}`}>{fmtIDR(r.tunggakan)}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2 min-w-[200px]">
                             <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
@@ -191,7 +191,7 @@ const KontakDebiturPage: React.FC = () => {
                               className="h-8 text-xs"
                             />
                           </div>
-                          {hasHp && !isEditing && <span className="text-[10px] text-muted-foreground">{formatPhoneDisplay(r.no_hp)}</span>}
+                          {hasHp && !isEditing && <span className="text-xs text-muted-foreground">{formatPhoneDisplay(r.no_hp)}</span>}
                         </TableCell>
                         <TableCell className="text-xs">{r.ao}</TableCell>
                         <TableCell className="text-center">

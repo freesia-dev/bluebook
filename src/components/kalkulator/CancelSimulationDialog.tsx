@@ -25,7 +25,7 @@ export const StageBadge: React.FC<{ status?: string | null; note?: string | null
   return (
     <Badge
       variant="outline"
-      className={`text-[11px] font-medium ${styles[s]} ${className}`}
+      className={`text-xs font-medium ${styles[s]} ${className}`}
       title={s === 'batal' && note ? `Alasan: ${note}` : undefined}
     >
       {STAGE_LABELS_ALL[s]}
@@ -82,7 +82,7 @@ export const CancelSimulationDialog: React.FC<Props> = ({ row, onOpenChange, onC
                   key={t}
                   type="button"
                   onClick={() => setReason(t)}
-                  className={`text-[11px] px-2 py-1 rounded-md border transition ${
+                  className={`text-xs px-2 py-1 rounded-md border transition ${
                     reason === t
                       ? 'bg-rose-600 text-primary-foreground border-rose-600'
                       : 'bg-muted/40 hover:bg-muted border-border'

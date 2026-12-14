@@ -197,16 +197,16 @@ const SapaanConfigPage: React.FC = () => {
                     <span className="font-semibold">{LABEL_WAKTU[s.id]}</span>
                   </div>
                   <div>
-                    <Label className="text-xs">Mulai</Label>
-                    <Input type="time" value={s.mulai} onChange={(e) => ubah({ jadwal: draf.jadwal.map((x, j) => (j === i ? { ...x, mulai: e.target.value } : x)) })} />
+                    <Label htmlFor="sapaanconfigpage-mulai" className="text-xs">Mulai</Label>
+                    <Input id="sapaanconfigpage-mulai" type="time" value={s.mulai} onChange={(e) => ubah({ jadwal: draf.jadwal.map((x, j) => (j === i ? { ...x, mulai: e.target.value } : x)) })} />
                   </div>
                   <div>
-                    <Label className="text-xs">Sampai</Label>
-                    <Input type="time" value={s.selesai === '24:00' ? '23:59' : s.selesai} onChange={(e) => ubah({ jadwal: draf.jadwal.map((x, j) => (j === i ? { ...x, selesai: e.target.value === '23:59' ? '24:00' : e.target.value } : x)) })} />
+                    <Label htmlFor="sapaanconfigpage-sampai" className="text-xs">Sampai</Label>
+                    <Input id="sapaanconfigpage-sampai" type="time" value={s.selesai === '24:00' ? '23:59' : s.selesai} onChange={(e) => ubah({ jadwal: draf.jadwal.map((x, j) => (j === i ? { ...x, selesai: e.target.value === '23:59' ? '24:00' : e.target.value } : x)) })} />
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <Label className="text-xs">Tulisan salam</Label>
-                    <Input value={s.salam} maxLength={24} onChange={(e) => ubah({ jadwal: draf.jadwal.map((x, j) => (j === i ? { ...x, salam: e.target.value.toUpperCase() } : x)) })} />
+                    <Label htmlFor="sapaanconfigpage-tulisan-salam" className="text-xs">Tulisan salam</Label>
+                    <Input id="sapaanconfigpage-tulisan-salam" value={s.salam} maxLength={24} onChange={(e) => ubah({ jadwal: draf.jadwal.map((x, j) => (j === i ? { ...x, salam: e.target.value.toUpperCase() } : x)) })} />
                   </div>
                 </div>
               ))}
@@ -241,17 +241,17 @@ const SapaanConfigPage: React.FC = () => {
                         <img src={src} alt={`Bangau ${i + 1}`} className="aspect-video w-full object-cover" />
                       </button>
                       <div className="absolute left-2 top-2"><Checkbox checked={on} className="bg-white" onCheckedChange={() => ubah({ latarBawaan: on ? draf.latarBawaan.filter((x) => x !== i) : [...draf.latarBawaan, i].sort() })} /></div>
-                      <button type="button" className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-1 text-[11px] font-semibold text-white opacity-0 transition group-hover:opacity-100" onClick={() => lihat(undefined, { latar: src })}>Pratinjau</button>
-                      <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 text-[10px] font-semibold text-white">Bangau {i + 1}</span>
+                      <button type="button" className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-1 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100" onClick={() => lihat(undefined, { latar: src })}>Pratinjau</button>
+                      <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 text-xs font-semibold text-white">Bangau {i + 1}</span>
                     </div>
                   );
                 })}
                 {draf.latarKustom.map((src) => (
                   <div key={src} className="group relative overflow-hidden rounded-xl border-2 border-primary">
                     <img src={src} alt="" className="aspect-video w-full object-cover" />
-                    <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 text-[10px] font-semibold text-white">Unggahan</span>
+                    <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 text-xs font-semibold text-white">Unggahan</span>
                     <div className="absolute right-2 top-2 flex gap-1">
-                      <button type="button" className="rounded-md bg-black/60 px-2 py-1 text-[11px] font-semibold text-white" onClick={() => lihat(undefined, { latar: src })}>Pratinjau</button>
+                      <button type="button" className="rounded-md bg-black/60 px-2 py-1 text-xs font-semibold text-white" onClick={() => lihat(undefined, { latar: src })}>Pratinjau</button>
                       <button type="button" className="rounded-md bg-red-600/90 p-1 text-white" onClick={() => ubah({ latarKustom: draf.latarKustom.filter((x) => x !== src) })} aria-label="Hapus">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -266,7 +266,7 @@ const SapaanConfigPage: React.FC = () => {
                 >
                   {mengunggah ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImagePlus className="h-6 w-6" />}
                   {mengunggah ? 'Mengunggah…' : 'Unggah gambar'}
-                  <span className="text-[10px] font-normal">JPG/PNG/WebP, otomatis dikecilkan</span>
+                  <span className="text-xs font-normal">JPG/PNG/WebP, otomatis dikecilkan</span>
                 </button>
                 <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => void unggahLatar(e.target.files)} />
               </div>
@@ -311,16 +311,16 @@ const SapaanConfigPage: React.FC = () => {
                   <div key={i} className={cn('flex flex-wrap items-center gap-3 rounded-xl border p-3', !ikut && 'opacity-55')}>
                     <Checkbox checked={ikut} onCheckedChange={toggle} />
                     <div className="h-12 w-20 flex-none overflow-hidden rounded-lg border" style={{ background: rgbKeHex(p.tint) }}>
-                      <div className="px-1.5 pt-1 text-[9px] font-extrabold leading-tight text-white">PAGI,</div>
-                      <div className="px-1.5 text-[9px] font-extrabold leading-tight" style={{ color: p.aksen }}>HARIS.</div>
+                      <div className="px-1.5 pt-1 text-xs font-extrabold leading-tight text-white">PAGI,</div>
+                      <div className="px-1.5 text-xs font-extrabold leading-tight" style={{ color: p.aksen }}>HARIS.</div>
                       <div className="mx-1.5 mt-0.5 h-1.5 rounded-sm" style={{ background: p.kotak }} />
                     </div>
                     <Input className="h-8 w-32" value={p.nama} onChange={(e) => set({ nama: e.target.value })} />
-                    <label className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <label className="flex items-center gap-1 text-xs text-muted-foreground">
                       Latar <input type="color" className="h-7 w-9 cursor-pointer rounded border" value={rgbKeHex(p.tint)} onChange={(e) => set({ tint: hexKeRgb(e.target.value) })} />
                     </label>
                     {warna.map(([k, l]) => (
-                      <label key={k} className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <label key={k} className="flex items-center gap-1 text-xs text-muted-foreground">
                         {l} <input type="color" className="h-7 w-9 cursor-pointer rounded border" value={p[k] as string} onChange={(e) => set({ [k]: e.target.value } as Partial<PaletSapaan>)} />
                       </label>
                     ))}

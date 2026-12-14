@@ -251,7 +251,7 @@ const SelisihDetailTable = ({ pengisian }: SelisihDetailTableProps) => {
                     <div className="mt-2 flex items-center gap-1 border-t pt-2">
                       {item.status !== 'Sudah Diselesaikan' ? (
                         <>
-                          <Button variant="ghost" size="sm" className="text-emerald-600" onClick={() => handleResolve(item.id)}>
+                          <Button variant="ghost" size="sm" className="text-emerald-700 dark:text-emerald-400" onClick={() => handleResolve(item.id)}>
                             <CheckCircle className="mr-1 h-4 w-4" /> Selesaikan
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => openEditDialog(item)}>
@@ -259,7 +259,7 @@ const SelisihDetailTable = ({ pengisian }: SelisihDetailTableProps) => {
                           </Button>
                         </>
                       ) : (
-                        <Button variant="ghost" size="sm" className="text-amber-600" onClick={() => handleUnresolve(item.id)}>
+                        <Button variant="ghost" size="sm" className="text-amber-700 dark:text-amber-400" onClick={() => handleUnresolve(item.id)}>
                           <Undo2 className="mr-1 h-4 w-4" /> Batalkan
                         </Button>
                       )}
@@ -320,7 +320,7 @@ const SelisihDetailTable = ({ pengisian }: SelisihDetailTableProps) => {
                         <div className="flex items-center gap-1 justify-end">
                           {item.status !== 'Sudah Diselesaikan' ? (
                             <>
-                              <Button variant="ghost" size="icon" className="h-7 w-7 text-emerald-600" onClick={() => handleResolve(item.id)} title="Selesaikan">
+                              <Button variant="ghost" size="icon" className="h-7 w-7 text-emerald-700 dark:text-emerald-400" onClick={() => handleResolve(item.id)} title="Selesaikan">
                                 <CheckCircle className="w-4 h-4" />
                               </Button>
                               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditDialog(item)} title="Edit">
@@ -328,7 +328,7 @@ const SelisihDetailTable = ({ pengisian }: SelisihDetailTableProps) => {
                               </Button>
                             </>
                           ) : (
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-amber-600" onClick={() => handleUnresolve(item.id)} title="Batalkan penyelesaian">
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-amber-700 dark:text-amber-400" onClick={() => handleUnresolve(item.id)} title="Batalkan penyelesaian">
                               <Undo2 className="w-4 h-4" />
                             </Button>
                           )}
@@ -364,24 +364,24 @@ const SelisihDetailTable = ({ pengisian }: SelisihDetailTableProps) => {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Nominal (Rp) *</Label>
-              <InputNominal value={formNominal} onValueChange={(teks) => setFormNominal(teks)} />
+              <Label htmlFor="selisihdetailtab-nominal-rp">Nominal (Rp) *</Label>
+              <InputNominal id="selisihdetailtab-nominal-rp" value={formNominal} onValueChange={(teks) => setFormNominal(teks)} />
             </div>
             <div className="space-y-2">
-              <Label>Nama Nasabah</Label>
-              <Input value={formNamaNasabah} onChange={e => setFormNamaNasabah(e.target.value)} placeholder="Nama nasabah..." />
+              <Label htmlFor="selisihdetailtab-nama-nasabah">Nama Nasabah</Label>
+              <Input id="selisihdetailtab-nama-nasabah" value={formNamaNasabah} onChange={e => setFormNamaNasabah(e.target.value)} placeholder="Nama nasabah..." />
             </div>
             <div className="space-y-2">
-              <Label>No. Kartu</Label>
-              <Input value={formNomorKartu} onChange={e => setFormNomorKartu(e.target.value)} placeholder="Nomor kartu ATM..." />
+              <Label htmlFor="selisihdetailtab-no-kartu">No. Kartu</Label>
+              <Input id="selisihdetailtab-no-kartu" value={formNomorKartu} onChange={e => setFormNomorKartu(e.target.value)} placeholder="Nomor kartu ATM..." />
             </div>
             <div className="space-y-2">
-              <Label>No. Reff EJ</Label>
-              <Input value={formNoReff} onChange={e => setFormNoReff(e.target.value)} placeholder="Nomor referensi EJ..." />
+              <Label htmlFor="selisihdetailtab-no-reff-ej">No. Reff EJ</Label>
+              <Input id="selisihdetailtab-no-reff-ej" value={formNoReff} onChange={e => setFormNoReff(e.target.value)} placeholder="Nomor referensi EJ..." />
             </div>
             <div className="space-y-2">
-              <Label>Keterangan</Label>
-              <Input value={formKeterangan} onChange={e => setFormKeterangan(e.target.value)} placeholder="Keterangan..." />
+              <Label htmlFor="selisihdetailtab-keterangan">Keterangan</Label>
+              <Input id="selisihdetailtab-keterangan" value={formKeterangan} onChange={e => setFormKeterangan(e.target.value)} placeholder="Keterangan..." />
             </div>
           </div>
           <DialogFooter>

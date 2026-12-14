@@ -18,7 +18,7 @@ const Avatar: React.FC<{ peer: PresencePeer; size?: 'sm' | 'md'; here?: boolean;
   <span
     className={cn(
       'relative inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-2 ring-background',
-      size === 'sm' ? 'h-7 w-7 text-[10px]' : 'h-9 w-9 text-xs',
+      size === 'sm' ? 'h-7 w-7 text-xs' : 'h-9 w-9 text-xs',
       className,
     )}
     style={{ background: peer.color }}

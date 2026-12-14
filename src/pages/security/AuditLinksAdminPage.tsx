@@ -99,12 +99,12 @@ const AuditLinksAdminPage: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
-            <Label className="text-xs">Periode Dari</Label>
-            <Input type="date" value={dari} onChange={(e) => setDari(e.target.value)} className="mt-1" />
+            <Label htmlFor="auditlinksadminp-periode-dari" className="text-xs">Periode Dari</Label>
+            <Input id="auditlinksadminp-periode-dari" type="date" value={dari} onChange={(e) => setDari(e.target.value)} className="mt-1" />
           </div>
           <div>
-            <Label className="text-xs">Periode Sampai</Label>
-            <Input type="date" value={sampai} onChange={(e) => setSampai(e.target.value)} className="mt-1" />
+            <Label htmlFor="auditlinksadminp-periode-sampai" className="text-xs">Periode Sampai</Label>
+            <Input id="auditlinksadminp-periode-sampai" type="date" value={sampai} onChange={(e) => setSampai(e.target.value)} className="mt-1" />
           </div>
           <div>
             <Label className="text-xs">Berlaku (hari)</Label>
@@ -120,8 +120,8 @@ const AuditLinksAdminPage: React.FC = () => {
             </select>
           </div>
           <div>
-            <Label className="text-xs">Catatan (opsional)</Label>
-            <Input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="mis. Audit Q1 2026" className="mt-1" />
+            <Label htmlFor="auditlinksadminp-catatan-opsional" className="text-xs">Catatan (opsional)</Label>
+            <Input id="auditlinksadminp-catatan-opsional" value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="mis. Audit Q1 2026" className="mt-1" />
           </div>
         </div>
         <div className="mt-4 flex justify-end">

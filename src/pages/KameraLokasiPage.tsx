@@ -1,3 +1,4 @@
+import { useStatusSesi, KeLogin } from '@/components/layout/PenjagaSesi';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, Loader2, LocateFixed, RefreshCw, RotateCcw, Share2, SwitchCamera } from 'lucide-react';
@@ -25,6 +26,7 @@ const jarak = (a: Posisi, b: Posisi) => {
  */
 const KameraLokasiPage: React.FC = () => {
   const { isAuthenticated, isAdmin, peranSiap } = useAuth();
+  const statusSesi = useStatusSesi();
   const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -154,10 +156,10 @@ const KameraLokasiPage: React.FC = () => {
   };
 
   // ------------------------------------------------------------------ penjaga
-  if (!peranSiap) {
+  if (statusSesi === 'memuat' || !peranSiap) {
     return <div className="flex h-[100dvh] items-center justify-center bg-black text-white"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <KeLogin />;
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
 
   const tombolBulat = 'flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur active:scale-95';

@@ -100,8 +100,28 @@ export function cariNama<T extends { l0name?: string | null }>(rows: T[], nama: 
     const kn = ` ${kunciNama(r.l0name)} `;
     return kata.every((k) => kn.includes(` ${k}`));
   });
-  const namaUnik = Array.from(new Set(cocok.map((r) => (r.l0name || '').trim()).filter(Boolean)));
-  return { persis: false, nama: namaUnik, rows: cocok };
+  let hasil = cocok;
+  // Salah ketik kecil ("purwaningsi", "endng") tetap ketemu: tiap kata cukup mirip
+  // (beda 1 huruf, atau 2 huruf untuk kata panjang) atau awalan ≥ 4 huruf.
+  if (!hasil.length) {
+    hasil = rows.filter((r) => {
+      const kataNama = kunciNama(r.l0name).split(' ').filter(Boolean);
+      return kata.every((k) => kataNama.some((w) => w.startsWith(k.slice(0, Math.max(4, k.length - 1))) || jarakEdit(k, w) <= (k.length >= 7 ? 2 : 1)));
+    });
+  }
+  const namaUnik = Array.from(new Set(hasil.map((r) => (r.l0name || '').trim()).filter(Boolean)));
+  return { persis: false, nama: namaUnik, rows: hasil };
+}
+
+/** Jarak Levenshtein sederhana (untuk toleransi salah ketik nama). */
+function jarakEdit(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
 }
 
 /**

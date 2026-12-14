@@ -26,7 +26,7 @@ const ACTION_ICONS: Record<string, React.ElementType> = {
 };
 
 const ACTION_COLORS: Record<string, string> = {
-  create: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+  create: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
   update: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
   delete: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
 };
@@ -58,9 +58,9 @@ const ChangesViewer: React.FC<{ oldData: Record<string, unknown> | null; newData
           <div key={key} className="space-y-0.5">
             <span className="text-muted-foreground font-medium">{key}:</span>
             <div className="flex gap-2 items-start">
-              <span className="text-red-500 line-through truncate max-w-[45%]">{String(oldData[key] ?? '-')}</span>
+              <span className="text-red-600 line-through truncate max-w-[45%]">{String(oldData[key] ?? '-')}</span>
               <span className="text-muted-foreground">→</span>
-              <span className="text-emerald-600 dark:text-emerald-400 truncate max-w-[45%]">{String(newData[key] ?? '-')}</span>
+              <span className="text-emerald-700 dark:text-emerald-400 truncate max-w-[45%]">{String(newData[key] ?? '-')}</span>
             </div>
           </div>
         ))}
@@ -75,7 +75,7 @@ const ChangesViewer: React.FC<{ oldData: Record<string, unknown> | null; newData
         {Object.keys(oldData).filter(k => !['id', 'created_at', 'user_input'].includes(k)).slice(0, 5).map(key => (
           <div key={key} className="flex gap-2">
             <span className="text-muted-foreground font-medium min-w-[100px]">{key}:</span>
-            <span className="text-red-500/80 truncate">{String(oldData[key] ?? '-')}</span>
+            <span className="text-red-600/80 truncate">{String(oldData[key] ?? '-')}</span>
           </div>
         ))}
       </div>
@@ -294,7 +294,7 @@ const ActivityLogPage: React.FC = () => {
                                 {getActionLabel(log.action).toLowerCase()} data di
                               </span>
                               {' '}
-                              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                              <Badge variant="outline" className="text-xs px-1.5 py-0">
                                 {getTableLabel(log.tableName)}
                               </Badge>
                             </p>

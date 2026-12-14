@@ -275,7 +275,7 @@ const LiveCursors: React.FC<{ path: string; userId: string; nama: string }> = ({
             <path d="M3 2l7.5 19 2.6-7.6L21 11 3 2z" fill="currentColor" stroke="white" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>
           <span
-            className="ml-3 -mt-1 inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold text-white shadow"
+            className="ml-3 -mt-1 inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold text-white shadow"
             style={{ background: c.c }}
           >
             {c.n.split(' ')[0]}

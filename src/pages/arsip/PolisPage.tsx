@@ -102,7 +102,7 @@ const PolisPage: React.FC = () => {
                       <span className="block font-semibold text-sm truncate">{m.nama_debitur}</span>
                       <span className="block text-xs text-muted-foreground">{isi.length} polis · {tersambung} tersambung ke kredit{m.pinjam ? ` · dipinjam ${m.pinjam.peminjam}` : ''}</span>
                     </span>
-                    <span className="font-mono text-[11px] text-muted-foreground hidden sm:inline">{m.kode_map}</span>
+                    <span className="font-mono text-xs text-muted-foreground hidden sm:inline">{m.kode_map}</span>
                   </button>
                   {terbuka && (
                     <div className="border-t">
@@ -158,7 +158,7 @@ const PolisPage: React.FC = () => {
                       <td className="px-3 py-2 font-semibold">{r.nama_debitur}</td>
                       <td className="px-3 py-2 text-xs">{r.jenis_kredit || '—'} · {rupiahPendek(r.plafon)}</td>
                       <td className="px-3 py-2 text-xs">{tgl(r.tanggal_akad)}</td>
-                      <td className="px-3 py-2"><span className={cn('text-[11px] font-semibold rounded-full px-2 py-0.5', umur > 60 ? 'bg-destructive/15 text-destructive' : umur > 30 ? 'bg-warning/20' : 'bg-muted')}>{umur} hari</span></td>
+                      <td className="px-3 py-2"><span className={cn('text-xs font-semibold rounded-full px-2 py-0.5', umur > 60 ? 'bg-destructive/15 text-destructive' : umur > 30 ? 'bg-warning/20' : 'bg-muted')}>{umur} hari</span></td>
                     </tr>
                   ))}
                   {belum.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">Semua polis kredit dalam periode ini sudah tercatat.</td></tr>}

@@ -142,12 +142,12 @@ const SecurityDashboardPage: React.FC = () => {
           <div className="flex items-center gap-2 min-w-0">
             {approvedToday ? (
               <>
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span className="text-sm">Berita Acara hari ini <strong>sudah disetujui</strong> Pimpinan.</span>
               </>
             ) : allClosedToday ? (
               <>
-                <Timer className="w-5 h-5 text-amber-600 shrink-0" />
+                <Timer className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0" />
                 <span className="text-sm">Semua shift selesai — <strong>menunggu approval</strong> Pimpinan.</span>
               </>
             ) : (
@@ -190,11 +190,11 @@ const SecurityDashboardPage: React.FC = () => {
                     <p className="text-sm font-medium truncate">
                       {format(new Date(tanggal), 'EEEE, dd MMM yyyy', { locale: idLocale })}
                     </p>
-                    <p className="text-[11px] text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       {list.map((s) => SHIFT_LABEL_SHORT[s.shift]).join(' · ')} — {count} catatan
                     </p>
                   </div>
-                  <Badge className={signed ? 'bg-emerald-600 text-white shrink-0' : 'bg-amber-500 text-white shrink-0'}>
+                  <Badge className={signed ? 'bg-emerald-700 text-white shrink-0' : 'bg-amber-700 text-white shrink-0'}>
                     {signed ? 'Disetujui' : 'Pending'}
                   </Badge>
                 </div>
@@ -216,7 +216,7 @@ const SecurityDashboardPage: React.FC = () => {
             )}
             {insidenWeek.slice(0, 8).map((e) => (
               <div key={e.id} className="rounded-lg border border-rose-200 bg-rose-50 dark:bg-rose-950/20 dark:border-rose-900 px-3 py-2">
-                <p className="text-[11px] text-rose-700 dark:text-rose-300">
+                <p className="text-xs text-rose-700 dark:text-rose-300">
                   {format(new Date(e.waktu_kejadian), 'dd MMM yyyy · HH:mm', { locale: idLocale })} WITA
                 </p>
                 <p className="text-sm text-rose-900 dark:text-rose-100 line-clamp-2">{e.kejadian}</p>

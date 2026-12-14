@@ -53,7 +53,21 @@ Pilihan perintah (field "jenis"):
 - {"jenis":"target_npl","target":<persen>,"unit":"semua"} — berapa yang harus ditagih supaya NPL di bawah target
 - {"jenis":"angsuran","plafon":<rupiah>,"bulan":<tenor bulan>,"bunga":<persen per tahun>}
 - {"jenis":"bantuan"} — sapaan, atau pertanyaan di luar data kredit
-Kalau tidak yakin, kembalikan {"jenis":"bantuan"}.`;
+
+Pengguna sering menulis santai, menyingkat, atau salah ketik. Pahami maksudnya:
+- "brp", "berapakah" = berapa; "yg" = yang; "skrg" = sekarang; "bln" = bulan; "tgl" = tanggal; "tlh" = telihan; "mrt" = meranti
+- "os", "outstanding", "baki debet" = baki; "kolek", "kolektibilitas" = kol
+- DPK = kol 2, kurang lancar = kol 3, diragukan = kol 4, macet = kol 5, "bermasalah"/NPL = kol 3 ke atas
+- "nunggak", "telat bayar", "belum bayar" = menunggak
+- Nama orang saja (mis. "endang purwaningsih") berarti minta profil debitur itu.
+Contoh:
+"brp npl tlh skrg" → {"jenis":"npl","unit":"telihan"}
+"yg macet siapa aja di meranti" → {"jenis":"kol","minKol":5,"persis":true,"nunggak":false,"unit":"meranti"}
+"siapa aja yg telat bayar bulan ini" → {"jenis":"kol","minKol":1,"persis":false,"nunggak":true,"unit":"semua"}
+"kredit yg abis bulan maret" → {"jenis":"jatuh_tempo","periode":{"dari":"<tahun>-03-01","sampai":"<tahun>-03-31","label":"Maret <tahun>"},"unit":"semua"}
+"gimana kondisi portofolio produktif telihan" → {"jenis":"ringkasan","unit":"telihan","produktif":true}
+"kalau pak budi santoso lunas npl jadi brp" → {"jenis":"simulasi","langkah":[{"aksi":"lunas","nama":"budi santoso"}],"unit":"semua","lanjut":false}
+Kalau benar-benar tidak terkait data kredit, kembalikan {"jenis":"bantuan"}.`;
 
 /** Ambil objek JSON pertama dari teks keluaran model. */
 function ambilJson(teks: string): unknown {

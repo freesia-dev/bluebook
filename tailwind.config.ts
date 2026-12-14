@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -73,6 +73,13 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        kol: {
+          1: "hsl(var(--kol-1))",
+          2: "hsl(var(--kol-2))",
+          3: "hsl(var(--kol-3))",
+          4: "hsl(var(--kol-4))",
+          5: "hsl(var(--kol-5))",
+        },
         brand: {
           primary: "hsl(var(--brand-primary))",
           secondary: "hsl(var(--brand-secondary))",
@@ -96,6 +103,10 @@ export default {
         'elevated-lg': '0 10px 15px -3px hsl(207 87% 15% / 0.08), 0 4px 6px -4px hsl(207 87% 15% / 0.08)',
       },
       keyframes: {
+        sesi: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(200%)" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },

@@ -160,12 +160,12 @@ const PengaturMinggu: React.FC<{
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label className="text-[11px] text-muted-foreground">Mulai</Label>
-                  <Input type="date" value={m.mulai} onChange={(e) => ubah(i, 'mulai', e.target.value)} className="h-9" />
+                  <Label htmlFor="laporanpipelinep-mulai" className="text-[11px] text-muted-foreground">Mulai</Label>
+                  <Input id="laporanpipelinep-mulai" type="date" value={m.mulai} onChange={(e) => ubah(i, 'mulai', e.target.value)} className="h-9" />
                 </div>
                 <div>
-                  <Label className="text-[11px] text-muted-foreground">Selesai</Label>
-                  <Input type="date" value={m.selesai} onChange={(e) => ubah(i, 'selesai', e.target.value)} className="h-9" />
+                  <Label htmlFor="laporanpipelinep-selesai" className="text-[11px] text-muted-foreground">Selesai</Label>
+                  <Input id="laporanpipelinep-selesai" type="date" value={m.selesai} onChange={(e) => ubah(i, 'selesai', e.target.value)} className="h-9" />
                 </div>
               </div>
             </div>
@@ -366,8 +366,8 @@ const RencanaManual: React.FC<{
               </div>
             )}
             <div>
-              <Label className="mb-1 block">Nama Debitur</Label>
-              <Input
+              <Label htmlFor="laporanpipelinep-nama-debitur" className="mb-1 block">Nama Debitur</Label>
+              <Input id="laporanpipelinep-nama-debitur"
                 value={form.nama_debitur}
                 onChange={(e) => setForm({ ...form, nama_debitur: e.target.value })}
                 placeholder="Nama calon debitur"
@@ -389,8 +389,8 @@ const RencanaManual: React.FC<{
                 </Select>
               </div>
               <div>
-                <Label className="mb-1 block">Rencana Cair</Label>
-                <Input
+                <Label htmlFor="laporanpipelinep-rencana-cair" className="mb-1 block">Rencana Cair</Label>
+                <Input id="laporanpipelinep-rencana-cair"
                   type="date"
                   value={form.tanggal_rencana}
                   onChange={(e) => setForm({ ...form, tanggal_rencana: e.target.value })}
@@ -399,8 +399,8 @@ const RencanaManual: React.FC<{
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="mb-1 block">Plafon</Label>
-                <InputNominal
+                <Label htmlFor="laporanpipelinep-plafon" className="mb-1 block">Plafon</Label>
+                <InputNominal id="laporanpipelinep-plafon"
                   value={plafonStr}
                   onValueChange={(teks, angka) => {
                     setPlafonStr(teks);
@@ -409,8 +409,8 @@ const RencanaManual: React.FC<{
                 />
               </div>
               <div>
-                <Label className="mb-1 block">Jangka Waktu (bulan)</Label>
-                <Input
+                <Label htmlFor="laporanpipelinep-jangka-waktu-bulan" className="mb-1 block">Jangka Waktu (bulan)</Label>
+                <Input id="laporanpipelinep-jangka-waktu-bulan"
                   inputMode="numeric"
                   value={form.jangka_waktu_bulan || ''}
                   onChange={(e) =>
@@ -421,8 +421,8 @@ const RencanaManual: React.FC<{
               </div>
             </div>
             <div>
-              <Label className="mb-1 block">Keterangan</Label>
-              <Input
+              <Label htmlFor="laporanpipelinep-keterangan" className="mb-1 block">Keterangan</Label>
+              <Input id="laporanpipelinep-keterangan"
                 value={form.keterangan}
                 onChange={(e) => setForm({ ...form, keterangan: e.target.value })}
                 placeholder="Opsional"
@@ -1022,7 +1022,7 @@ export const LaporanPipelineContent: React.FC = () => {
               <p className="mt-1 text-[11px] text-muted-foreground">MLF ini sudah akhir bulan — bisa dipakai untuk {labelBulan(new Date(tglMLF.getFullYear(), tglMLF.getMonth() + 1, 1))}.</p>
             )}
             {bulanDepan && !mlfAkhirBulan && (
-              <p className="mt-1 text-[11px] text-amber-600">Sebaiknya pakai MLF akhir bulan supaya baki debetnya sudah posisi akhir bulan.</p>
+              <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">Sebaiknya pakai MLF akhir bulan supaya baki debetnya sudah posisi akhir bulan.</p>
             )}
           </div>
           <div className="w-full md:w-48">
@@ -1037,8 +1037,8 @@ export const LaporanPipelineContent: React.FC = () => {
             </Select>
           </div>
           <div className="w-full md:w-56">
-            <Label className="mb-1 block text-xs uppercase tracking-wide text-muted-foreground">Batas Plafon Mikro</Label>
-            <InputNominal
+            <Label htmlFor="laporanpipelinep-batas-plafon-mikro" className="mb-1 block text-xs uppercase tracking-wide text-muted-foreground">Batas Plafon Mikro</Label>
+            <InputNominal id="laporanpipelinep-batas-plafon-mikro"
               value={batasStr}
               onValueChange={(teks, angka) => {
                 setBatasStr(teks);
@@ -1048,7 +1048,7 @@ export const LaporanPipelineContent: React.FC = () => {
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={salinNet} className="gap-2">
-              {tersalin ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+              {tersalin ? <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400" /> : <Copy className="h-4 w-4" />}
               {tersalin ? 'Tersalin' : 'Salin Net'}
             </Button>
             <Button variant="outline" onClick={exportPdf} className="gap-2">
@@ -1268,7 +1268,7 @@ export const LaporanPipelineContent: React.FC = () => {
                         {canEdit && (
                           <TableCell className="text-right">
                             {sudah ? (
-                              <Badge variant="outline" className="gap-1 text-[10px] text-emerald-600">
+                              <Badge variant="outline" className="gap-1 text-[10px] text-emerald-700 dark:text-emerald-400">
                                 <Check className="h-3 w-3" /> Sudah
                               </Badge>
                             ) : (

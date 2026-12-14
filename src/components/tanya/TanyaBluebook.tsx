@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import maskot from '@/assets/tanya/maskot.webp';
 import kepala from '@/assets/tanya/maskot-kepala.webp';
-import { pahami, bulanDepanLabel, bulanIniLabel } from '@/lib/tanya/pahami';
+import { pahami, bulanDepanLabel, bulanIniLabel, saranMirip } from '@/lib/tanya/pahami';
 import { jalankan } from '@/lib/tanya/jalankan';
 import { siapkanSumber, tanyaAi, type GagalAi } from '@/lib/tanya/sumber';
 import type { HasilTanya } from '@/lib/tanya/jawaban';
@@ -15,16 +15,8 @@ import type { Skenario, UnitTanya } from '@/lib/tanya/perintah';
 import { BarisPaham, IsiJawaban } from './JawabanTanya';
 import './tanya.css';
 
-export const BUKA_TANYA = 'tanya-bluebook:buka';
-
-/** Buka pop up Tanya Bluebook dari mana saja, opsional langsung dengan pertanyaan. */
-export const bukaTanya = (teks?: string) => window.dispatchEvent(new CustomEvent(BUKA_TANYA, { detail: { teks } }));
-
-/** Tanya Bluebook memakai data MLF, jadi hanya untuk peran yang boleh membuka Loan Monitoring. */
-export const useBolehTanya = () => {
-  const { permissions, isAuthenticated } = useAuth();
-  return !!(isAuthenticated && (permissions.monitoring || permissions.executiveDashboard));
-};
+import { BUKA_TANYA, bukaTanya, useBolehTanya } from './buka';
+export { BUKA_TANYA, bukaTanya, useBolehTanya };
 
 const KUNCI_RIWAYAT = 'tanya-bluebook:riwayat';
 const bacaRiwayat = (): string[] => {
@@ -82,7 +74,7 @@ export const TombolTanya: React.FC<{ className?: string }> = ({ className }) => 
         <img src={kepala} alt="" className="h-7 w-7 object-contain transition group-hover:scale-110" />
       </span>
       Tanya Bluebook!
-      <kbd className="hidden rounded bg-white/20 px-1.5 font-mono text-[10px] font-bold sm:inline">/</kbd>
+      <kbd className="hidden rounded bg-white/20 px-1.5 font-mono text-xs font-bold sm:inline">/</kbd>
     </button>
   );
 };
@@ -94,10 +86,14 @@ const TEPI = 10;
 type Posisi = { kanan: number; bawah: number };
 const POSISI_AWAL: Posisi = { kanan: 18, bawah: 22 };
 
+/** Di HP/tablet ada dock menu di bawah (±72 px) — tombol tidak boleh menutupinya. */
+const BATAS_BAWAH = () => (window.innerWidth < 1024 ? 88 : TEPI);
+
 const jepit = (p: Posisi): Posisi => {
+  const minB = BATAS_BAWAH();
   const maxK = Math.max(TEPI, window.innerWidth - UKURAN_FAB - TEPI);
-  const maxB = Math.max(TEPI, window.innerHeight - UKURAN_FAB - TEPI);
-  return { kanan: Math.min(maxK, Math.max(TEPI, p.kanan)), bawah: Math.min(maxB, Math.max(TEPI, p.bawah)) };
+  const maxB = Math.max(minB, window.innerHeight - UKURAN_FAB - TEPI);
+  return { kanan: Math.min(maxK, Math.max(TEPI, p.kanan)), bawah: Math.min(maxB, Math.max(minB, p.bawah)) };
 };
 
 const bacaPosisi = (): Posisi => {
@@ -227,7 +223,9 @@ export const TanyaBluebook: React.FC<{ fab?: boolean }> = ({ fab = true }) => {
         const ai = await tanyaAi(teks);
         if ('gagal' in ai) {
           if (ai.detail) console.warn('Tanya Bluebook AI:', ai.gagal, ai.detail);
-          selesai({ paham: [], jawab: { tipe: 'teks', teks: PESAN_GAGAL[ai.gagal], saran: SARAN_DASAR, detail: ai.detail } }, 'pola');
+          // Saran disesuaikan dengan kata-kata di pertanyaannya ("mungkin maksudmu…")
+          const saran = [...new Set([...saranMirip(teks, 3), ...SARAN_DASAR])].slice(0, 5);
+          selesai({ paham: [], jawab: { tipe: 'teks', teks: PESAN_GAGAL[ai.gagal], saran, detail: ai.detail } }, 'pola');
           return;
         }
         perintah = ai.perintah;
@@ -316,12 +314,12 @@ export const TanyaBluebook: React.FC<{ fab?: boolean }> = ({ fab = true }) => {
               <img src={kepala} alt="" className="h-9 w-9 object-contain" />
               <div className="min-w-0">
                 <DialogPrimitive.Title className="font-display text-[15px] font-extrabold leading-tight text-[#0a3558] dark:text-sky-100">Tanya Bluebook!</DialogPrimitive.Title>
-                <DialogPrimitive.Description className="truncate text-[10.5px] text-muted-foreground">
+                <DialogPrimitive.Description className="truncate text-xs text-muted-foreground">
                   Tanya apa saja soal data MLF · angka dihitung langsung dari Bluebook
                 </DialogPrimitive.Description>
               </div>
               {sim && (
-                <button type="button" onClick={keluarSimulasi} className="ml-auto hidden items-center gap-1 rounded-full bg-orange-100 px-2.5 py-1 text-[10px] font-bold text-orange-700 sm:inline-flex">
+                <button type="button" onClick={keluarSimulasi} className="ml-auto hidden items-center gap-1 rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700 sm:inline-flex">
                   <FlaskConical className="h-3 w-3" /> Mode simulasi · tutup
                 </button>
               )}
@@ -340,7 +338,7 @@ export const TanyaBluebook: React.FC<{ fab?: boolean }> = ({ fab = true }) => {
                     <div className="mt-1 font-display text-lg font-extrabold text-[#0a3558] dark:text-sky-100">Mau cari apa hari ini?</div>
                     <p className="text-[12px] text-muted-foreground">Tanya dengan bahasa sehari-hari. Angka selalu dihitung langsung dari MLF.</p>
                   </div>
-                  <div className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-orange-600">Coba tanyakan</div>
+                  <div className="mt-4 text-xs font-extrabold uppercase tracking-[0.14em] text-orange-700 dark:text-orange-400">Coba tanyakan</div>
                   <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
                     {contoh.map(({ ikon: Ikon, teks, isi }) => (
                       <button
@@ -356,7 +354,7 @@ export const TanyaBluebook: React.FC<{ fab?: boolean }> = ({ fab = true }) => {
                   </div>
                   {riwayat.length > 0 && (
                     <>
-                      <div className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-orange-600">Terakhir ditanyakan</div>
+                      <div className="mt-4 text-xs font-extrabold uppercase tracking-[0.14em] text-orange-700 dark:text-orange-400">Terakhir ditanyakan</div>
                       <div className="mt-1 flex flex-col">
                         {riwayat.map((r) => (
                           <button key={r} type="button" onClick={() => void tanya(r)} className="flex items-center gap-2 rounded-md px-1 py-1 text-left text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground">

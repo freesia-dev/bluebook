@@ -480,7 +480,7 @@ const AksiSimulasi: React.FC<AksiProps> = ({
             </DropdownMenuItem>
           ))}
         {canEdit && <DropdownMenuSeparator />}
-        <DropdownMenuLabel className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <DropdownMenuLabel className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Unduh
         </DropdownMenuLabel>
         <DropdownMenuItem onClick={() => onJpg(s)}>
@@ -698,13 +698,13 @@ const RiwayatPage: React.FC = () => {
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className={`text-[10px] ${SEGMEN_BADGE_CLASS[normalizeSegmen(s.segmen)]}`}>
+                  <Badge variant="outline" className={`text-xs ${SEGMEN_BADGE_CLASS[normalizeSegmen(s.segmen)]}`}>
                     {SEGMEN_LABELS[normalizeSegmen(s.segmen)]}
                   </Badge>
                   <StageBadge status={s.pipeline_status} note={s.pipeline_note} />
                 </div>
                 <p className="mt-2 text-sm">{s.product_nama || '-'}</p>
-                <p className="text-[11px] text-muted-foreground">{SKEMA_LABELS[s.skema as LoanSkema] ?? s.skema}</p>
+                <p className="text-xs text-muted-foreground">{SKEMA_LABELS[s.skema as LoanSkema] ?? s.skema}</p>
 
                 <dl className="mt-3 space-y-1.5 border-t pt-3">
                   <div className="flex items-baseline justify-between gap-3">
@@ -724,7 +724,7 @@ const RiwayatPage: React.FC = () => {
                 </dl>
 
                 {isCancelled(s) && s.pipeline_note && (
-                  <p className="mt-2 text-[11px] text-muted-foreground">Alasan batal: {s.pipeline_note}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">Alasan batal: {s.pipeline_note}</p>
                 )}
               </div>
             ))}
@@ -773,17 +773,17 @@ const RiwayatPage: React.FC = () => {
                   <TableCell>
                     <span className={`block font-medium ${isCancelled(s) ? 'line-through' : ''}`}>{s.nama_debitur}</span>
                     {s.created_by_nama && (
-                      <span className="block text-[11px] text-muted-foreground">oleh {s.created_by_nama}</span>
+                      <span className="block text-xs text-muted-foreground">oleh {s.created_by_nama}</span>
                     )}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className={`text-[10px] ${SEGMEN_BADGE_CLASS[normalizeSegmen(s.segmen)]}`}>
+                      <Badge variant="outline" className={`text-xs ${SEGMEN_BADGE_CLASS[normalizeSegmen(s.segmen)]}`}>
                         {SEGMEN_LABELS[normalizeSegmen(s.segmen)]}
                       </Badge>
                       <span>{s.product_nama || '-'}</span>
                     </div>
-                    <span className="text-[10px] text-muted-foreground">{SKEMA_LABELS[s.skema as LoanSkema] ?? s.skema}</span>
+                    <span className="text-xs text-muted-foreground">{SKEMA_LABELS[s.skema as LoanSkema] ?? s.skema}</span>
                   </TableCell>
                   <TableCell className="text-right">{fmtRp(s.plafon)}</TableCell>
                   <TableCell>{s.tenor_bulan} bln</TableCell>
@@ -793,7 +793,7 @@ const RiwayatPage: React.FC = () => {
                   <TableCell>
                     <StageBadge status={s.pipeline_status} note={s.pipeline_note} />
                     {isCancelled(s) && s.pipeline_note && (
-                      <p className="text-[10px] text-muted-foreground mt-0.5 max-w-[160px] truncate" title={s.pipeline_note}>
+                      <p className="text-xs text-muted-foreground mt-0.5 max-w-[160px] truncate" title={s.pipeline_note}>
                         {s.pipeline_note}
                       </p>
                     )}

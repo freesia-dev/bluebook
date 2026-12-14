@@ -134,7 +134,7 @@ const WarnaOpsional: React.FC<{
   if (label === '—') return <div />;
   return (
     <div className="space-y-1.5">
-      <Label className="text-[11px] text-muted-foreground">{label}</Label>
+      <Label className="text-xs text-muted-foreground">{label}</Label>
       <div className="flex items-center gap-1.5">
         <input
           type="color"
@@ -144,11 +144,11 @@ const WarnaOpsional: React.FC<{
           aria-label={label}
         />
         {value ? (
-          <Button variant="ghost" size="sm" className="h-8 px-2 text-[11px]" onClick={() => onChange(undefined)}>
+          <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => onChange(undefined)}>
             Ikut global
           </Button>
         ) : (
-          <span className="text-[11px] text-muted-foreground">Ikut global</span>
+          <span className="text-xs text-muted-foreground">Ikut global</span>
         )}
       </div>
     </div>
@@ -163,7 +163,7 @@ const PilihanRata: React.FC<{
   onChange: (v: string | undefined) => void;
 }> = ({ label, nilai, opsi, onChange }) => (
   <div className="space-y-1.5">
-    <Label className="text-[11px] text-muted-foreground">{label}</Label>
+    <Label className="text-xs text-muted-foreground">{label}</Label>
     <div className="flex gap-1">
       {Object.entries(opsi).map(([v, teks]) => (
         <Button
@@ -171,7 +171,7 @@ const PilihanRata: React.FC<{
           type="button"
           variant={nilai === v ? 'default' : 'outline'}
           size="sm"
-          className="h-8 flex-1 px-0 text-[11px]"
+          className="h-8 flex-1 px-0 text-xs"
           onClick={() => onChange(nilai === v ? undefined : v)}
         >
           {teks}
@@ -283,12 +283,12 @@ export const SimulasiThemeEditor: React.FC = () => {
       <div className="space-y-4">
         <Tabs defaultValue="identitas" className="w-full">
           <TabsList className="grid w-full grid-cols-6 h-auto">
-            <TabsTrigger value="identitas" title="Identitas & Teks" className="flex-col gap-1 py-2 text-[11px]"><Sparkles className="h-4 w-4" />Info</TabsTrigger>
-            <TabsTrigger value="label" title="Label Kartu" className="flex-col gap-1 py-2 text-[11px]"><Tag className="h-4 w-4" />Label</TabsTrigger>
-            <TabsTrigger value="tipografi" title="Tipografi & Ukuran" className="flex-col gap-1 py-2 text-[11px]"><Type className="h-4 w-4" />Font</TabsTrigger>
-            <TabsTrigger value="warna" title="Warna" className="flex-col gap-1 py-2 text-[11px]"><Palette className="h-4 w-4" />Warna</TabsTrigger>
-            <TabsTrigger value="bagian" title="Warna & Posisi per Bagian" className="flex-col gap-1 py-2 text-[11px]"><SlidersHorizontal className="h-4 w-4" />Bagian</TabsTrigger>
-            <TabsTrigger value="susunan" title="Susunan & Visibilitas" className="flex-col gap-1 py-2 text-[11px]"><LayoutList className="h-4 w-4" />Susun</TabsTrigger>
+            <TabsTrigger value="identitas" title="Identitas & Teks" className="flex-col gap-1 py-2 text-xs"><Sparkles className="h-4 w-4" />Info</TabsTrigger>
+            <TabsTrigger value="label" title="Label Kartu" className="flex-col gap-1 py-2 text-xs"><Tag className="h-4 w-4" />Label</TabsTrigger>
+            <TabsTrigger value="tipografi" title="Tipografi & Ukuran" className="flex-col gap-1 py-2 text-xs"><Type className="h-4 w-4" />Font</TabsTrigger>
+            <TabsTrigger value="warna" title="Warna" className="flex-col gap-1 py-2 text-xs"><Palette className="h-4 w-4" />Warna</TabsTrigger>
+            <TabsTrigger value="bagian" title="Warna & Posisi per Bagian" className="flex-col gap-1 py-2 text-xs"><SlidersHorizontal className="h-4 w-4" />Bagian</TabsTrigger>
+            <TabsTrigger value="susunan" title="Susunan & Visibilitas" className="flex-col gap-1 py-2 text-xs"><LayoutList className="h-4 w-4" />Susun</TabsTrigger>
           </TabsList>
 
           {/* Semua tab dibatasi tinggi & bisa di-scroll sendiri, supaya ganti kategori
@@ -301,20 +301,20 @@ export const SimulasiThemeEditor: React.FC = () => {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">Nama Bank</Label>
-                    <Input value={draft.bankName} onChange={(e) => set('bankName', e.target.value)} />
+                    <Label htmlFor="simulasithemeedi-nama-bank" className="text-xs text-muted-foreground">Nama Bank</Label>
+                    <Input id="simulasithemeedi-nama-bank" value={draft.bankName} onChange={(e) => set('bankName', e.target.value)} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">Nama Cabang</Label>
-                    <Input value={draft.branchName} onChange={(e) => set('branchName', e.target.value)} />
+                    <Label htmlFor="simulasithemeedi-nama-cabang" className="text-xs text-muted-foreground">Nama Cabang</Label>
+                    <Input id="simulasithemeedi-nama-cabang" value={draft.branchName} onChange={(e) => set('branchName', e.target.value)} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">Judul Kartu</Label>
-                    <Input value={draft.title} onChange={(e) => set('title', e.target.value)} />
+                    <Label htmlFor="simulasithemeedi-judul-kartu" className="text-xs text-muted-foreground">Judul Kartu</Label>
+                    <Input id="simulasithemeedi-judul-kartu" value={draft.title} onChange={(e) => set('title', e.target.value)} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">Catatan Kaki</Label>
-                    <Input value={draft.footerNote} onChange={(e) => set('footerNote', e.target.value)} />
+                    <Label htmlFor="simulasithemeedi-catatan-kaki" className="text-xs text-muted-foreground">Catatan Kaki</Label>
+                    <Input id="simulasithemeedi-catatan-kaki" value={draft.footerNote} onChange={(e) => set('footerNote', e.target.value)} />
                   </div>
                 </CardContent>
               </Card>

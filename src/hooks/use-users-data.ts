@@ -60,7 +60,42 @@ const fetchUsersData = async () => {
     createdAt: new Date(p.created_at)
   }));
 
-  return { rolesWithProfile, pendingUsers };
+  // Profil yang sudah disetujui tapi belum punya peran — pilihan saat "Tambah Peran"
+  const adaPeran = new Set(roles.map((r) => r.userId));
+  const tanpaPeran = (profiles || [])
+    .filter((p) => p.status === 'approved' && !adaPeran.has(p.user_id))
+    .map((p) => ({ userId: p.user_id, nama: p.nama || 'Tanpa nama' }));
+
+  return { rolesWithProfile, pendingUsers, tanpaPeran };
+};
+
+/**
+ * Email & waktu masuk terakhir tiap pengguna (khusus admin) lewat fungsi
+ * admin-get-user, supaya daftar pengguna menampilkan email — bukan kode UUID.
+ */
+export const useInfoAkun = (userIds: string[], aktif: boolean) => {
+  return useQuery({
+    queryKey: ['info-akun', [...userIds].sort().join(',')],
+    enabled: aktif && userIds.length > 0,
+    staleTime: 1000 * 60 * 10,
+    queryFn: async () => {
+      const peta: Record<string, { email?: string; terakhirMasuk?: string }> = {};
+      const antre = [...userIds];
+      const pekerja = async () => {
+        while (antre.length) {
+          const id = antre.shift()!;
+          try {
+            const { data } = await supabase.functions.invoke('admin-get-user', { body: { userId: id } });
+            if (data && !data.error) peta[id] = { email: data.email, terakhirMasuk: data.last_sign_in_at };
+          } catch {
+            /* abaikan satu akun yang gagal */
+          }
+        }
+      };
+      await Promise.all([pekerja(), pekerja(), pekerja(), pekerja()]);
+      return peta;
+    },
+  });
 };
 
 export const useUsersData = () => {

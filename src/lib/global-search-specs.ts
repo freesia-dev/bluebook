@@ -5,6 +5,7 @@
 import {
   Mail, Send, CreditCard, FileText,
   Users, Wallet, Landmark, Phone, PiggyBank, Calculator, Repeat, Shield, BarChart3,
+  FolderOpen, ShieldCheck, Package, Banknote,
 } from 'lucide-react';
 import { formatRupiahAtauStrip } from '@/lib/uang';
 
@@ -22,6 +23,14 @@ export interface SearchSpec {
   subtitle: (r: Row) => string;
   /** halaman mendukung ?edit=<id> */
   editable?: boolean;
+  /** urutan (kolom desc) — mis. MLF terbaru dulu */
+  urut?: string;
+  /** jumlah baris yang diambil sebelum dibuang duplikatnya */
+  ambil?: number;
+  /** kunci unik supaya satu rekening tidak muncul berkali-kali */
+  unik?: (r: Row) => string;
+  /** pertanyaan Tanya Bluebook untuk hasil ini (tombol "Tanya") */
+  tanya?: (r: Row) => string;
 }
 
 export interface SearchResult {
@@ -35,6 +44,7 @@ export interface SearchResult {
   badgeColor: string;
   editable: boolean;
   record: Row;
+  tanya?: string;
 }
 
 const rp = (v: any) => formatRupiahAtauStrip(v);
@@ -139,6 +149,67 @@ export const SEARCH_SPECS: SearchSpec[] = [
     badgeColor: 'bg-slate-500/10 text-slate-600',
     cols: ['nama_petugas', 'shift', 'serah_terima_ke_nama'],
     title: (r) => r.nama_petugas, subtitle: (r) => `${r.tanggal} • Shift ${r.shift}`,
+  },
+  {
+    table: 'mlf_data', module: 'Debitur (MLF)', icon: Users, href: '/monitoring/dashboard',
+    badgeColor: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+    cols: ['l0name', 'l0lnno', 'l0narr'], urut: 'jobdate', ambil: 30, unik: (r) => String(r.l0lnno),
+    title: (r) => r.l0name, subtitle: (r) => `${r.l0lnno} • KOL ${r.kol ?? '-'} • Baki ${rp(r.baki)}`,
+    tanya: (r) => `info debitur atas nama ${r.l0name}`,
+  },
+  {
+    table: 'arsip_berkas', module: 'Map Arsip', icon: FolderOpen, href: (r) => `/arsip/map/${r.id}`,
+    badgeColor: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
+    cols: ['nama_debitur', 'nomor_pk', 'no_rekening', 'kode_map'],
+    title: (r) => r.nama_debitur, subtitle: (r) => `${String(r.kode_laci).startsWith('K') ? 'Kardus' : 'Laci'} ${r.kode_laci} #${r.nomor_urut} • ${r.nomor_pk || r.kode_map || '-'}`,
+  },
+  {
+    table: 'arsip_polis', module: 'Polis Asuransi', icon: ShieldCheck, href: (r) => `/arsip/map/${r.berkas_id}`,
+    badgeColor: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
+    cols: ['nama_tertanggung', 'nomor_polis', 'nomor_pk', 'asuransi'],
+    title: (r) => r.nama_tertanggung, subtitle: (r) => `${r.nomor_polis || 'tanpa nomor'} • ${r.asuransi || r.jenis || '-'}`,
+  },
+  {
+    table: 'arsip_kardus', module: 'Kardus Arsip', icon: Package, href: (r) => `/arsip/kardus/${r.kode}`,
+    badgeColor: 'bg-stone-500/10 text-stone-700 dark:text-stone-300',
+    cols: ['kode', 'lokasi', 'catatan'],
+    title: (r) => `Kardus ${r.kode}`, subtitle: (r) => r.lokasi || 'lokasi belum diisi',
+  },
+  {
+    table: 'selisih_atm', module: 'Selisih ATM', icon: Banknote, href: '/atm-telihan/penyelesaian-selisih',
+    badgeColor: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
+    cols: ['nama_nasabah', 'no_reff', 'nomor_kartu', 'keterangan'],
+    title: (r) => r.nama_nasabah || r.no_reff, subtitle: (r) => `${r.tanggal} • ${rp(r.nominal)}`,
+  },
+  {
+    table: 'kartu_tertelan', module: 'Kartu Tertelan', icon: CreditCard, href: '/atm-telihan/database-pengisian',
+    badgeColor: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
+    cols: ['nama_nasabah', 'nomor_kartu', 'bank'],
+    title: (r) => r.nama_nasabah || r.nomor_kartu, subtitle: (r) => `${r.nomor_kartu || '-'} • ${r.bank || '-'}`,
+  },
+  {
+    table: 'pengisian_atm', module: 'Pengisian ATM', icon: Banknote, href: '/atm-telihan/database-pengisian',
+    badgeColor: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
+    cols: ['nama_teller', 'yang_menyerahkan', 'keterangan_selisih'], urut: 'tanggal',
+    title: (r) => `Pengisian ${r.tanggal}`, subtitle: (r) => `${r.nama_teller || '-'} • disetor ${rp(r.jumlah_disetor)}`,
+  },
+  {
+    table: 'cs_buku_tabungan', module: 'Buku Tabungan', icon: Wallet, href: '/cs/buku-tabungan',
+    badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+    cols: ['nama', 'nomor_rekening', 'nomor_seri', 'cif'],
+    title: (r) => r.nama || r.nomor_seri, subtitle: (r) => `${r.nomor_rekening || '-'} • seri ${r.nomor_seri || '-'}`,
+  },
+  {
+    table: 'wa_template', module: 'Template WA', icon: Phone, href: '/monitoring/reminder',
+    badgeColor: 'bg-green-500/10 text-green-700 dark:text-green-300',
+    cols: ['nama_template', 'isi'],
+    title: (r) => r.nama_template, subtitle: (r) => r.kategori || 'template pesan',
+  },
+  {
+    table: 'profiles', module: 'Pengguna', icon: Users, href: '/konfigurasi/users',
+    badgeColor: 'bg-slate-500/10 text-slate-700 dark:text-slate-300',
+    cols: ['nama'],
+    title: (r) => r.nama, subtitle: (r) => `Status: ${r.status}`,
   },
 ];
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+/* Huruf dimuat lewat <link> di index.html (tidak lagi @import yang menahan tampilan pertama). */
 
 @tailwind base;
 @tailwind components;
@@ -30,23 +30,33 @@
     
     /* Muted & Accent */
     --muted: 220 14% 92%;
-    --muted-foreground: 220 9% 46%;
+    /* #475569 — 7,6:1 di putih (sebelumnya #6B7280, 4,0:1 di latar abu) */
+    --muted-foreground: 215 19% 35%;
     
     --accent: 207 87% 96%;
     --accent-foreground: 207 87% 29%;
     
     /* Semantic Colors */
-    --destructive: 0 72% 51%;
+    /* Warna status: aman dipakai sebagai TEKS (≥ 4,5:1 di putih dan di latar
+       tipisnya sendiri) sekaligus sebagai latar tombol dengan teks putih. */
+    --destructive: 0 74% 42%;      /* #BA1C1C */
     --destructive-foreground: 0 0% 100%;
     
-    --success: 142 71% 45%;
+    --success: 142 72% 27%;        /* #137A39 */
     --success-foreground: 0 0% 100%;
     
-    --warning: 38 92% 50%;
-    --warning-foreground: 222 84% 10%;
+    --warning: 26 90% 35%;         /* #AA4E09 */
+    --warning-foreground: 0 0% 100%;
     
-    --info: 199 89% 48%;
+    --info: 201 96% 30%;           /* #03639A */
     --info-foreground: 0 0% 100%;
+
+    /* Skala KOL — dipakai sebagai titik/batang, teksnya tetap gelap */
+    --kol-1: 142 76% 36%;
+    --kol-2: 45 93% 40%;
+    --kol-3: 21 90% 48%;
+    --kol-4: 0 72% 51%;
+    --kol-5: 0 70% 30%;
     
     /* Borders & Inputs */
     --border: 220 13% 91%;
@@ -56,7 +66,7 @@
     --radius: 0.75rem;
     
     /* Sidebar */
-    --sidebar-background: 207 87% 15%;
+    --sidebar-background: 209 88% 22%;   /* #073A6B */
     --sidebar-foreground: 210 20% 98%;
     --sidebar-primary: 27 89% 60%;
     --sidebar-primary-foreground: 222 84% 10%;
@@ -87,10 +97,13 @@
   }
 
   .dark {
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
+    /* Biru Bankaltimtara yang dicerahkan — rona tetap 207°, bukan biru lain */
+    --brand-primary: 207 72% 58%;
+    --brand-secondary: 27 89% 65%;
+    --primary: 207 72% 58%;
+    --primary-foreground: 207 87% 10%;
     
-    --secondary: 45 93% 55%;
+    --secondary: 27 89% 65%;
     --secondary-foreground: 222 84% 10%;
     
     --background: 222 47% 8%;
@@ -103,26 +116,33 @@
     --popover-foreground: 210 20% 98%;
     
     --muted: 217 32% 17%;
-    --muted-foreground: 215 20% 65%;
-    
-    --accent: 217 91% 25%;
+    --accent: 207 60% 20%;
     --accent-foreground: 210 20% 98%;
     
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 69% 58%;
+    --success-foreground: 144 60% 10%;
+    --warning: 32 95% 62%;
+    --warning-foreground: 26 80% 10%;
+    --info: 199 89% 66%;
+    --info-foreground: 201 80% 10%;
     
-    --border: 217 32% 17%;
-    --input: 217 32% 17%;
-    --ring: 217 91% 60%;
+    --muted-foreground: 215 22% 72%;
+
+    --border: 217 32% 19%;
+    --input: 217 32% 22%;
+    --ring: 207 72% 58%;
     
     --sidebar-background: 222 47% 5%;
     --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 45 93% 55%;
+    --sidebar-primary: 27 89% 62%;
     --sidebar-primary-foreground: 222 84% 10%;
     --sidebar-accent: 217 32% 17%;
     --sidebar-accent-foreground: 210 20% 98%;
     --sidebar-border: 217 32% 17%;
-    --sidebar-ring: 45 93% 55%;
+    --sidebar-ring: 27 89% 62%;
   }
 }
 
@@ -138,8 +158,23 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     @apply tracking-tight;
+  }
+
+  /* Angka sejajar di tabel & kartu */
+  td, th, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Kurangi gerak: hormati pilihan sistem pengguna */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   /* Enhanced focus states */
@@ -233,15 +268,11 @@
   }
 
   /* Glassmorphism Sidebar */
+  /* Sidebar: biru tua solid (dulu kaca buram + 3 gradien). Motif Dayak tetap
+     samar di atasnya. Teks putih di atas #073A6B: 11,9:1. */
   .sidebar-glass {
-    background:
-      radial-gradient(120% 60% at 0% 0%, hsl(var(--sidebar-primary) / 0.18) 0%, transparent 55%),
-      radial-gradient(90% 50% at 100% 100%, hsl(207 87% 45% / 0.22) 0%, transparent 60%),
-      linear-gradient(160deg, hsl(var(--sidebar-background) / 0.88) 0%, hsl(var(--sidebar-background) / 0.72) 100%);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    border-right: 1px solid hsl(0 0% 100% / 0.08);
-    box-shadow: 4px 0 32px hsl(207 87% 8% / 0.35), inset 1px 0 0 hsl(0 0% 100% / 0.06);
+    background: hsl(var(--sidebar-background));
+    border-right: 1px solid hsl(0 0% 100% / 0.06);
   }
 
   .glass-panel {
@@ -270,7 +301,14 @@
 
 @layer utilities {
   .font-display {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  /* Angka uang/persen: tidak patah baris, digit sejajar */
+  .angka {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   
   .gradient-primary {

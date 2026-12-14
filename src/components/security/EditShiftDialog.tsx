@@ -96,8 +96,8 @@ export const EditShiftDialog: React.FC<Props> = ({ open, onOpenChange, shift }) 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Tanggal</Label>
-              <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
+              <Label htmlFor="editshiftdialog-tanggal">Tanggal</Label>
+              <Input id="editshiftdialog-tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
             </div>
             <div>
               <Label>Jenis Shift</Label>
@@ -132,13 +132,13 @@ export const EditShiftDialog: React.FC<Props> = ({ open, onOpenChange, shift }) 
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Jam Mulai</Label>
-              <Input type="datetime-local" value={jamMulai} onChange={(e) => setJamMulai(e.target.value)} />
+              <Label htmlFor="editshiftdialog-jam-mulai">Jam Mulai</Label>
+              <Input id="editshiftdialog-jam-mulai" type="datetime-local" value={jamMulai} onChange={(e) => setJamMulai(e.target.value)} />
             </div>
             <div>
-              <Label>Jam Selesai</Label>
-              <Input type="datetime-local" value={jamSelesai} onChange={(e) => setJamSelesai(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Kosongkan jika shift masih aktif</p>
+              <Label htmlFor="editshiftdialog-jam-selesai">Jam Selesai</Label>
+              <Input id="editshiftdialog-jam-selesai" type="datetime-local" value={jamSelesai} onChange={(e) => setJamSelesai(e.target.value)} />
+              <p className="text-xs text-muted-foreground mt-1">Kosongkan jika shift masih aktif</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -148,16 +148,16 @@ export const EditShiftDialog: React.FC<Props> = ({ open, onOpenChange, shift }) 
           <div className="border-t pt-3 space-y-3">
             <div className="text-xs font-semibold text-muted-foreground">Data Serah Terima (opsional)</div>
             <div>
-              <Label>Kondisi Akhir</Label>
-              <Textarea value={kondisiAkhir} onChange={(e) => setKondisiAkhir(e.target.value)} rows={2} />
+              <Label htmlFor="editshiftdialog-kondisi-akhir">Kondisi Akhir</Label>
+              <Textarea id="editshiftdialog-kondisi-akhir" value={kondisiAkhir} onChange={(e) => setKondisiAkhir(e.target.value)} rows={2} />
             </div>
             <div>
-              <Label>Diserahkan kepada</Label>
-              <Input value={serahTerimaKe} onChange={(e) => setSerahTerimaKe(e.target.value)} />
+              <Label htmlFor="editshiftdialog-diserahkan-kepada">Diserahkan kepada</Label>
+              <Input id="editshiftdialog-diserahkan-kepada" value={serahTerimaKe} onChange={(e) => setSerahTerimaKe(e.target.value)} />
             </div>
             <div>
-              <Label>Catatan Serah Terima</Label>
-              <Textarea value={catatanSerahTerima} onChange={(e) => setCatatanSerahTerima(e.target.value)} rows={2} />
+              <Label htmlFor="editshiftdialog-catatan-serah-terima">Catatan Serah Terima</Label>
+              <Textarea id="editshiftdialog-catatan-serah-terima" value={catatanSerahTerima} onChange={(e) => setCatatanSerahTerima(e.target.value)} rows={2} />
             </div>
           </div>
         </div>

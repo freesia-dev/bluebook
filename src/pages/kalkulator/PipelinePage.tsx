@@ -233,9 +233,9 @@ const PipelinePage: React.FC = () => {
                     <span className={`w-2 h-2 rounded-full ${meta.dot}`} />
                     <Icon className="w-4 h-4" />
                     <span className="font-semibold text-sm">{PIPELINE_LABELS[stage]}</span>
-                    <Badge variant="secondary" className="ml-auto text-[10px]">{list.length}</Badge>
+                    <Badge variant="secondary" className="ml-auto text-xs">{list.length}</Badge>
                   </div>
-                  <p className="text-[11px] mt-1 opacity-80">{fmtRp(totalNominal(list))}</p>
+                  <p className="text-xs mt-1 opacity-80">{fmtRp(totalNominal(list))}</p>
                 </div>
 
                 <div className="p-2.5 space-y-2.5 min-h-[220px] max-h-[calc(100vh-330px)] overflow-y-auto">
@@ -274,21 +274,21 @@ const PipelinePage: React.FC = () => {
                         </div>
                         <p className="text-[15px] font-bold mt-1">{fmtRp(Number(row.plafon) || 0)}</p>
                         <div className="mt-1.5 flex flex-wrap gap-1">
-                          <Badge variant="outline" className="text-[10px] font-normal">{row.tenor_bulan} bln</Badge>
+                          <Badge variant="outline" className="text-xs font-normal">{row.tenor_bulan} bln</Badge>
                           {row.product_nama && (
-                            <Badge variant="outline" className="text-[10px] font-normal max-w-[130px] truncate">
+                            <Badge variant="outline" className="text-xs font-normal max-w-[130px] truncate">
                               {row.product_nama}
                             </Badge>
                           )}
                         </div>
-                        <p className="text-[11px] text-muted-foreground mt-2">
+                        <p className="text-xs text-muted-foreground mt-2">
                           {row.nama_ao ? `AO ${row.nama_ao} · ` : ''}
                           {fmtDate(row.created_at)}
                         </p>
                         <Popover>
                           <PopoverTrigger asChild>
                             <button
-                              className="mt-1.5 w-full flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition rounded px-1 py-0.5 hover:bg-background/60"
+                              className="mt-1.5 w-full flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition rounded px-1 py-0.5 hover:bg-background/60"
                               title="Lihat riwayat perpindahan tahap"
                             >
                               <HistoryIcon className="w-3 h-3 shrink-0" />
@@ -303,12 +303,12 @@ const PipelinePage: React.FC = () => {
                             <p className="text-xs font-semibold mb-2">Riwayat Tahap — {row.nama_debitur}</p>
                             <div className="space-y-2 max-h-56 overflow-y-auto">
                               {(row.pipeline_history || []).length === 0 ? (
-                                <p className="text-[11px] text-muted-foreground">
+                                <p className="text-xs text-muted-foreground">
                                   Belum ada perpindahan tahap yang tercatat.
                                 </p>
                               ) : (
                                 [...(row.pipeline_history || [])].reverse().map((h, hi) => (
-                                  <div key={hi} className="flex gap-2 text-[11px]">
+                                  <div key={hi} className="flex gap-2 text-xs">
                                     <span className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                                     <div>
                                       <p className="font-medium">
@@ -322,7 +322,7 @@ const PipelinePage: React.FC = () => {
                                   </div>
                                 ))
                               )}
-                              <div className="flex gap-2 text-[11px] pt-1 border-t">
+                              <div className="flex gap-2 text-xs pt-1 border-t">
                                 <span className="mt-1 w-1.5 h-1.5 rounded-full bg-muted-foreground/50 shrink-0" />
                                 <div>
                                   <p className="font-medium">Simulasi dibuat</p>
@@ -351,7 +351,7 @@ const PipelinePage: React.FC = () => {
                             >
                               <Ban className="w-3.5 h-3.5" />
                             </Button>
-                            <span className="text-[10px] text-muted-foreground flex-1 text-center">pindah tahap</span>
+                            <span className="text-xs text-muted-foreground flex-1 text-center">pindah tahap</span>
                             <Button
                               size="sm" variant="ghost" className="h-6 px-1.5"
                               disabled={idx === PIPELINE_STAGES.length - 1}
@@ -377,9 +377,9 @@ const PipelinePage: React.FC = () => {
                 <span className="w-2 h-2 rounded-full bg-rose-500" />
                 <Ban className="w-4 h-4" />
                 <span className="font-semibold text-sm">Dibatalkan</span>
-                <Badge variant="secondary" className="ml-auto text-[10px]">{cancelled.length}</Badge>
+                <Badge variant="secondary" className="ml-auto text-xs">{cancelled.length}</Badge>
               </div>
-              <p className="text-[11px] mt-1 opacity-80">{fmtRp(totalNominal(cancelled))}</p>
+              <p className="text-xs mt-1 opacity-80">{fmtRp(totalNominal(cancelled))}</p>
             </div>
             <div className="p-2.5 space-y-2.5 min-h-[220px] max-h-[calc(100vh-330px)] overflow-y-auto">
               {cancelled.length === 0 && (
@@ -395,15 +395,15 @@ const PipelinePage: React.FC = () => {
                   <p className="font-semibold text-sm leading-snug line-through opacity-80">{row.nama_debitur}</p>
                   <p className="text-[15px] font-bold mt-1 opacity-80">{fmtRp(Number(row.plafon) || 0)}</p>
                   {row.pipeline_note && (
-                    <p className="text-[11px] mt-1.5 text-rose-700 dark:text-rose-300">Alasan: {row.pipeline_note}</p>
+                    <p className="text-xs mt-1.5 text-rose-700 dark:text-rose-300">Alasan: {row.pipeline_note}</p>
                   )}
-                  <p className="text-[10px] text-muted-foreground mt-1.5">
+                  <p className="text-xs text-muted-foreground mt-1.5">
                     {sinceLabel(row.pipeline_updated_at)} · {fmtDateTime(row.pipeline_updated_at)}
                   </p>
                   {canEdit && (
                     <Button
                       size="sm" variant="outline"
-                      className="mt-2 h-7 w-full text-[11px]"
+                      className="mt-2 h-7 w-full text-xs"
                       onClick={() => handleMove(row, stageBeforeCancel(row))}
                       title="Kembalikan ke tahap sebelumnya"
                     >

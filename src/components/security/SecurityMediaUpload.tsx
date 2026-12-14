@@ -109,7 +109,7 @@ export const SecurityMediaUpload: React.FC<SecurityMediaUploadProps> = ({
                 className="h-20 w-20 flex-col gap-1"
               >
                 {uploadingFoto ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
-                <span className="text-[10px]">Foto</span>
+                <span className="text-xs">Foto</span>
               </Button>
             </>
           )}

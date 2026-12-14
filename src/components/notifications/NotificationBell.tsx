@@ -62,9 +62,9 @@ const iconMap: Record<AppNotification['icon'], React.ComponentType<any>> = {
 
 const levelStyle: Record<NotifLevel, { dot: string; iconBg: string; iconFg: string }> = {
   critical: { dot: 'bg-rose-500', iconBg: 'bg-rose-500/10', iconFg: 'text-rose-600 dark:text-rose-400' },
-  warning: { dot: 'bg-amber-500', iconBg: 'bg-amber-500/10', iconFg: 'text-amber-600 dark:text-amber-400' },
-  success: { dot: 'bg-emerald-500', iconBg: 'bg-emerald-500/10', iconFg: 'text-emerald-600 dark:text-emerald-400' },
-  info: { dot: 'bg-sky-500', iconBg: 'bg-sky-500/10', iconFg: 'text-sky-600 dark:text-sky-400' },
+  warning: { dot: 'bg-amber-500', iconBg: 'bg-amber-500/10', iconFg: 'text-amber-700 dark:text-amber-400' },
+  success: { dot: 'bg-emerald-500', iconBg: 'bg-emerald-500/10', iconFg: 'text-emerald-700 dark:text-emerald-400' },
+  info: { dot: 'bg-sky-500', iconBg: 'bg-sky-500/10', iconFg: 'text-sky-700 dark:text-sky-400' },
 };
 
 const CATEGORY_GROUPS: { label: string; items: NotifCategory[] }[] = [
@@ -122,7 +122,7 @@ export const NotificationBell: React.FC = () => {
             <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
               <>
-                <span className="absolute top-1 right-1 h-4 min-w-[16px] px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center leading-none">
+                <span className="absolute top-1 right-1 h-4 min-w-[16px] px-1 rounded-full bg-rose-500 text-xs font-bold text-white flex items-center justify-center leading-none">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
                 <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-rose-500/50 animate-ping" />
@@ -134,7 +134,7 @@ export const NotificationBell: React.FC = () => {
           <div className="flex items-center justify-between px-4 py-3 border-b">
             <div>
               <h3 className="font-semibold text-sm">Notifikasi</h3>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {unreadCount > 0 ? `${unreadCount} belum dibaca` : 'Semua sudah dibaca'}
               </p>
             </div>
@@ -179,7 +179,7 @@ export const NotificationBell: React.FC = () => {
                     <p className="text-sm font-medium">
                       {tab === 'unread' ? 'Semua sudah dibaca' : 'Tidak ada notifikasi'}
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       {tab === 'unread'
                         ? 'Pindah tab "Semua" untuk melihat riwayat.'
                         : 'Semua data terpantau baik.'}
@@ -217,7 +217,7 @@ export const NotificationBell: React.FC = () => {
                                 {n.title}
                               </p>
                               {n.description && (
-                                <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                                <p className="text-xs text-muted-foreground mt-0.5 truncate">
                                   {n.description}
                                 </p>
                               )}
@@ -233,12 +233,12 @@ export const NotificationBell: React.FC = () => {
           </Tabs>
 
           <div className="px-4 py-2 border-t bg-muted/30 flex items-center justify-between">
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               Diperbarui otomatis tiap 1 menit
             </span>
             <button
               onClick={clearRead}
-              className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1"
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
               title="Reset status dibaca"
             >
               <RotateCcw className="w-3 h-3" />

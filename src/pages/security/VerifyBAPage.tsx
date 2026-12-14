@@ -48,7 +48,7 @@ const VerifyBAPage: React.FC = () => {
         {data && (
           <>
             <div className="border-2 border-emerald-200 bg-emerald-50 rounded-lg p-5 text-center mb-6">
-              <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-600" />
+              <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-700 dark:text-emerald-400" />
               <h2 className="text-lg font-bold text-emerald-700 mt-2">BA Sah & Tervalidasi</h2>
               <p className="text-xs text-emerald-700 mt-1">
                 Dokumen ini telah ditandatangani secara digital oleh Pemimpin KCP.

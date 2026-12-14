@@ -1,3 +1,4 @@
+import { formatPersen } from '@/lib/uang';
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -288,7 +289,7 @@ export const ATMStatistics: React.FC<ATMStatisticsProps> = ({ data }) => {
                           outerRadius={60} 
                           paddingAngle={2} 
                           dataKey="value"
-                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                          label={({ name, percent }) => `${name}: ${formatPersen((percent * 100), 0)}`}
                           labelLine={false}
                         >
                           {stats.pieData.map((entry, index) => (

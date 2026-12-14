@@ -160,13 +160,14 @@ const About: React.FC = () => {
         <Card className="text-center border-border">
           <CardContent className="py-8 px-6">
             <p className="text-muted-foreground flex items-center justify-center gap-2 mb-2">
-              Dibuat dengan <Flame className="w-4 h-4 text-orange-500 fill-orange-500" /> oleh
+              Dibuat dengan <Flame className="w-4 h-4 text-orange-700 dark:text-orange-400 fill-orange-500" /> oleh
             </p>
 
             <p className="font-display text-2xl font-bold text-foreground mb-4">Haris Fadilah</p>
             <div className="flex items-center justify-center gap-4 mb-6">
               <a
                 href="https://instagram.com/va.ys"
+                aria-label="Instagram Haris Fadilah"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
@@ -175,6 +176,7 @@ const About: React.FC = () => {
               </a>
               <a
                 href="https://www.linkedin.com/in/harisf/"
+                aria-label="LinkedIn Haris Fadilah"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"

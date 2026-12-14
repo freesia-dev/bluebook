@@ -64,7 +64,7 @@ const PeminjamanPage: React.FC = () => {
                       <div className="font-display font-bold truncate">{m.nama_debitur}</div>
                       <div className="text-xs text-muted-foreground font-mono">{labelTempat(m.kode_laci)} · #{nomor(m.nomor_urut)}</div>
                     </button>
-                    <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold flex items-center gap-1',
+                    <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold flex items-center gap-1',
                       sisa < 0 ? 'bg-destructive/15 text-destructive' : sisa <= 1 ? 'bg-warning/20 text-warning-foreground' : 'bg-success/15 text-success')}>
                       {sisa < 0 ? <AlarmClock className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
                       {sisa < 0 ? `lewat ${-sisa} hari` : sisa === 0 ? 'tenggat hari ini' : `tenggat ${sisa} hari`}
@@ -98,7 +98,7 @@ const PeminjamanPage: React.FC = () => {
                       {p.kondisi === 'kurang' && ' · isi kurang'}{p.catatan_kembali && ` · ${p.catatan_kembali}`}
                     </span>
                   </span>
-                  {telat && <span className="text-[11px] rounded-full bg-destructive/15 text-destructive px-2 py-0.5 font-semibold">terlambat</span>}
+                  {telat && <span className="text-xs rounded-full bg-destructive/15 text-destructive px-2 py-0.5 font-semibold">terlambat</span>}
                 </button>
               );
             })}

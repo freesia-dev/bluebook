@@ -161,7 +161,7 @@ export const PenawaranKreditTab: React.FC<Props> = ({
       <Card className="mb-4">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Gift className="w-4 h-4 text-emerald-600" />
+            <Gift className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
             Kandidat Penawaran — Loan Akan Lunas
           </CardTitle>
         </CardHeader>
@@ -179,8 +179,8 @@ export const PenawaranKreditTab: React.FC<Props> = ({
             </Select>
           </div>
           <div className="col-span-2">
-            <Label className="text-xs">Cari</Label>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nama / no rekening" />
+            <Label htmlFor="penawarankreditt-cari" className="text-xs">Cari</Label>
+            <Input id="penawarankreditt-cari" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nama / no rekening" />
           </div>
           <div className="col-span-2 lg:col-span-2 flex flex-wrap items-end gap-4">
             <div className="flex items-center gap-2">
@@ -225,11 +225,11 @@ export const PenawaranKreditTab: React.FC<Props> = ({
                         <TableCell><Checkbox disabled={!hasHp} checked={selected.has(c.l0lnno)} onCheckedChange={() => toggleOne(c.l0lnno)} /></TableCell>
                         <TableCell>
                           <div className="font-medium">{c.nama}</div>
-                          <div className="text-[10px] font-mono text-muted-foreground">{c.l0lnno} • {c.produk}</div>
+                          <div className="text-xs font-mono text-muted-foreground">{c.l0lnno} • {c.produk}</div>
                         </TableCell>
                         <TableCell>
                           <div className="font-medium">{format(c.due, 'dd MMM yyyy', { locale: idLocale })}</div>
-                          <div className="text-[10px] text-muted-foreground">{c.sisaBulan} bulan lagi</div>
+                          <div className="text-xs text-muted-foreground">{c.sisaBulan} bulan lagi</div>
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge style={{ backgroundColor: KOL_COLOR[c.kol] || '#94a3b8', color: 'white' }}>{kolDisplay(c.kol)}</Badge>

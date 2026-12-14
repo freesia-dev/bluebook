@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { NavAgendaKredit } from '@/components/agenda-kredit/NavAgendaKredit';
 import { PageHeader } from '@/components/ui/page-header';
 import { DataTable } from '@/components/ui/data-table';
 import { PK } from '@/types';
@@ -256,7 +257,8 @@ const PKPage: React.FC<PKPageProps> = ({ type, title }) => {
 
   return (
     <MainLayout>
-      <PageHeader title={title} description={`Kelola data ${title}`} />
+      <PageHeader title={title} description={type === 'telihan' ? 'Unit Telihan — data terpisah dari Meranti' : 'Unit Meranti — data terpisah dari Telihan'} />
+      <NavAgendaKredit />
 
       <DataTable
         data={data}

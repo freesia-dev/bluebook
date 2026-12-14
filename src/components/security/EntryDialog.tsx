@@ -112,15 +112,15 @@ export const EntryDialog: React.FC<Props> = ({ open, onOpenChange, shift, entry 
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label>Waktu Kejadian</Label>
-            <Input
+            <Label htmlFor="entrydialog-waktu-kejadian">Waktu Kejadian</Label>
+            <Input id="entrydialog-waktu-kejadian"
               type="datetime-local"
               value={waktu}
               min={minWaktu}
               max={maxWaktu}
               onChange={(e) => setWaktu(e.target.value)}
             />
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Dapat diubah selama shift masih aktif.
             </p>
           </div>

@@ -1,3 +1,4 @@
+import { formatDesimal } from '@/lib/uang';
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { LucideIcon } from 'lucide-react';
@@ -42,11 +43,11 @@ interface StatCardProps {
 /** Warna aksen — hanya untuk ikon, angka tren, dan garis grafik. Badan kartu tetap putih. */
 const ACCENT = {
   blue: 'text-blue-600 dark:text-blue-400',
-  emerald: 'text-emerald-600 dark:text-emerald-400',
-  amber: 'text-amber-600 dark:text-amber-400',
+  emerald: 'text-emerald-700 dark:text-emerald-400',
+  amber: 'text-amber-700 dark:text-amber-400',
   rose: 'text-rose-600 dark:text-rose-400',
   violet: 'text-violet-600 dark:text-violet-400',
-  sky: 'text-sky-600 dark:text-sky-400',
+  sky: 'text-sky-700 dark:text-sky-400',
   primary: 'text-primary',
 } as const;
 
@@ -189,7 +190,7 @@ export const StatCard: React.FC<StatCardProps> = ({
             <div
               className={cn(
                 'mt-2 flex items-center gap-1.5 text-sm font-medium',
-                datar ? 'text-muted-foreground' : good ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400',
+                datar ? 'text-muted-foreground' : good ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400',
               )}
             >
               {datar ? (
@@ -200,7 +201,7 @@ export const StatCard: React.FC<StatCardProps> = ({
                 <ArrowDownRight className="h-3.5 w-3.5" />
               )}
               <span className="tabular-nums">
-                {Math.abs(trend.value).toFixed(trend.value % 1 === 0 ? 0 : 2)}
+                {formatDesimal(Math.abs(trend.value), trend.value % 1 === 0 ? 0 : 2)}
                 {trend.suffix ?? '% dari bulan lalu'}
               </span>
             </div>

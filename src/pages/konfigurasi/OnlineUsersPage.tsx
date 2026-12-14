@@ -133,7 +133,7 @@ const OnlineUsersPage: React.FC = () => {
         <Card>
           <CardContent className="pt-6 flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-              <Wifi className="w-6 h-6 text-green-600 dark:text-green-400" />
+              <Wifi className="w-6 h-6 text-green-700 dark:text-green-400" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Sedang Online</p>
@@ -155,7 +155,7 @@ const OnlineUsersPage: React.FC = () => {
         <Card>
           <CardContent className="pt-6 flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-              <RefreshCw className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+              <RefreshCw className="w-6 h-6 text-amber-700 dark:text-amber-400" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Sinkronisasi</p>
@@ -210,7 +210,7 @@ const OnlineUsersPage: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                             <span className="font-medium">{u.nama}</span>
-                            {isSelf && <Badge variant="secondary" className="text-[10px]">Anda</Badge>}
+                            {isSelf && <Badge variant="secondary" className="text-xs">Anda</Badge>}
                           </div>
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm">{u.email || '-'}</TableCell>
@@ -244,7 +244,7 @@ const OnlineUsersPage: React.FC = () => {
               </Table>
             </div>
           )}
-          <p className="text-[11px] text-muted-foreground mt-3">
+          <p className="text-xs text-muted-foreground mt-3">
             Presensi didasarkan pada koneksi realtime aktif. User yang menutup tab akan otomatis hilang dari daftar dalam beberapa detik.
           </p>
         </CardContent>

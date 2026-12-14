@@ -1,3 +1,4 @@
+import { useStatusSesi, KeLogin, LayarMemeriksaSesi } from '@/components/layout/PenjagaSesi';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -286,6 +287,7 @@ function susunSlide(d: WrappedData): Slide[] {
  */
 const WrappedPage: React.FC = () => {
   const { isAuthenticated, isApproved, userName } = useAuth();
+  const statusSesi = useStatusSesi();
   const navigate = useNavigate();
   const { data, isLoading } = useWrapped(userName || '');
   const [i, setI] = useState(0);
@@ -303,7 +305,8 @@ const WrappedPage: React.FC = () => {
     return () => document.removeEventListener('keydown', onKey);
   }, [total, navigate]);
 
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (statusSesi === 'memuat') return <LayarMemeriksaSesi />;
+  if (!isAuthenticated) return <KeLogin />;
   if (!isApproved) return <Navigate to="/dashboard" replace />;
 
   if (isLoading || !data) {

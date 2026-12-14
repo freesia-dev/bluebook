@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { NavAgendaKredit } from '@/components/agenda-kredit/NavAgendaKredit';
 import { PageHeader } from '@/components/ui/page-header';
 import { DataTable } from '@/components/ui/data-table';
 import { Button } from '@/components/ui/button';
@@ -327,7 +328,7 @@ const AgendaKreditPage: React.FC = () => {
   if (isLoading) {
     return (
       <MainLayout>
-        <PageHeader title="Agenda Kredit" description="Kelola data agenda kredit KC Telihan" />
+        <PageHeader title="Agenda Kredit" description="Semua unit (Telihan &amp; Meranti) — agenda pengajuan kredit" />
         <div className="flex items-center justify-center h-64">
           <div className="animate-pulse text-muted-foreground">Memuat data...</div>
         </div>
@@ -339,8 +340,9 @@ const AgendaKreditPage: React.FC = () => {
     <MainLayout>
       <PageHeader 
         title="Agenda Kredit" 
-        description="Kelola data agenda kredit KC Telihan"
+        description="Semua unit (Telihan &amp; Meranti) — agenda pengajuan kredit"
       />
+      <NavAgendaKredit />
 
       <DataTable
         data={data}
@@ -430,16 +432,16 @@ const AgendaKreditPage: React.FC = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Tujuan Disposisi</Label>
-              <Input 
+              <Label htmlFor="agendakreditpage-tujuan-disposisi">Tujuan Disposisi</Label>
+              <Input id="agendakreditpage-tujuan-disposisi" 
                 placeholder="Tujuan disposisi surat"
                 value={formData.tujuanDisposisi}
                 onChange={(e) => setFormData({...formData, tujuanDisposisi: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label>Keterangan Lainnya</Label>
-              <Textarea 
+              <Label htmlFor="agendakreditpage-keterangan-lainnya">Keterangan Lainnya</Label>
+              <Textarea id="agendakreditpage-keterangan-lainnya" 
                 placeholder="Keterangan tambahan (opsional)"
                 value={formData.keterangan}
                 onChange={(e) => setFormData({...formData, keterangan: e.target.value})}
@@ -552,36 +554,36 @@ const AgendaKreditPage: React.FC = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Nomor Surat Masuk</Label>
-              <Input 
+              <Label htmlFor="agendakreditpage-nomor-surat-masuk">Nomor Surat Masuk</Label>
+              <Input id="agendakreditpage-nomor-surat-masuk" 
                 value={formData.nomorSuratMasuk}
                 onChange={(e) => setFormData({...formData, nomorSuratMasuk: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label>Nama Pengirim</Label>
-              <Input 
+              <Label htmlFor="agendakreditpage-nama-pengirim">Nama Pengirim</Label>
+              <Input id="agendakreditpage-nama-pengirim" 
                 value={formData.namaPengirim}
                 onChange={(e) => setFormData({...formData, namaPengirim: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label>Perihal</Label>
-              <Input 
+              <Label htmlFor="agendakreditpage-perihal">Perihal</Label>
+              <Input id="agendakreditpage-perihal" 
                 value={formData.perihal}
                 onChange={(e) => setFormData({...formData, perihal: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label>Tujuan Disposisi</Label>
-              <Input 
+              <Label htmlFor="agendakreditpage-tujuan-disposisi-2">Tujuan Disposisi</Label>
+              <Input id="agendakreditpage-tujuan-disposisi-2" 
                 value={formData.tujuanDisposisi}
                 onChange={(e) => setFormData({...formData, tujuanDisposisi: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label>Keterangan</Label>
-              <Textarea 
+              <Label htmlFor="agendakreditpage-keterangan">Keterangan</Label>
+              <Textarea id="agendakreditpage-keterangan" 
                 value={formData.keterangan}
                 onChange={(e) => setFormData({...formData, keterangan: e.target.value})}
               />

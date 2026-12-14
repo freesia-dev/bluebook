@@ -17,6 +17,21 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-14-tampilan-baru',
+    tanggal: '2026-12-14',
+    judul: 'Tampilan lebih rapi, pencarian semua hal, dan refresh tidak lagi lempar ke Dashboard',
+    poin: [
+      'Refresh halaman atau membuka tautan langsung (bookmark, WA, QR) sekarang tetap di halaman itu — tidak lagi dilempar ke Dashboard. Kalau perlu masuk dulu, setelah login kamu dibawa kembali ke halaman tujuan.',
+      'Menu samping disusun jadi 5 kelompok: Beranda, Kredit, Arsip, Layanan, Admin. Agenda Kredit dikelompokkan per unit (Semua unit · Telihan · Meranti) dan ada pintasan antar-buku di atas tiap halamannya.',
+      'Pencarian (Ctrl K atau tombol Cari) mencakup semua halaman, data (surat, agenda, debitur MLF, map arsip, polis, kardus, ATM, CS), aksi cepat, dan bisa langsung bertanya ke Tanya Bluebook.',
+      'Di HP & tablet ada dock menu di bawah layar. Tabel berubah jadi kartu di layar < 1024 px; di laptop kolom Aksi selalu terlihat.',
+      'Warna status, persen (pakai koma: 9,78%), dan huruf kecil dibuat lebih mudah dibaca. Mode gelap memakai biru Bankaltimtara.',
+      'Menu akun (klik nama di kiri bawah) punya "Ubah password". Admin bisa reset password pengguna: kirim tautan ke email atau atur password baru.',
+      'Executive Dashboard lebih lengkap: ringkasan periode, tren NPL/KKR, perpindahan kolektibilitas, KOL 1 yang mulai menunggak, dan kredit jatuh tempo 90 hari.',
+      'Tanya Bluebook lebih paham bahasa santai & singkatan (brp, yg, tlh, DPK, macet, os) dan salah ketik nama.',
+    ],
+  },
+  {
     id: '2026-12-10-sortir-rapi',
     tanggal: '2026-12-10',
     judul: 'Sortir laci polis dan map lunas langsung ke kardus',

@@ -7,7 +7,7 @@ import {
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { OjkReportDialog } from '@/components/ojk/OjkReportDialog';
-import { bukaTanya, useBolehTanya } from '@/components/tanya/TanyaBluebook';
+import { bukaTanya, useBolehTanya } from '@/components/tanya/buka';
 import kepala from '@/assets/tanya/maskot-kepala.webp';
 import { useDashboardBento, useRingkasArsip, useRingkasATM, type UnitDash } from '@/hooks/use-dashboard-bento';
 
