@@ -8,7 +8,10 @@ import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
  * main.tsx, yang tidak lagi kebagian event-nya karena error sudah ditangkap
  * boundary ini. Dijaga maksimal sekali per 10 detik supaya tidak loop.
  */
-const CHUNK_ERR = /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Loading chunk .* failed/i;
+// "reading 'default'": penjaga vite:preloadError (lib/app-refresh.ts) membatalkan
+// error preload, sehingga React.lazy menerima modul kosong. Ini juga tanda berkas
+// halaman versi lama sudah hilang dari server setelah deploy → cukup muat ulang.
+const CHUNK_ERR = /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|Loading chunk .* failed|reading 'default'|evaluating '[^']*\.default'/i;
 function reloadIfChunkError(error: unknown): boolean {
   const msg = String((error as any)?.message || error || '');
   if (!CHUNK_ERR.test(msg)) return false;
