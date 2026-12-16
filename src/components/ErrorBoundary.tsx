@@ -1,4 +1,5 @@
 import React from 'react';
+import { pulihkanPenuh, bolehPulihPenuh } from '@/lib/app-refresh';
 import { useLocation } from 'react-router-dom';
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
 
@@ -18,9 +19,15 @@ function reloadIfChunkError(error: unknown): boolean {
   try {
     const key = '__chunk_reload_at';
     const last = Number(sessionStorage.getItem(key) || 0);
-    if (Date.now() - last > 10_000) {
+    if (Date.now() - last > 60_000) {
+      // percobaan pertama: muat ulang biasa
       sessionStorage.setItem(key, String(Date.now()));
       window.location.reload();
+      return true;
+    }
+    // masih gagal setelah muat ulang → index.html lama tersimpan di service worker
+    if (bolehPulihPenuh()) {
+      void pulihkanPenuh();
       return true;
     }
   } catch {
@@ -92,7 +99,9 @@ export const PageErrorFallback: React.FC<{ error: Error; onRetry: () => void }> 
         type="button"
         onClick={() => {
           onRetry();
-          window.location.reload();
+          // berkas halaman versi lama → lepas service worker & cache dulu; selain itu muat ulang biasa
+          if (CHUNK_ERR.test(String(error?.message || error))) void pulihkanPenuh();
+          else window.location.reload();
         }}
         className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
       >
