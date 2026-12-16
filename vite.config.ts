@@ -80,6 +80,9 @@ export default defineConfig(() => ({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
+        // ExcelJS (±900 KB) hanya dipakai saat tombol Excel ditekan — tidak ikut
+        // diunduh service worker ke setiap perangkat; dimuat dari jaringan saat perlu.
+        globIgnores: ["**/exceljs*.js"],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

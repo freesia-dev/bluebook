@@ -118,6 +118,8 @@ export interface DebiturArsip {
   nik: string | null;
   /** Nomor CIF — pengikat utama satu orang. */
   cif?: string | null;
+  /** ditandai "bukan orang yang sama" di layar tinjau nama kembar */
+  tinjau_beda_at?: string | null;
   catatan: string | null;
   created_at: string;
 }

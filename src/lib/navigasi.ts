@@ -146,6 +146,7 @@ export const NAVIGASI: SeksiNav[] = [
           { label: 'Pindai QR', href: '/arsip/pindai', menu: false, kata: ['scan', 'qr', 'kamera'] },
           { label: 'Opname Arsip', href: '/arsip/opname', menu: false, kata: ['cek fisik', 'stock opname'] },
           { label: 'Cetak Label', href: '/arsip/label', menu: false, kata: ['label map', 'label laci', 'stiker', 'qr'] },
+          { label: 'Debitur & CIF', href: '/arsip/debitur', menu: false, kata: ['cif', 'debitur dobel', 'nama kembar', 'gabung debitur', 'mlf lama'] },
         ],
       },
     ],

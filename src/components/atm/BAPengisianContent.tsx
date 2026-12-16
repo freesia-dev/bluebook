@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
+import { cetakDiJendelaBaru } from '@/lib/cetak-jendela';
 import { PengisianATM, ATMConfig, KartuTertelan, SelisihATM } from '@/types';
 import { getPengisianATM, getATMConfig, getKartuTertelan, getSelisihATM, formatRupiah, addKartuTertelan, deleteKartuTertelan } from '@/lib/atm-store';
 import { format } from 'date-fns';
@@ -143,12 +144,7 @@ const BAPengisianContent = () => {
       toast({ title: 'Error', description: 'Popup blocker aktif. Izinkan popup untuk mencetak.', variant: 'destructive' });
       return;
     }
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Berita Acara Pengisian ATM</title>
-        <style>
+    cetakDiJendelaBaru(printWindow, 'Berita Acara Pengisian ATM', `
           /* Ukuran & margin mengikuti berkas Word acuan (A4, tepi 2,54 cm) */
           @page { size: A4; margin: 15mm 25mm 25mm; }
           * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -161,13 +157,7 @@ const BAPengisianContent = () => {
           table { border-collapse: collapse; width: 100%; }
           td { vertical-align: top; }
           @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-        </style>
-      </head>
-      <body>${printRef.current.innerHTML}</body>
-      </html>
-    `);
-    printWindow.document.close();
-    setTimeout(() => printWindow.print(), 250);
+        `, printRef.current);
   };
 
   const calculateValues = () => {

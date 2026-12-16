@@ -1,3 +1,4 @@
+import { exportToExcel } from '@/lib/export';
 import React, { useEffect, useState } from 'react';
 import { formatRupiah } from '@/lib/uang';
 import { formatCurrencyInput, parseCurrencyValue } from '@/hooks/use-currency-input';
@@ -15,7 +16,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { addSi, CSSi, deleteSi, getNextSiNomor, getSiList, updateSi } from '@/lib/cs-store';
-import * as XLSX from 'xlsx';
 import { Download } from 'lucide-react';
 import { CSImportButton, ImportMode, ImportResult } from '@/components/cs/CSImportButton';
 import { CSDeleteAllButton } from '@/components/cs/CSDeleteAllButton';
@@ -90,15 +90,12 @@ const SIPage: React.FC = () => {
   };
 
   const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(data.map((r) => ({
+    void exportToExcel(data.map((r) => ({
       'No': r.nomor_urut, 'Kode SI': r.kode_si, 'Rekening Debet': r.rekening_debet,
       'Rekening Kredit': r.rekening_kredit, 'Nama': r.nama_nasabah, 'Nominal': r.nominal,
       'Tanggal Mulai': r.tanggal_mulai, 'Tanggal Berakhir': r.tanggal_berakhir, 'Status': r.status,
       'Keterangan': r.keterangan, 'User': r.user_input,
-    })));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'SI');
-    XLSX.writeFile(wb, 'Standing_Instruction.xlsx');
+    })), 'Standing_Instruction', 'Standing Instruction');
   };
 
   const handleImport = async (rows: Record<string, unknown>[], mode: ImportMode): Promise<ImportResult> => {

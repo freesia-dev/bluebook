@@ -29,6 +29,8 @@ export interface SumberData {
   berkas: () => Promise<BerkasArsip[]>;
   pinjamAktif: () => Promise<PinjamAktif[]>;
   kontak: (lnno: string[]) => Promise<Record<string, string>>;
+  /** CIF tiap debitur arsip (id → CIF) */
+  cifDebitur?: () => Promise<Record<string, string>>;
   hariIni: Date;
 }
 
@@ -248,7 +250,18 @@ function bantuan(): Jawaban {
 }
 
 // ------------------------------------------------------------------ profil
-async function profil(nama: string, rows: MLFRow[], d: SumberData, tglData: string): Promise<HasilTanya> {
+async function profil(namaAtauCif: string, rows: MLFRow[], d: SumberData, tglData: string): Promise<HasilTanya> {
+  // "info debitur CIF 12345" → langsung pakai CIF, nama diambil dari datanya
+  const mCif = namaAtauCif.match(/^\s*cif\s*[:#]?\s*([0-9A-Za-z-]{3,})\s*$/i);
+  const cifPilihan = mCif ? mCif[1] : null;
+  let nama = namaAtauCif;
+  if (cifPilihan) {
+    const r0 = rows.find((r) => (r.l0fisn || '').trim() === cifPilihan);
+    let m0: RekeningMaster | undefined;
+    if (!r0) { try { m0 = (await d.arsipMaster()).find((m) => (m.cif || '').trim() === cifPilihan); } catch { m0 = undefined; } }
+    nama = r0?.l0name || m0?.nama_debitur || '';
+    if (!nama) return { paham: ['profil debitur', `CIF ${cifPilihan}`], jawab: { tipe: 'teks', teks: `CIF ${cifPilihan} tidak ditemukan di MLF ${tglData} maupun di riwayat kredit.` } };
+  }
   const cari = cariNamaLonggar(rows, nama);
   let master: RekeningMaster[] = [];
   try {
@@ -287,7 +300,36 @@ async function profil(nama: string, rows: MLFRow[], d: SumberData, tglData: stri
     }
   }
 
-  const milik = rows.filter((r) => kunciNama(r.l0name) === kunciNama(namaPasti));
+  // CIF = satu orang. Nama hanya dipakai untuk menemukan CIF-nya; setelah itu
+  // semua kredit ber-CIF sama ikut, walau ejaan namanya berbeda.
+  const cifDari = (v: string | null | undefined) => (v || '').trim() || null;
+  const senama = rows.filter((r) => kunciNama(r.l0name) === kunciNama(namaPasti));
+  const cifSenama = [...new Set([
+    ...senama.map((r) => cifDari(r.l0fisn)),
+    ...master.filter((m) => kunciNama(m.nama_debitur) === kunciNama(namaPasti)).map((m) => cifDari(m.cif)),
+  ].filter(Boolean) as string[])];
+  if (cifSenama.length > 1 && !cifPilihan) {
+    return {
+      paham: ['profil debitur', `nama = "${namaPasti}"`, `${cifSenama.length} CIF berbeda`],
+      jawab: {
+        tipe: 'pilih',
+        teks: `Ada ${cifSenama.length} orang bernama ${namaPasti} (CIF berbeda). Yang mana?`,
+        opsi: cifSenama.slice(0, 8).map((c) => {
+          const contoh = senama.find((r) => cifDari(r.l0fisn) === c);
+          return { label: `${namaPasti} · CIF ${c}`, sub: contoh ? `${contoh.lytitl ?? ''} · akad ${tanggal(contoh.date) ?? '—'}` : 'riwayat kredit', kirim: `info debitur CIF ${c}` };
+        }),
+      },
+    };
+  }
+  const cifOrang = cifPilihan ? [cifPilihan] : cifSenama;
+  const punyaOrang = (namaBaris: string | null | undefined, cif: string | null | undefined) => {
+    const c = cifDari(cif);
+    if (c && cifOrang.length) return cifOrang.includes(c);
+    return kunciNama(namaBaris) === kunciNama(namaPasti);
+  };
+  const milik = rows.filter((r) => punyaOrang(r.l0name, r.l0fisn));
+  const namaLain = [...new Set([...milik.map((r) => r.l0name), ...master.filter((m) => punyaOrang(m.nama_debitur, m.cif)).map((m) => m.nama_debitur)]
+    .filter((x): x is string => !!x && kunciNama(x) !== kunciNama(namaPasti)))];
   const aktif: KreditProfil[] = milik
     .sort((a, b) => urutTanggal(b.date, a.date))
     .map((r) => ({
@@ -309,7 +351,7 @@ async function profil(nama: string, rows: MLFRow[], d: SumberData, tglData: stri
     }));
   const lnAktif = new Set(milik.map((r) => r.l0lnno).filter(Boolean) as string[]);
   const riwayat: KreditProfil[] = master
-    .filter((m) => kunciNama(m.nama_debitur) === kunciNama(namaPasti) && !lnAktif.has(m.no_rekening))
+    .filter((m) => punyaOrang(m.nama_debitur, m.cif) && !lnAktif.has(m.no_rekening))
     .sort((a, b) => urutTanggal(b.tanggal_akad, a.tanggal_akad))
     .map((m) => ({
       l0lnno: m.no_rekening,
@@ -332,11 +374,15 @@ async function profil(nama: string, rows: MLFRow[], d: SumberData, tglData: stri
   // map arsip
   const map: MapProfil[] = [];
   try {
-    const [berkas, pinjam] = await Promise.all([d.berkas(), d.pinjamAktif().catch(() => [] as PinjamAktif[])]);
+    const [berkas, pinjam, cifDeb] = await Promise.all([
+      d.berkas(), d.pinjamAktif().catch(() => [] as PinjamAktif[]), d.cifDebitur ? d.cifDebitur().catch(() => ({} as Record<string, string>)) : Promise.resolve({} as Record<string, string>),
+    ]);
     const semuaLn = new Set([...lnAktif, ...riwayat.map((r) => r.l0lnno).filter(Boolean)] as string[]);
     const pinjamPer = new Map(pinjam.map((x) => [x.berkas_id, x]));
     for (const b of berkas) {
-      if (!(kunciNama(b.nama_debitur) === kunciNama(namaPasti) || (b.no_rekening && semuaLn.has(b.no_rekening)))) continue;
+      const cifMap = b.debitur_id ? cifDeb[b.debitur_id] : undefined;
+      const lewatCif = !!(cifOrang.length && cifMap && cifOrang.includes(cifMap));
+      if (!(lewatCif || (b.no_rekening && semuaLn.has(b.no_rekening)) || (!cifOrang.length && kunciNama(b.nama_debitur) === kunciNama(namaPasti)))) continue;
       const pj = pinjamPer.get(b.id);
       const lokasi = `Laci ${b.kode_laci} · #${String(b.nomor_urut).padStart(3, '0')}`;
       if (b.diserahkan_at) map.push({ kode: b.kode_map, lokasi, status: 'sudah diserahkan', nada: 'abu' });
@@ -361,10 +407,12 @@ async function profil(nama: string, rows: MLFRow[], d: SumberData, tglData: stri
   const nunggak = aktif.filter((k) => k.tunggakan > 0);
   if (nunggak.length) catatan.push(`Ada tunggakan ${rp(nunggak.reduce((s, k) => s + k.tunggakan, 0))}.`);
   if (!aktif.length) catatan.push(`Tidak ada kredit aktif di MLF ${tglData}.`);
+  if (namaLain.length) catatan.push(`Juga tercatat dengan ejaan: ${namaLain.slice(0, 3).join(', ')} (CIF sama).`);
   const sejak = [...aktif, ...riwayat].map((k) => k.akad).filter(Boolean).sort()[0];
   const contoh = milik[0];
   const ringkasanTeks = [
     aktif.length ? (aktif.some((k) => k.jenis.startsWith('Produktif')) ? 'Produktif' : 'Konsumtif') : 'Tidak aktif',
+    cifOrang.length === 1 ? `CIF ${cifOrang[0]}` : null,
     contoh?.ecname || null,
     contoh ? `unit ${unitTeks(contoh)}` : null,
     sejak ? `debitur sejak ${sejak.slice(0, 4)}` : null,

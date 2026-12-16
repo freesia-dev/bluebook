@@ -35,6 +35,8 @@ export interface JawabTabel {
   catatan?: string[];
   /** nama berkas saat diunduh (tanpa ekstensi) */
   namaFile: string;
+  /** kalimat yang ditanyakan — ikut dicetak di berkas unduhan */
+  pertanyaan?: string;
   kosong?: string;
 }
 

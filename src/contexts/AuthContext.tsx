@@ -194,7 +194,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const permissions = applyRoleOverrides(role, overrides);
 
   const isAdmin = role === 'admin';
-  if (typeof window !== 'undefined') { (window as any).__BLUEBOOK_IS_ADMIN__ = isAdmin; (window as any).__BLUEBOOK_CAN_EXPORT__ = isAdmin || role === 'pemimpin'; }
+  if (typeof window !== 'undefined') { (window as any).__BLUEBOOK_IS_ADMIN__ = isAdmin; (window as any).__BLUEBOOK_CAN_EXPORT__ = isAdmin || role === 'pemimpin'; (window as any).__BLUEBOOK_USER_NAME__ = userName; }
   const isDemo = role === 'demo';
   const canEdit = permissions.canEdit;
 

@@ -365,6 +365,10 @@ export function pahami(kalimat: string, hariIni = new Date()): Perintah | null {
     if (nama && nama.length >= 2) return { jenis: 'posisi_map', nama };
   }
 
+  // profil lewat nomor CIF: "info debitur CIF 1234567", "cif 1234567"
+  const cifCari = t.match(/\bcif\s*[:#]?\s*([0-9][0-9a-z-]{2,})\b/);
+  if (cifCari && !/\b(map|laci)\b/.test(t)) return { jenis: 'profil', nama: `CIF ${cifCari[1].toUpperCase()}` };
+
   // profil satu debitur
   const profil =
     t.match(/\b(?:info|informasi|profil|profile|data|detail|detil|riwayat|cek|lihat|cari|tentang)\b.*?\b(?:atas nama|a\.?\s?n\.?|debitur|nasabah|tentang)\s+(.+)$/) ||

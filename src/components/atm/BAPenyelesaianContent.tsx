@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
+import { cetakDiJendelaBaru } from '@/lib/cetak-jendela';
 import { PenyelesaianSelisih, SelisihATM } from '@/types';
 import { getPenyelesaianSelisih, getSelisihByPenyelesaianId, generateBANumber } from '@/lib/penyelesaian-store';
 import { format } from 'date-fns';
@@ -71,12 +72,7 @@ const BAPenyelesaianContent: React.FC<BAPenyelesaianContentProps> = ({ initialId
       toast({ title: 'Error', description: 'Popup blocker aktif. Izinkan popup untuk mencetak.', variant: 'destructive' });
       return;
     }
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>BA Penyelesaian Selisih ATM</title>
-        <style>
+    cetakDiJendelaBaru(printWindow, 'BA Penyelesaian Selisih ATM', `
           @page { size: A4; margin: 15mm 20mm; }
           * { margin: 0; padding: 0; box-sizing: border-box; }
           body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.4; color: #000; }
@@ -85,13 +81,7 @@ const BAPenyelesaianContent: React.FC<BAPenyelesaianContentProps> = ({ initialId
           table.data-table th, table.data-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
           table.data-table th { background: #f5f5f5; font-weight: bold; text-align: center; }
           @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-        </style>
-      </head>
-      <body>${printRef.current.innerHTML}</body>
-      </html>
-    `);
-    printWindow.document.close();
-    setTimeout(() => printWindow.print(), 250);
+        `, printRef.current);
   };
 
   return (

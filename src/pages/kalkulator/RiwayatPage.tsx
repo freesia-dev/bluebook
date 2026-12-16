@@ -1,3 +1,5 @@
+import { formatNominal } from '@/lib/uang';
+import { formatDesimal } from '@/lib/uang';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
@@ -140,8 +142,7 @@ const rowToCardData = (s: LoanSimulationRow): SimulasiCardData => {
   };
 };
 
-const exportRowToExcel = (s: LoanSimulationRow) => {
-  const wb = XLSX.utils.book_new();
+const exportRowToExcel = async (s: LoanSimulationRow) => {
   const r = s.hasil_ringkasan || ({} as any);
   const cerdasLabel = getCerdasLabel(s);
   const cerdas = getCerdas(s);
@@ -167,12 +168,12 @@ const exportRowToExcel = (s: LoanSimulationRow) => {
     ['Plafon', s.plafon],
     ['Tenor (bulan)', s.tenor_bulan],
     ['Tanggal Akad', s.tanggal_akad || '-'],
-    ['Bunga p.a.', `${s.bunga_pa}%`],
+    ['Bunga p.a.', `${formatDesimal(Number(s.bunga_pa) || 0, 2)}%`],
     ['Program Promo', cerdasLabel ? `${getPromoNama(s)} — ${cerdasLabel}` : '-'],
     ['Gaji Pokok', s.gaji_pokok ?? s.gaji ?? 0],
     ['TTP / Pendapatan Lainnya', s.ttp ?? 0],
     ['Total Penghasilan', s.gaji],
-    ['Provisi', `${s.provisi_pct}%`],
+    ['Provisi', `${formatDesimal(Number(s.provisi_pct) || 0, 2)}%`],
     ['Sumber Asuransi Jiwa', s.asuransi_provider === 'alamin' ? "Al-Amin (AT TA'MIN UM)" : 'Pialang Asuransi'],
     ['Asuransi Jiwa — Premi Aktual', ins.premiJiwaAktual],
     [`Asuransi Jiwa — Subsidi Bank${cerdasLabel ? ` (${getPromoNama(s)})` : ''}`, ins.subsidiBank],
@@ -213,20 +214,13 @@ const exportRowToExcel = (s: LoanSimulationRow) => {
       ['Beban Debitur', toNumber(cerdas.selisihDebitur, toNumber(s.cerdas_selisih_debitur))],
     );
   }
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ringkasan), 'Ringkasan');
-
-  if (s.tabel_angsuran && s.tabel_angsuran.length) {
-    const ang = s.tabel_angsuran.map((row) => ({
-      No: row.bulan,
-      Tanggal: row.tanggal,
-      Pokok: row.pokok,
-      Bunga: row.bunga,
-      Angsuran: row.angsuran,
-      'Saldo Pokok': row.saldo,
-    }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ang), 'Tabel Angsuran');
-  }
-  XLSX.writeFile(wb, `Simulasi_${s.nama_debitur.replace(/\s+/g, '_')}_${s.id.slice(0, 8)}.xlsx`);
+  const { unduhExcel, ringkasanDariAoa, KOLOM_ANGSURAN } = await import('@/lib/ekspor/excel');
+  await unduhExcel({
+    nama: 'Simulasi',
+    akhiran: s.nama_debitur,
+    ringkasan: { judul: `Simulasi Angsuran Kredit — ${s.nama_debitur}`, keterangan: ['Dokumen simulasi — bukan perjanjian kredit. Nilai dapat berubah sewaktu-waktu.'], baris: ringkasanDariAoa(ringkasan.slice(2)) },
+    sheet: s.tabel_angsuran?.length ? [{ nama: 'Tabel Angsuran', judul: `Tabel angsuran — ${s.nama_debitur}`, kolom: KOLOM_ANGSURAN, baris: s.tabel_angsuran as unknown as Record<string, unknown>[] }] : [],
+  });
   catatKejadian('export', { format: 'excel' });
 };
 
@@ -312,47 +306,47 @@ const exportRowToPDF = async (s: LoanSimulationRow) => {
       ['Jenis Kelamin', ':', s.jenis_kelamin === 'L' ? 'Laki-laki' : s.jenis_kelamin === 'P' ? 'Perempuan' : '-', 'Plafon', ':', fmtRp(s.plafon)],
       ['Tgl Lahir', ':', s.tanggal_lahir ? new Date(s.tanggal_lahir).toLocaleDateString('id-ID') : '-', 'Tenor', ':', `${s.tenor_bulan} bulan`],
       ['Pekerjaan', ':', s.pekerjaan || '-', 'Tanggal Akad', ':', s.tanggal_akad ? new Date(s.tanggal_akad).toLocaleDateString('id-ID') : '-'],
-      ['Instansi', ':', s.instansi || '-', 'Bunga p.a.', ':', `${s.bunga_pa}%${cerdasLabel ? ` (${getPromoNama(s)})` : ''}`],
+      ['Instansi', ':', s.instansi || '-', 'Bunga p.a.', ':', `${formatDesimal(Number(s.bunga_pa) || 0, 2)}%${cerdasLabel ? ` (${getPromoNama(s)})` : ''}`],
       ['Pilihan Karir', ':', s.pilihan_karir || '-', 'Gaji Pokok', ':', fmtRp(s.gaji_pokok ?? s.gaji ?? 0)],
       ['AO', ':', s.nama_ao || '-', 'TTP / Lainnya', ':', fmtRp(s.ttp ?? 0)],
       ['Promo', ':', cerdasLabel ? `${getPromoNama(s)} — ${cerdasLabel}` : '-', 'Total Penghasilan', ':', fmtRp(s.gaji)],
-      ['', '', '', 'Provisi', ':', `${s.provisi_pct}%`],
+      ['', '', '', 'Provisi', ':', `${formatDesimal(Number(s.provisi_pct) || 0, 2)}%`],
     ],
     margin: { left: M, right: M },
   });
 
   let yy = (doc as any).lastAutoTable.finalY + 4;
   const summaryRows: any[] = [
-    ['Angsuran Pertama', fmtNumber(r.angsuranPertama ?? 0)],
-    ['Angsuran Terakhir', fmtNumber(r.angsuranTerakhir ?? 0)],
-    ['Total Angsuran', fmtNumber(r.totalAngsuran ?? 0)],
-    ['Total Bunga', fmtNumber(r.totalBunga ?? 0)],
-    [`Asuransi Jiwa (${s.asuransi_provider === 'alamin' ? 'Al-Amin' : 'Pialang'})`, fmtNumber(ins.asuransiJiwaBeban)],
+    ['Angsuran Pertama', formatNominal(r.angsuranPertama ?? 0)],
+    ['Angsuran Terakhir', formatNominal(r.angsuranTerakhir ?? 0)],
+    ['Total Angsuran', formatNominal(r.totalAngsuran ?? 0)],
+    ['Total Bunga', formatNominal(r.totalBunga ?? 0)],
+    [`Asuransi Jiwa (${s.asuransi_provider === 'alamin' ? 'Al-Amin' : 'Pialang'})`, formatNominal(ins.asuransiJiwaBeban)],
   ];
   if (cerdas && cerdas.skema !== 'top_up') {
     summaryRows.push(
-      ['Premi Jiwa Aktual', fmtNumber(ins.premiJiwaAktual)],
-      [`Subsidi Bank (${getPromoNama(s)})`, `(${fmtNumber(ins.subsidiBank)})`],
+      ['Premi Jiwa Aktual', formatNominal(ins.premiJiwaAktual)],
+      [`Subsidi Bank (${getPromoNama(s)})`, `(${formatNominal(ins.subsidiBank)})`],
     );
   }
   summaryRows.push(
-    ['Asuransi Kredit (Pialang)', fmtNumber(ins.premiKredit)],
-    ['Total Asuransi Masuk Potongan', fmtNumber(ins.totalAsuransi)],
-    ['Provisi', fmtNumber(r.provisi ?? 0)],
-    ...getBiayaList(s).map((b) => [b.label, fmtNumber(b.nominal)]),
-    ['Blokir Angsuran', fmtNumber(r.blokir ?? 0)],
-    ['Total Potongan di Muka', fmtNumber(r.total ?? 0)],
+    ['Asuransi Kredit (Pialang)', formatNominal(ins.premiKredit)],
+    ['Total Asuransi Masuk Potongan', formatNominal(ins.totalAsuransi)],
+    ['Provisi', formatNominal(r.provisi ?? 0)],
+    ...getBiayaList(s).map((b) => [b.label, formatNominal(b.nominal)]),
+    ['Blokir Angsuran', formatNominal(r.blokir ?? 0)],
+    ['Total Potongan di Muka', formatNominal(r.total ?? 0)],
   );
   if (s.ada_pelunasan && pelunasan.totalPelunasan > 0) {
     summaryRows.push(
-      ['Outstanding Pokok', fmtNumber(pelunasan.outPokok)],
-      ['Outstanding Bunga', fmtNumber(pelunasan.outBunga)],
-      ['Total Pelunasan', fmtNumber(pelunasan.totalPelunasan)],
+      ['Outstanding Pokok', formatNominal(pelunasan.outPokok)],
+      ['Outstanding Bunga', formatNominal(pelunasan.outBunga)],
+      ['Total Pelunasan', formatNominal(pelunasan.totalPelunasan)],
     );
   }
   summaryRows.push([
     { content: 'DANA DITERIMA DEBITUR', styles: { fontStyle: 'bold', fillColor: BRAND_ORANGE, textColor: 255 } },
-    { content: fmtNumber(r.danaDiterima ?? 0), styles: { fontStyle: 'bold', fillColor: BRAND_ORANGE, textColor: 255, halign: 'right' } },
+    { content: formatNominal(r.danaDiterima ?? 0), styles: { fontStyle: 'bold', fillColor: BRAND_ORANGE, textColor: 255, halign: 'right' } },
   ]);
   autoTable(doc, {
     startY: yy,
@@ -372,10 +366,10 @@ const exportRowToPDF = async (s: LoanSimulationRow) => {
       body: s.tabel_angsuran.map((row) => [
         row.bulan,
         new Date(row.tanggal).toLocaleDateString('id-ID'),
-        fmtNumber(row.pokok),
-        fmtNumber(row.bunga),
-        fmtNumber(row.angsuran),
-        fmtNumber(row.saldo),
+        formatNominal(row.pokok),
+        formatNominal(row.bunga),
+        formatNominal(row.angsuran),
+        formatNominal(row.saldo),
       ]),
       styles: { fontSize: 7.5, cellPadding: 1.5, textColor: TEXT_DARK },
       headStyles: { fillColor: BRAND_BLUE, textColor: 255 },
@@ -392,7 +386,7 @@ const exportRowToPDF = async (s: LoanSimulationRow) => {
     });
   }
 
-  doc.save(`Simulasi_${s.nama_debitur.replace(/\s+/g, '_')}_${s.id.slice(0, 8)}.pdf`);
+  doc.save((await import('@/lib/ekspor/excel')).namaBerkas('Simulasi', s.nama_debitur, 'pdf'));
   catatKejadian('export', { format: 'pdf' });
 };
 
@@ -621,7 +615,7 @@ const RiwayatPage: React.FC = () => {
       });
       const blob = await canvasToJpegBlob(canvas);
       // lewat downloadBlob supaya tetap ter-download di mode PWA (installed app)
-      downloadBlob(blob, `Simulasi_${s.nama_debitur.replace(/\s+/g, '_')}_${s.id.slice(0, 8)}.jpg`);
+      downloadBlob(blob, `Bluebook_Simulasi_${s.nama_debitur.replace(/[^\w-]+/g, '-')}_${new Date().toISOString().slice(0, 10)}.jpg`);
       catatKejadian('export', { format: 'jpg' });
       toast({ title: 'Gambar simulasi diunduh' });
     } catch (e: any) {

@@ -1,3 +1,4 @@
+import { exportToExcel } from '@/lib/export';
 import React, { useEffect, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
@@ -14,7 +15,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { addKartuMutasi, calcStokKartu, CSJenisKartu, CSKartuMutasi, CSMutasiTipe, deleteKartuMutasi, getKartuMutasi, KARTU_LABELS, updateKartuMutasi } from '@/lib/cs-store';
-import * as XLSX from 'xlsx';
 import { Download } from 'lucide-react';
 import { CSImportButton, ImportResult } from '@/components/cs/CSImportButton';
 import { CSDeleteAllButton } from '@/components/cs/CSDeleteAllButton';
@@ -73,12 +73,9 @@ const KartuATMPage: React.FC = () => {
   };
 
   const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(data.map((r) => ({
+    void exportToExcel(data.map((r) => ({
       'Tanggal': r.tanggal, 'Jenis Kartu': KARTU_LABELS[r.jenis_kartu], 'Tipe': r.tipe, 'Jumlah': r.jumlah, 'Keterangan': r.keterangan, 'User': r.user_input,
-    })));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Mutasi Kartu');
-    XLSX.writeFile(wb, 'Logbook_Kartu_ATM.xlsx');
+    })), 'Logbook_Kartu_ATM', 'Logbook Kartu ATM');
   };
 
   const handleImport = async (rows: Record<string, unknown>[]): Promise<ImportResult> => {
