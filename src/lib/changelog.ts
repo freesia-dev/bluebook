@@ -17,6 +17,21 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-16-update-desember',
+    tanggal: '2026-12-16',
+    judul: 'Notifikasi per peran, ekspor PDF & Excel baru, cetak label pilihan, dan Panduan lengkap',
+    poin: [
+      'Notifikasi sekarang berupa kejadian, bukan hitungan harian: siapa turun KOL, surat untukmu, map lewat tenggat, selisih ATM, BA yang menunggu tanda tangan. Muncul sekali dan hilang sendiri setelah beres. Kotak "Hari ini" merangkum yang perlu diurus. Officer bisa mengisi Kode AO supaya hanya menerima debitur kelolaannya.',
+      'Status "sudah dibaca" dan pengaturan notifikasi tersimpan di akun — sama di laptop dan HP.',
+      'Semua Excel berformat seragam: judul, periode, nama pengunduh, kepala tabel berfilter yang tetap terlihat, rupiah 2 desimal yang bisa langsung dijumlah, tanggal yang bisa difilter, dan baris TOTAL.',
+      'PDF laporan internal (Executive, Monitoring KKR & NPL, Kredit Produktif, Tanya Bluebook) memakai kepala berlogo dan isi yang lebih informatif: ringkasan kalimat, perubahan sejak MLF sebelumnya, peringatan dini.',
+      'Cetak Label: pilih nama map dari laci mana pun atau hilangkan centang map tertentu, dan lewati kotak stiker yang sudah terpakai supaya kertas tidak terbuang.',
+      'Arsip → Debitur & CIF: tinjau nama kembar, isi CIF manual, dan isi CIF dari banyak berkas MLF lama sekaligus. Tanya Bluebook mengumpulkan kredit satu orang lewat CIF dan bisa ditanya "info debitur CIF …".',
+      'Logo BA Pengisian ATM dan BA Penyelesaian Selisih tampil lagi saat dicetak. Logo di menu samping berlatar putih.',
+      'Halaman Panduan diperbarui: 15 bab lengkap dengan gambar, bisa dicari dan dicetak.',
+    ],
+  },
+  {
     id: '2026-12-14-tampilan-baru',
     tanggal: '2026-12-14',
     judul: 'Tampilan lebih rapi, pencarian semua hal, dan refresh tidak lagi lempar ke Dashboard',

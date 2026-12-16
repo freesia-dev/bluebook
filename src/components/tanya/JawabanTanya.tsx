@@ -76,7 +76,7 @@ const TombolUnduh: React.FC<{ t: JawabTabel }> = ({ t }) => {
   const jalan = async (j: 'xls' | 'pdf') => {
     setSibuk(j);
     try {
-      await (j === 'xls' ? unduhExcel(t) : unduhPdf(t));
+      await (j === 'xls' ? unduhExcel(t, t.pertanyaan) : unduhPdf(t, t.pertanyaan));
     } catch (e) {
       toast.error('Gagal mengunduh', { description: e instanceof Error ? e.message : undefined });
     } finally {

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
@@ -266,6 +267,12 @@ export const UploadMLFPanel: React.FC = () => {
         </CardContent>
       </Card>
 
+      {isAdmin && (
+        <p className="mb-6 -mt-3 text-sm text-muted-foreground">
+          Punya berkas MLF lama? CIF-nya bisa diisikan tanpa unggah ulang di{' '}
+          <Link to="/arsip/debitur?tab=mlf" className="font-medium text-primary underline-offset-4 hover:underline">Arsip → Debitur &amp; CIF</Link>.
+        </p>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Riwayat Upload</CardTitle>

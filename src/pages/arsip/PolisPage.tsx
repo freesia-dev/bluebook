@@ -1,6 +1,6 @@
+import { exportToExcel } from '@/lib/export';
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import * as XLSX from 'xlsx';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardContent } from '@/components/ui/card';
@@ -47,13 +47,10 @@ const PolisPage: React.FC = () => {
   }, [polis, kata]);
 
   const unduhBelum = () => {
-    const ws = XLSX.utils.json_to_sheet(belum.map(({ r, umur }) => ({
-      Nama: r.nama_debitur, 'No. rekening': r.no_rekening, 'Nomor PK': r.nomor_pk, Akad: tgl(r.tanggal_akad),
+void exportToExcel(belum.map(({ r, umur }) => ({
+      Nama: r.nama_debitur, 'No. rekening': r.no_rekening, 'Nomor PK': r.nomor_pk, 'Tanggal akad': r.tanggal_akad,
       Plafon: r.plafon, 'Jenis kredit': r.jenis_kredit, 'Umur (hari)': umur,
-    })));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Polis belum datang');
-    XLSX.writeFile(wb, `polis-belum-datang-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    })), 'PolisBelumDatang', 'Polis Belum Datang', { keterangan: ['Kredit yang sudah cair tetapi polis asuransinya belum tercatat di map polis'] });
   };
 
   const hapusPolis = async (id: string, nama: string) => {

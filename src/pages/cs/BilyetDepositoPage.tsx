@@ -1,3 +1,4 @@
+import { exportToExcel } from '@/lib/export';
 import React, { useEffect, useState } from 'react';
 import { formatRupiah } from '@/lib/uang';
 import { formatCurrencyInput, parseCurrencyValue } from '@/hooks/use-currency-input';
@@ -16,7 +17,6 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { addBilyet, CSBilyet, CSDepositoStatus, deleteBilyet, getBilyetList, getNextBilyetNomor, updateBilyet } from '@/lib/cs-store';
-import * as XLSX from 'xlsx';
 import { Download } from 'lucide-react';
 import { CSImportButton, ImportMode, ImportResult } from '@/components/cs/CSImportButton';
 import { CSDeleteAllButton } from '@/components/cs/CSDeleteAllButton';
@@ -87,15 +87,12 @@ const BilyetDepositoPage: React.FC = () => {
   };
 
   const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(data.map((r) => ({
+    void exportToExcel(data.map((r) => ({
       'No': r.nomor_urut, 'Nomor Bilyet': r.nomor_bilyet, 'CIF': r.cif, 'Nama': r.nama,
       'Nominal': r.nominal, 'Jangka Waktu (bln)': r.jangka_waktu_bulan,
       'Tanggal Terbit': r.tanggal_terbit, 'Jatuh Tempo': r.tanggal_jatuh_tempo,
       'Status': STATUS_LABELS[r.status], 'Keterangan': r.keterangan, 'User': r.user_input,
-    })));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Bilyet Deposito');
-    XLSX.writeFile(wb, 'Register_Bilyet_Deposito.xlsx');
+    })), 'Register_Bilyet_Deposito', 'Register Bilyet Deposito');
   };
 
   const handleImport = async (rows: Record<string, unknown>[], mode: ImportMode): Promise<ImportResult> => {

@@ -1,3 +1,4 @@
+import { exportToExcel } from '@/lib/export';
 import React, { useEffect, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
@@ -10,7 +11,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { addCif, CSCif, deleteCif, getCifList, getNextCifNomor, getNextCifText, updateCif } from '@/lib/cs-store';
-import * as XLSX from 'xlsx';
 import { Download } from 'lucide-react';
 import { CSImportButton, ImportMode, ImportResult } from '@/components/cs/CSImportButton';
 import { CSDeleteAllButton } from '@/components/cs/CSDeleteAllButton';
@@ -73,12 +73,9 @@ const CIFPage: React.FC = () => {
   };
 
   const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(data.map((r) => ({
+    void exportToExcel(data.map((r) => ({
       'No': r.nomor_urut, 'CIF': r.cif, 'Nama': r.nama, 'Tanggal Input': r.tanggal_input, 'User': r.user_input,
-    })));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'CIF');
-    XLSX.writeFile(wb, 'CIF_Nasabah.xlsx');
+    })), 'CIF_Nasabah', 'CIF Nasabah');
   };
 
   const handleImport = async (rows: Record<string, unknown>[], mode: ImportMode): Promise<ImportResult> => {

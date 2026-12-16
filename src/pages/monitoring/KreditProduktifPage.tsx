@@ -1,9 +1,8 @@
+import { unduhExcel, namaBerkas } from '@/lib/ekspor/excel';
+import { buatDokumen, kopInternal, kartuAngka, judulBagian, gayaTabel, kotakKosong, kakiHalaman, kepalaLanjutan, posisiAkhir, WARNA, M } from '@/lib/ekspor/pdf';
 import { formatPersen } from '@/lib/uang';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import * as XLSX from 'xlsx';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -33,19 +32,7 @@ import {
   type UnitKredit,
 } from '@/lib/produktif-utils';
 import { LaporanPipelineContent } from '@/pages/monitoring/LaporanPipelinePage';
-import logoUrl from '@/assets/logo-bankaltimtara.png';
 import { cn } from '@/lib/utils';
-
-const loadImageBase64 = async (url: string): Promise<string> => {
-  const res = await fetch(url);
-  const blob = await res.blob();
-  return await new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onloadend = () => resolve(r.result as string);
-    r.onerror = reject;
-    r.readAsDataURL(blob);
-  });
-};
 
 const hexToRgbLocal = (hex: string): [number, number, number] => {
   const h = hex.replace('#', '');
@@ -190,391 +177,171 @@ const KreditProduktifPage: React.FC = () => {
   // ================= EXPORT =================
 
 
-  const handleExportExcel = () => {
-    const IDR_FMT = '_-"Rp"* #,##0_-;[Red]-"Rp"* #,##0_-;_-"Rp"* "-"_-;_-@_-';
-    const NUM_FMT = '#,##0';
-    const headers = [
-      'No', 'Nomor Loan', 'Nama Debitur', 'Nomor PK', 'Produk', 'Jenis',
-      'Plafon', 'Outstanding', 'Tunggakan', 'Jangka Waktu (bln)',
-      'Angsuran Pokok/bln', 'KOL', 'AO', 'Tanggal Mulai', 'Jatuh Tempo',
-      'Hari Tunggak', 'Tgl Bayar Terakhir', 'Nominal Bayar Terakhir',
-    ];
-    const bodyRows = filteredRows.map((r, idx) => {
-      const ar = arrearsMap?.get(r.l0lnno || '');
-      const tung = (Number(r.tungpk) || 0) + (Number(r.tungbg) || 0);
-      return [
-        idx + 1,
-        r.l0lnno || '-',
-        r.l0name || '-',
-        r.l0narr || '-',
-        r.lytitl || '-',
-        jenisProduktif(r),
-        Number(r.pla) || 0,
-        Number(r.baki) || 0,
-        tung,
-        r._jw || 0,
-        r._angsuran || 0,
-        kolDisplay(Number(r.kol) || 0),
-        r.l0usid || '-',
-        (r as any).date ? format(new Date((r as any).date), 'dd/MM/yyyy') : '-',
-        r.date1 ? format(new Date(r.date1), 'dd/MM/yyyy') : '-',
-        tung > 0 && ar?.hariTunggak != null ? `${fmtHariTunggak(ar)} hari` : '-',
-        ar?.lastPaymentDate ? format(new Date(ar.lastPaymentDate), 'dd/MM/yyyy') : '-',
-        ar?.lastPaymentAmount || 0,
-      ];
-    });
-    const totalRow = [
-      '', '', `TOTAL (${bodyRows.length} debitur)`, '', '', '',
-      bodyRows.reduce((s, r) => s + (r[6] as number), 0),
-      bodyRows.reduce((s, r) => s + (r[7] as number), 0),
-      bodyRows.reduce((s, r) => s + (r[8] as number), 0),
-      '',
-      bodyRows.reduce((s, r) => s + (r[10] as number), 0),
-      '', '', '', '', '', '',
-      bodyRows.reduce((s, r) => s + (r[17] as number), 0),
-    ];
+  const periodeTeks = selectedUploadInfo ? format(new Date(selectedUploadInfo.jobdate), 'dd MMMM yyyy', { locale: idLocale }) : '-';
+  const barisDetail = () => filteredRows.map((r, idx) => {
+    const ar = arrearsMap?.get(r.l0lnno || '');
+    const tung = (Number(r.tungpk) || 0) + (Number(r.tungbg) || 0);
+    return {
+      no: idx + 1, loan: r.l0lnno, nama: r.l0name, pk: r.l0narr, produk: r.lytitl, jenis: jenisProduktif(r),
+      plafon: Number(r.pla) || 0, baki: Number(r.baki) || 0, tunggakan: tung, jw: r._jw || 0, angsuran: r._angsuran || 0,
+      kol: Number(r.kol) || 0, ao: r.l0usid, mulai: (r as any).date || null, jt: r.date1 || null,
+      hari: tung > 0 && ar?.hariTunggak != null ? ar.hariTunggak : null,
+      bayar: ar?.lastPaymentDate || null, nominalBayar: ar?.lastPaymentAmount || null,
+    };
+  });
 
-    const unitFill = activeUnit === 'telihan' ? '2563EB' : '059669';
+  const handleExportExcel = async () => {
     const nplPct = aggForActive.baki > 0 ? (aggForActive.npl / aggForActive.baki) * 100 : 0;
-    const titleRow = [`LAPORAN KREDIT PRODUKTIF — UNIT ${UNIT_LABEL[activeUnit].toUpperCase()}`];
-    const periodeRow = [`Capem 143 Telihan  ·  Periode MLF: ${selectedUploadInfo ? format(new Date(selectedUploadInfo.jobdate), 'dd MMMM yyyy', { locale: idLocale }) : '-'}  ·  Dicetak: ${format(new Date(), 'dd MMM yyyy HH:mm', { locale: idLocale })}`];
-    const ringkasanHead = ['RINGKASAN', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
-    const ringkasanRows = [
-      ['Total Debitur', aggForActive.count, '', 'Modal Kerja', aggForActive.modalKerja, '', 'Investasi', aggForActive.investasi, '', 'Angs. Pokok/bln', aggForActive.angsuran, '', 'NPL %', `${formatPersen(nplPct, 2)}`, '', '', '', ''],
-      ['Total Plafon', aggForActive.plafon, '', 'Total Outstanding', aggForActive.baki, '', 'Total Tunggakan', aggForActive.tunggakan, '', 'NPL Outstanding', aggForActive.npl, '', 'NPL Debitur', aggForActive.nplCount, '', '', '', ''],
-    ];
-    const aoa = [titleRow, periodeRow, [], ringkasanHead, ...ringkasanRows, [], headers, ...bodyRows, totalRow];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-
-    // Column widths
-    ws['!cols'] = [
-      { wch: 5 }, { wch: 14 }, { wch: 30 }, { wch: 32 }, { wch: 26 }, { wch: 12 },
-      { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 20 },
-      { wch: 6 }, { wch: 10 }, { wch: 14 }, { wch: 14 },
-      { wch: 14 }, { wch: 18 }, { wch: 22 },
-    ];
-    // Merges
-    ws['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 17 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: 17 } },
-      { s: { r: 3, c: 0 }, e: { r: 3, c: 17 } },
-    ];
-
-
-    const range = XLSX.utils.decode_range(ws['!ref']!);
-    const headerRowIdx = 7; // title(0)+periode(1)+gap(2)+ringkasanHead(3)+ring1(4)+ring2(5)+gap(6)+header(7)
-    const totalRowIdx = headerRowIdx + 1 + bodyRows.length;
-    for (let R = range.s.r; R <= range.e.r; R++) {
-      for (let C = range.s.c; C <= range.e.c; C++) {
-        const addr = XLSX.utils.encode_cell({ r: R, c: C });
-        const cell = ws[addr];
-        if (!cell) continue;
-        if (R === 0) {
-          cell.s = { font: { bold: true, sz: 14, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: unitFill } }, alignment: { horizontal: 'center', vertical: 'center' } };
-        } else if (R === 1) {
-          cell.s = { font: { italic: true, sz: 10, color: { rgb: '555555' } }, alignment: { horizontal: 'center' }, fill: { fgColor: { rgb: 'F1F5F9' } } };
-        } else if (R === 3) {
-          cell.s = { font: { bold: true, sz: 10, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '475569' } }, alignment: { horizontal: 'left' } };
-        } else if (R === 4 || R === 5) {
-          // Ringkasan label/value styling
-          const isLabel = [0, 3, 6, 9, 12].includes(C);
-          const isValue = [1, 4, 7, 10, 13].includes(C);
-          if (isLabel) cell.s = { font: { bold: true, sz: 9, color: { rgb: '475569' } }, fill: { fgColor: { rgb: 'F8FAFC' } }, border: { top: { style: 'thin', color: { rgb: 'CBD5E1' } }, bottom: { style: 'thin', color: { rgb: 'CBD5E1' } }, left: { style: 'thin', color: { rgb: 'CBD5E1' } } } };
-          if (isValue) {
-            cell.s = { font: { bold: true, sz: 10, color: { rgb: '0F172A' } }, fill: { fgColor: { rgb: 'F8FAFC' } }, alignment: { horizontal: 'right' }, border: { top: { style: 'thin', color: { rgb: 'CBD5E1' } }, bottom: { style: 'thin', color: { rgb: 'CBD5E1' } }, right: { style: 'thin', color: { rgb: 'CBD5E1' } } } };
-            if (typeof cell.v === 'number' && cell.v > 1000) { cell.z = IDR_FMT; cell.t = 'n'; }
-            else if (typeof cell.v === 'number') { cell.z = NUM_FMT; cell.t = 'n'; }
-          }
-        } else if (R === headerRowIdx) {
-          cell.s = { font: { bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: unitFill } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: { top: { style: 'thin', color: { rgb: '000000' } }, bottom: { style: 'thin', color: { rgb: '000000' } } } };
-        } else if (R === totalRowIdx) {
-          cell.s = { font: { bold: true }, fill: { fgColor: { rgb: 'E2E8F0' } }, border: { top: { style: 'medium', color: { rgb: '000000' } } } };
-          if ([6, 7, 8, 10, 17].includes(C)) cell.z = IDR_FMT;
-        } else if (R > headerRowIdx && R < totalRowIdx) {
-          if ([6, 7, 8, 10].includes(C)) { cell.z = IDR_FMT; cell.t = 'n'; }
-          if (C === 17 && typeof cell.v === 'number') { cell.z = IDR_FMT; cell.t = 'n'; }
-          if (C === 9) { cell.z = NUM_FMT; cell.t = 'n'; }
-
-          if (C === 0) cell.s = { alignment: { horizontal: 'center' } };
-          if (C === 11) cell.s = { alignment: { horizontal: 'center' }, font: { bold: true } };
-          // Zebra
-          if ((R - headerRowIdx) % 2 === 0 && !cell.s) cell.s = { fill: { fgColor: { rgb: 'F8FAFC' } } };
-        }
-      }
-    }
-    ws['!rows'] = [{ hpt: 24 }, { hpt: 18 }, { hpt: 6 }, { hpt: 18 }, { hpt: 20 }, { hpt: 20 }, { hpt: 6 }, { hpt: 30 }];
-    // Freeze header
-    ws['!freeze'] = { xSplit: 0, ySplit: headerRowIdx + 1 };
-
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, `Kredit Produktif ${UNIT_LABEL[activeUnit]}`);
-    const dateStr = selectedUploadInfo ? format(new Date(selectedUploadInfo.jobdate), 'yyyyMMdd') : format(new Date(), 'yyyyMMdd');
-    XLSX.writeFile(wb, `Kredit_Produktif_${UNIT_LABEL[activeUnit]}_${dateStr}.xlsx`);
+    const ket = [`Unit ${UNIT_LABEL[activeUnit]} · periode MLF ${periodeTeks}`, 'Kredit produktif = Modal Kerja dan Investasi (kolom group2 MLF)'];
+    await unduhExcel({
+      nama: 'KreditProduktif',
+      akhiran: `${UNIT_LABEL[activeUnit]}_${selectedUploadInfo?.jobdate ?? ''}`,
+      ringkasan: {
+        judul: `Laporan Kredit Produktif — Unit ${UNIT_LABEL[activeUnit]}`,
+        keterangan: ket,
+        baris: [
+          ['Portofolio', undefined],
+          ['Debitur produktif', aggForActive.count, 'angka'],
+          ['   modal kerja', aggForActive.modalKerja, 'angka'],
+          ['   investasi', aggForActive.investasi, 'angka'],
+          ['Total plafon', aggForActive.plafon, 'rupiah'],
+          ['Total outstanding', aggForActive.baki, 'rupiah'],
+          ['Angsuran pokok per bulan', aggForActive.angsuran, 'rupiah'],
+          ['Kualitas', undefined],
+          ['Total tunggakan', aggForActive.tunggakan, 'rupiah'],
+          ['NPL (KOL 3–5) outstanding', aggForActive.npl, 'rupiah'],
+          ['NPL debitur', aggForActive.nplCount, 'angka'],
+          ['NPL rasio', nplPct, 'persen'],
+          ['Perbandingan unit', undefined],
+          ['Telihan: debitur / outstanding', `${fmtNum(telihanAgg.count)} debitur · ${fmtIDR(telihanAgg.baki)}`, 'teks'],
+          ['Meranti: debitur / outstanding', `${fmtNum(merantiAgg.count)} debitur · ${fmtIDR(merantiAgg.baki)}`, 'teks'],
+        ],
+      },
+      sheet: [{
+        nama: `Debitur ${UNIT_LABEL[activeUnit]}`,
+        judul: `Detail debitur kredit produktif — Unit ${UNIT_LABEL[activeUnit]}`,
+        keterangan: ket,
+        kolom: [
+          { judul: 'No', kunci: 'no', jenis: 'angka' }, { judul: 'Nomor Loan', kunci: 'loan', jenis: 'kode' }, { judul: 'Nama Debitur', kunci: 'nama' },
+          { judul: 'Nomor PK', kunci: 'pk', jenis: 'kode' }, { judul: 'Produk', kunci: 'produk' }, { judul: 'Jenis', kunci: 'jenis' },
+          { judul: 'Plafon', kunci: 'plafon', jenis: 'rupiah', total: true }, { judul: 'Outstanding', kunci: 'baki', jenis: 'rupiah', total: true },
+          { judul: 'Tunggakan', kunci: 'tunggakan', jenis: 'rupiah', total: true }, { judul: 'Jangka Waktu (bln)', kunci: 'jw', jenis: 'angka' },
+          { judul: 'Angsuran Pokok/bln', kunci: 'angsuran', jenis: 'rupiah', total: true }, { judul: 'KOL', kunci: 'kol', jenis: 'kol' },
+          { judul: 'AO', kunci: 'ao', jenis: 'kode' }, { judul: 'Tanggal Mulai', kunci: 'mulai', jenis: 'tanggal' }, { judul: 'Jatuh Tempo', kunci: 'jt', jenis: 'tanggal' },
+          { judul: 'Hari Tunggak', kunci: 'hari', jenis: 'angka' }, { judul: 'Bayar Terakhir', kunci: 'bayar', jenis: 'tanggal' },
+          { judul: 'Nominal Bayar Terakhir', kunci: 'nominalBayar', jenis: 'rupiah' },
+        ],
+        baris: barisDetail(),
+        kosong: `Belum ada debitur kredit produktif di unit ${UNIT_LABEL[activeUnit]} pada MLF ini.`,
+      }],
+    });
   };
 
   const handleExportPDF = async () => {
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const { doc, autoTable } = await buatDokumen('landscape');
+    const JUDUL = `Laporan Kredit Produktif — ${UNIT_LABEL[activeUnit]}`;
     const pageW = doc.internal.pageSize.getWidth();
-    const pageH = doc.internal.pageSize.getHeight();
-    const marginX = 10;
-    const unitColor: [number, number, number] = activeUnit === 'telihan' ? [37, 99, 235] : [5, 150, 105];
-    const unitColorSoft: [number, number, number] = activeUnit === 'telihan' ? [219, 234, 254] : [209, 250, 229];
+    const kanan = { halign: 'right' as const };
+    const gaya = gayaTabel(JUDUL);
+    let y = await kopInternal(doc, {
+      judul: 'Laporan Kredit Produktif',
+      sub: 'Bankaltimtara KCP Telihan (143) · Modal Kerja & Investasi',
+      label: `Unit ${UNIT_LABEL[activeUnit]}`,
+      kanan: [`Periode MLF ${periodeTeks}`],
+    });
 
-    // ===== Modern header band (gradient-ish two-tone) =====
-    doc.setFillColor(15, 27, 61); // navy
-    doc.rect(0, 0, pageW, 26, 'F');
-    doc.setFillColor(unitColor[0], unitColor[1], unitColor[2]);
-    doc.rect(0, 26, pageW, 2.4, 'F');
-    doc.setFillColor(245, 158, 11); // amber accent
-    doc.rect(0, 28.4, pageW, 0.8, 'F');
-
-    try {
-      const logoB64 = await loadImageBase64(logoUrl);
-      // white rounded badge behind logo
-      doc.setFillColor(255, 255, 255);
-      doc.roundedRect(marginX, 5, 22, 16, 2, 2, 'F');
-      doc.addImage(logoB64, 'PNG', marginX + 2, 6.5, 18, 13);
-    } catch { /* ignore */ }
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(14);
-    doc.text('LAPORAN KREDIT PRODUKTIF', marginX + 26, 12);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(203, 213, 225);
-    doc.text('Bankaltimtara · KCP Telihan dan Unit Meranti · Bluebook Telihan', marginX + 26, 17.5);
-
-    // Right side: unit chip + period
-    const chipW = 46, chipH = 8;
-    doc.setFillColor(unitColor[0], unitColor[1], unitColor[2]);
-    doc.roundedRect(pageW - marginX - chipW, 6, chipW, chipH, 1.5, 1.5, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.text(`UNIT ${UNIT_LABEL[activeUnit].toUpperCase()}`, pageW - marginX - chipW / 2, 11.5, { align: 'center' });
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(203, 213, 225);
-    const periode = selectedUploadInfo ? format(new Date(selectedUploadInfo.jobdate), 'dd MMMM yyyy', { locale: idLocale }) : '-';
-    doc.text(`Periode MLF: ${periode}`, pageW - marginX, 19, { align: 'right' });
-    doc.text(`Dicetak ${format(new Date(), 'dd MMM yyyy HH:mm', { locale: idLocale })}`, pageW - marginX, 23, { align: 'right' });
-
-    // ===== KPI Cards (4 columns) =====
-    let y = 35;
     const nplPct = aggForActive.baki > 0 ? (aggForActive.npl / aggForActive.baki) * 100 : 0;
     const tungPct = aggForActive.baki > 0 ? (aggForActive.tunggakan / aggForActive.baki) * 100 : 0;
     const otherUnitAgg = activeUnit === 'telihan' ? merantiAgg : telihanAgg;
     const share = totalProduktif > 0 ? (aggForActive.count / totalProduktif) * 100 : 0;
+    y = kartuAngka(doc, y, [
+      { label: 'Debitur produktif', nilai: fmtNum(aggForActive.count), sub: `${formatPersen(share, 1)} dari total · MK ${fmtNum(aggForActive.modalKerja)} · Inv ${fmtNum(aggForActive.investasi)}` },
+      { label: 'Outstanding', nilai: fmtIDR(aggForActive.baki), sub: `Plafon ${fmtIDR(aggForActive.plafon)}`, warna: WARNA.hijau },
+      { label: 'NPL (KOL 3-5)', nilai: formatPersen(nplPct, 2), sub: `${fmtNum(aggForActive.nplCount)} debitur · ${fmtIDR(aggForActive.npl)}`, warna: nplPct > 2 ? WARNA.merah : WARNA.hijau },
+      { label: 'Tunggakan', nilai: fmtIDR(aggForActive.tunggakan), sub: `${formatPersen(tungPct, 2)} dari OS · angsuran/bln ${fmtIDR(aggForActive.angsuran)}`, warna: WARNA.kuning },
+    ]);
 
-    const kpis: Array<{ label: string; value: string; sub: string; accent: [number, number, number] }> = [
-      { label: 'Total Debitur Produktif', value: fmtNum(aggForActive.count), sub: `${formatPersen(share, 1)} dari total · MK ${aggForActive.modalKerja} · Inv ${aggForActive.investasi}`, accent: [59, 130, 246] },
-      { label: 'Total Outstanding', value: fmtIDR(aggForActive.baki), sub: `Plafon ${fmtIDR(aggForActive.plafon)}`, accent: [16, 185, 129] },
-      { label: 'Rasio NPL (KOL 3-5)', value: `${formatPersen(nplPct, 2)}`, sub: `${fmtNum(aggForActive.nplCount)} debitur · ${fmtIDR(aggForActive.npl)}`, accent: [239, 68, 68] },
-      { label: 'Tunggakan Berjalan', value: fmtIDR(aggForActive.tunggakan), sub: `${formatPersen(tungPct, 2)} dari OS · Angs/bln ${fmtIDR(aggForActive.angsuran)}`, accent: [245, 158, 11] },
-    ];
-    const gap = 4;
-    const cardW = (pageW - marginX * 2 - gap * 3) / 4;
-    const cardH = 22;
-    kpis.forEach((k, i) => {
-      const x = marginX + i * (cardW + gap);
-      doc.setFillColor(255, 255, 255);
-      doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(x, y, cardW, cardH, 2, 2, 'FD');
-      doc.setFillColor(k.accent[0], k.accent[1], k.accent[2]);
-      doc.roundedRect(x, y, 2.2, cardH, 1, 1, 'F');
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text(k.label, x + 5, y + 5);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.setTextColor(15, 27, 61);
-      doc.text(k.value, x + 5, y + 12);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(6.8);
-      doc.setTextColor(100, 116, 139);
-      const subLines = doc.splitTextToSize(k.sub, cardW - 8);
-      doc.text(subLines, x + 5, y + 17);
+    if (!aggForActive.count) {
+      y = kotakKosong(doc, y, `Belum ada debitur kredit produktif di unit ${UNIT_LABEL[activeUnit]} pada MLF ${periodeTeks}.`);
+    } else {
+      y = judulBagian(doc, 'Distribusi kolektibilitas', y);
+      const kolEntries = [0, 1, 2, 3, 4, 5].map((k) => ({ k, count: aggForActive.kolCounts[k] || 0 })).filter((d) => d.count > 0);
+      const maxKol = Math.max(...kolEntries.map((d) => d.count), 1);
+      kolEntries.forEach((d, i) => {
+        const ry = y + i * 7;
+        const color = hexToRgbLocal((KOL_COLOR[d.k] || '#94a3b8').replace('#', ''));
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...WARNA.teks);
+        doc.text(`KOL ${kolDisplay(d.k)}  ${KOL_LABEL[d.k] || ''}`, M, ry + 4.2);
+        const bx = M + 48; const bw = pageW - 2 * M - 48 - 30;
+        doc.setFillColor(...WARNA.latar); doc.roundedRect(bx, ry + 1, bw, 4, 1, 1, 'F');
+        doc.setFillColor(color[0], color[1], color[2]); doc.roundedRect(bx, ry + 1, Math.max((d.count / maxKol) * bw, 0.6), 4, 1, 1, 'F');
+        doc.text(`${fmtNum(d.count)} debitur`, bx + bw + 2, ry + 4.2);
+      });
+      y += kolEntries.length * 7 + 4;
+    }
+
+    y = judulBagian(doc, 'Perbandingan unit', y, { lanjutan: JUDUL });
+    const nplLain = otherUnitAgg.baki > 0 ? (otherUnitAgg.npl / otherUnitAgg.baki) * 100 : 0;
+    autoTable(doc, {
+      ...gaya, startY: y,
+      head: [['Unit', 'Debitur', 'Outstanding', 'Tunggakan', 'NPL', 'Angsuran pokok / bln']],
+      body: [
+        [UNIT_LABEL[activeUnit], fmtNum(aggForActive.count), fmtIDR(aggForActive.baki), fmtIDR(aggForActive.tunggakan), formatPersen(nplPct, 2), fmtIDR(aggForActive.angsuran)],
+        [activeUnit === 'telihan' ? 'Meranti' : 'Telihan', fmtNum(otherUnitAgg.count), fmtIDR(otherUnitAgg.baki), fmtIDR(otherUnitAgg.tunggakan), formatPersen(nplLain, 2), fmtIDR(otherUnitAgg.angsuran)],
+      ],
+      columnStyles: { 1: kanan, 2: kanan, 3: kanan, 4: kanan, 5: kanan },
+      didParseCell: (d: any) => { if (d.section === 'body' && d.row.index === 0) d.cell.styles.fontStyle = 'bold'; },
     });
-    y += cardH + 6;
+    y = posisiAkhir(doc) + 8;
 
-    // ===== KOL Distribution mini bar chart =====
-    const drawSectionLabel = (label: string, yy: number) => {
-      doc.setFillColor(unitColor[0], unitColor[1], unitColor[2]);
-      doc.rect(marginX, yy, 2.5, 5, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(15, 27, 61);
-      doc.text(label, marginX + 5, yy + 4);
-      return yy + 7;
-    };
-
-    y = drawSectionLabel('Distribusi Kolektibilitas', y);
-
-    const kolEntries = [0, 1, 2, 3, 4, 5]
-      .map((k) => ({ k, count: aggForActive.kolCounts[k] || 0 }))
-      .filter((d) => d.count > 0);
-    const maxKol = Math.max(...kolEntries.map((d) => d.count), 1);
-    const kolAreaW = pageW - marginX * 2;
-    const barSlot = 8;
-    kolEntries.forEach((d, i) => {
-      const ry = y + i * barSlot;
-      const color = hexToRgbLocal((KOL_COLOR[d.k] || '#94a3b8').replace('#', ''));
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.setTextColor(60, 60, 60);
-      doc.text(`KOL ${kolDisplay(d.k)}`, marginX, ry + 5);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(100, 116, 139);
-      doc.text(KOL_LABEL[d.k] || '-', marginX + 14, ry + 5);
-      const barX = marginX + 55;
-      const barMaxW = kolAreaW - 55 - 40;
-      doc.setFillColor(241, 245, 249);
-      doc.roundedRect(barX, ry + 1.5, barMaxW, 4, 1, 1, 'F');
-      doc.setFillColor(color[0], color[1], color[2]);
-      doc.roundedRect(barX, ry + 1.5, Math.max((d.count / maxKol) * barMaxW, 0.5), 4, 1, 1, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.setTextColor(30, 41, 59);
-      doc.text(`${fmtNum(d.count)} debitur`, barX + barMaxW + 2, ry + 5);
-    });
-    y += kolEntries.length * barSlot + 4;
-
-    // ===== Comparison strip =====
-    y = drawSectionLabel('Perbandingan Antar Unit', y);
-    doc.setFillColor(unitColorSoft[0], unitColorSoft[1], unitColorSoft[2]);
-    doc.roundedRect(marginX, y, pageW - marginX * 2, 14, 2, 2, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(15, 27, 61);
-    const otherLabel = activeUnit === 'telihan' ? 'Meranti' : 'Telihan';
-    const currentLabel = UNIT_LABEL[activeUnit];
-    const otherNplPct = otherUnitAgg.baki > 0 ? (otherUnitAgg.npl / otherUnitAgg.baki) * 100 : 0;
-    const line1 = `${currentLabel}: ${fmtNum(aggForActive.count)} debitur · OS ${fmtIDR(aggForActive.baki)} · NPL ${formatPersen(nplPct, 2)} · Angs/bln ${fmtIDR(aggForActive.angsuran)}`;
-    const line2 = `${otherLabel}:  ${fmtNum(otherUnitAgg.count)} debitur · OS ${fmtIDR(otherUnitAgg.baki)} · NPL ${formatPersen(otherNplPct, 2)} · Angs/bln ${fmtIDR(otherUnitAgg.angsuran)}`;
-    doc.text(line1, marginX + 4, y + 6);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(51, 65, 85);
-    doc.text(line2, marginX + 4, y + 11);
-    y += 18;
-
-    // ===== Top 5 Debitur Tunggakan Terbesar =====
     const topTung = [...filteredRows]
       .map((r) => ({ ...r, _tung: (Number(r.tungpk) || 0) + (Number(r.tungbg) || 0) }))
       .filter((r) => r._tung > 0)
       .sort((a, b) => b._tung - a._tung)
-      .slice(0, 5);
-    if (topTung.length > 0) {
-      y = drawSectionLabel('Top 5 Debitur — Tunggakan Terbesar', y);
+      .slice(0, 10);
+    y = judulBagian(doc, 'Tunggakan terbesar', y, { lanjutan: JUDUL, keterangan: '10 teratas' });
+    if (!topTung.length) y = kotakKosong(doc, y, 'Tidak ada debitur kredit produktif yang menunggak.');
+    else {
       autoTable(doc, {
-        startY: y,
-        head: [['#', 'Nama Debitur', 'Nomor Loan', 'Jenis', 'KOL', 'Outstanding', 'Tunggakan']],
-        body: topTung.map((r, i) => [
-          String(i + 1),
-          r.l0name || '-',
-          r.l0lnno || '-',
-          jenisProduktif(r),
-          kolDisplay(Number(r.kol) || 0),
-          fmtIDR(Number(r.baki) || 0),
-          fmtIDR(r._tung),
-        ]),
-        theme: 'grid',
-        styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.8 },
-        headStyles: { fillColor: unitColor, textColor: 255, fontStyle: 'bold', fontSize: 8.5 },
-        alternateRowStyles: { fillColor: [248, 250, 252] },
-        columnStyles: {
-          0: { halign: 'center', cellWidth: 8 },
-          4: { halign: 'center', cellWidth: 10, fontStyle: 'bold' },
-          5: { halign: 'right' },
-          6: { halign: 'right', textColor: [180, 83, 9], fontStyle: 'bold' },
-        },
-        margin: { left: marginX, right: marginX },
+        ...gaya, startY: y,
+        head: [['No', 'Nama Debitur', 'Nomor Loan', 'Jenis', 'KOL', 'Outstanding', 'Tunggakan', 'AO']],
+        body: topTung.map((r, i) => [String(i + 1), r.l0name || '-', r.l0lnno || '-', jenisProduktif(r), kolDisplay(Number(r.kol) || 0), fmtIDR(Number(r.baki) || 0), fmtIDR(r._tung), r.l0usid || '-']),
+        columnStyles: { 0: { halign: 'center', cellWidth: 9 }, 4: { halign: 'center' }, 5: kanan, 6: { halign: 'right', textColor: WARNA.kuning, fontStyle: 'bold' } },
       });
-      y = (doc as any).lastAutoTable.finalY + 6;
+      y = posisiAkhir(doc) + 8;
     }
 
-    // ===== Full detail table (new page) =====
-    doc.addPage();
-    doc.setFillColor(15, 27, 61);
-    doc.rect(0, 0, pageW, 12, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.setTextColor(255, 255, 255);
-    doc.text(`Detail Debitur Kredit Produktif — Unit ${UNIT_LABEL[activeUnit]} (${fmtNum(filteredRows.length)} debitur)`, marginX, 8);
-
-    const body = filteredRows.map((r, idx) => {
-      const ar = arrearsMap?.get(r.l0lnno || '');
-      const tung = (Number(r.tungpk) || 0) + (Number(r.tungbg) || 0);
-      return [
-        String(idx + 1),
-        r.l0lnno || '-',
-        r.l0name || '-',
-        r.l0narr || '-',
-        jenisProduktif(r),
-        fmtIDR(Number(r.pla) || 0),
-        fmtIDR(Number(r.baki) || 0),
-        fmtIDR(tung),
-        String(r._jw),
-        fmtIDR(r._angsuran),
-        kolDisplay(Number(r.kol) || 0),
-        r.date1 ? format(new Date(r.date1), 'dd/MM/yy') : '-',
-        tung > 0 && ar?.hariTunggak != null ? `${fmtHariTunggak(ar)} hr` : '-',
-        ar?.lastPaymentDate ? format(new Date(ar.lastPaymentDate), 'dd/MM/yy') : '-',
-        ar?.lastPaymentAmount ? fmtIDR(ar.lastPaymentAmount) : '-',
-      ];
-    });
-
-    autoTable(doc, {
-      startY: 16,
-      head: [['No', 'Nomor Loan', 'Nama', 'Nomor PK', 'Jenis', 'Plafon', 'Outstanding', 'Tunggakan', 'JW (bln)', 'Angs. Pokok/bln', 'KOL', 'Jatuh Tempo', 'Hari Tunggak', 'Bayar Terakhir', 'Nominal Bayar']],
-      body: body.length ? body : [['—', '—', '—', 'Tidak ada data', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—', '—']],
-      styles: { font: 'helvetica', fontSize: 7, cellPadding: 1.4, overflow: 'linebreak' },
-      headStyles: { fillColor: unitColor, textColor: 255, fontStyle: 'bold', fontSize: 7.5, halign: 'center' },
-      alternateRowStyles: { fillColor: [248, 250, 252] },
-      columnStyles: {
-        0: { halign: 'center', cellWidth: 8 },
-        1: { cellWidth: 18 },
-        2: { cellWidth: 32 },
-        3: { cellWidth: 32 },
-        4: { cellWidth: 14, halign: 'center' },
-        5: { cellWidth: 20, halign: 'right' },
-        6: { cellWidth: 20, halign: 'right' },
-        7: { cellWidth: 20, halign: 'right' },
-        8: { cellWidth: 10, halign: 'center' },
-        9: { cellWidth: 20, halign: 'right' },
-        10: { cellWidth: 9, halign: 'center', fontStyle: 'bold' },
-        11: { cellWidth: 14, halign: 'center' },
-        12: { cellWidth: 14, halign: 'center' },
-        13: { cellWidth: 16, halign: 'center' },
-        14: { cellWidth: 20, halign: 'right' },
-      },
-
-      margin: { left: marginX, right: marginX, top: 16 },
-      didParseCell: (data) => {
-        if (data.section === 'body' && data.column.index === 10) {
-          const v = Number(data.cell.raw === 'E' ? 0 : data.cell.raw);
-          if (v >= 3) { data.cell.styles.textColor = [185, 28, 28]; data.cell.styles.fontStyle = 'bold'; }
-          else if (v === 2) { data.cell.styles.textColor = [180, 83, 9]; }
-        }
-      },
-    });
-
-    // ===== Footer on every page =====
-    const pageCount = (doc as any).internal.getNumberOfPages();
-    for (let p = 1; p <= pageCount; p++) {
-      doc.setPage(p);
-      doc.setDrawColor(226, 232, 240);
-      doc.line(marginX, pageH - 9, pageW - marginX, pageH - 9);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7);
-      doc.setTextColor(120, 120, 120);
-      doc.text('Bluebook Telihan · Loan Monitoring · Confidential', marginX, pageH - 5);
-      doc.text(`Halaman ${p} dari ${pageCount}`, pageW - marginX, pageH - 5, { align: 'right' });
+    if (filteredRows.length) {
+      doc.addPage();
+      kepalaLanjutan(doc, JUDUL, `${fmtNum(filteredRows.length)} debitur`);
+      autoTable(doc, {
+        ...gaya, startY: 18,
+        styles: { ...gaya.styles, fontSize: 7, cellPadding: 1.3 },
+        headStyles: { ...gaya.headStyles, fontSize: 7.2, halign: 'center' },
+        head: [['No', 'Nomor Loan', 'Nama', 'Nomor PK', 'Jenis', 'Plafon', 'Outstanding', 'Tunggakan', 'JW (bln)', 'Angs. Pokok/bln', 'KOL', 'Jatuh Tempo', 'Hari Tunggak', 'Bayar Terakhir', 'Nominal Bayar']],
+        body: barisDetail().map((r) => [
+          String(r.no), r.loan || '-', r.nama || '-', r.pk || '-', r.jenis, fmtIDR(r.plafon), fmtIDR(r.baki), fmtIDR(r.tunggakan), fmtNum(r.jw), fmtIDR(r.angsuran),
+          kolDisplay(r.kol), r.jt ? format(new Date(r.jt), 'dd/MM/yy') : '-', r.hari != null ? `${fmtNum(r.hari)} hr` : '-',
+          r.bayar ? format(new Date(r.bayar), 'dd/MM/yy') : '-', r.nominalBayar ? fmtIDR(r.nominalBayar) : '-',
+        ]),
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 8 }, 1: { cellWidth: 18 }, 2: { cellWidth: 32 }, 3: { cellWidth: 32 }, 4: { cellWidth: 14, halign: 'center' },
+          5: { cellWidth: 20, halign: 'right' }, 6: { cellWidth: 20, halign: 'right' }, 7: { cellWidth: 20, halign: 'right' }, 8: { cellWidth: 10, halign: 'center' },
+          9: { cellWidth: 20, halign: 'right' }, 10: { cellWidth: 9, halign: 'center', fontStyle: 'bold' }, 11: { cellWidth: 14, halign: 'center' },
+          12: { cellWidth: 14, halign: 'center' }, 13: { cellWidth: 16, halign: 'center' }, 14: { cellWidth: 20, halign: 'right' },
+        },
+        didParseCell: (data: any) => {
+          if (data.section === 'body' && data.column.index === 10) {
+            const v = Number(data.cell.raw === 'E' ? 0 : data.cell.raw);
+            if (v >= 3) { data.cell.styles.textColor = WARNA.merah; data.cell.styles.fontStyle = 'bold'; }
+            else if (v === 2) data.cell.styles.textColor = WARNA.kuning;
+          }
+        },
+      });
     }
 
-    const dateStr = selectedUploadInfo ? format(new Date(selectedUploadInfo.jobdate), 'yyyyMMdd') : format(new Date(), 'yyyyMMdd');
-    doc.save(`Kredit_Produktif_${UNIT_LABEL[activeUnit]}_${dateStr}.pdf`);
+    kakiHalaman(doc, JUDUL);
+    doc.save(namaBerkas('KreditProduktif', `${UNIT_LABEL[activeUnit]}_${selectedUploadInfo?.jobdate ?? ''}`, 'pdf'));
   };
 
   return (

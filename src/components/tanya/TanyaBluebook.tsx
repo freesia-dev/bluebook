@@ -103,7 +103,8 @@ const bacaPosisi = (): Posisi => {
   } catch {
     /* penyimpanan browser tidak tersedia */
   }
-  return POSISI_AWAL;
+  // Posisi awal juga dijepit: di HP harus di atas dock menu bawah
+  return jepit(POSISI_AWAL);
 };
 
 /**
@@ -213,8 +214,10 @@ export const TanyaBluebook: React.FC<{ fab?: boolean }> = ({ fab = true }) => {
     simpanRiwayat(teks);
     setRiwayat(bacaRiwayat());
 
-    const selesai = (hasil: HasilTanya, sumber: 'pola' | 'ai') =>
+    const selesai = (hasil: HasilTanya, sumber: 'pola' | 'ai') => {
+      if (hasil.jawab.tipe === 'tabel') hasil.jawab.pertanyaan = teks;
       setPesan((p) => p.map((m) => (m.id === idBb ? { id: idBb, dari: 'bb', kalimat: teks, status: 'siap', hasil, sumber } : m)));
+    };
 
     try {
       let perintah = pahami(teks);

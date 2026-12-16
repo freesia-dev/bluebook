@@ -1,3 +1,4 @@
+import { exportToExcel } from '@/lib/export';
 import React, { useEffect, useMemo, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
@@ -13,7 +14,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { addBuku, BUKU_PRODUK_LABELS, CSBukuProduk, CSBukuTabungan, CSMutasiTipe, deleteBuku, getBukuList, updateBuku } from '@/lib/cs-store';
-import * as XLSX from 'xlsx';
 import { Download } from 'lucide-react';
 import { CSImportButton, ImportMode, ImportResult } from '@/components/cs/CSImportButton';
 import { CSDeleteAllButton } from '@/components/cs/CSDeleteAllButton';
@@ -84,14 +84,11 @@ const BukuTabunganPage: React.FC = () => {
   };
 
   const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(data.map((r) => ({
+    void exportToExcel(data.map((r) => ({
       'Tanggal': r.tanggal, 'Tipe': r.tipe, 'Produk': r.produk ? BUKU_PRODUK_LABELS[r.produk] : '',
       'Jumlah': r.jumlah, 'Nomor Seri': r.nomor_seri, 'CIF': r.cif, 'Nama': r.nama,
       'Rekening': r.nomor_rekening, 'Keterangan': r.keterangan, 'User': r.user_input,
-    })));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Buku Tabungan');
-    XLSX.writeFile(wb, 'Register_Buku_Tabungan.xlsx');
+    })), 'Register_Buku_Tabungan', 'Register Buku Tabungan');
   };
 
   const handleImport = async (rows: Record<string, unknown>[]): Promise<ImportResult> => {

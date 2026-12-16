@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import { formatNominal } from '@/lib/uang';
+import { formatNominal, formatRupiah, formatDesimal } from '@/lib/uang';
 import { gambarUkirPdf } from '@/components/ornamen/UkirDayak';
 import { InputNominal } from '@/components/ui/input-nominal';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -607,9 +607,8 @@ const KalkulatorPage: React.FC = () => {
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!result || !potongan) return;
-    const wb = XLSX.utils.book_new();
     const ringkasan: any[][] = [
       ['Nama Debitur', namaDebitur],
       ['Nomor KTP', nomorKtp],
@@ -626,14 +625,14 @@ const KalkulatorPage: React.FC = () => {
       ['Plafon', plafon],
       ['Tenor (bulan)', tenorBulan],
       ['Tanggal Akad', tanggalAkad],
-      ['Bunga p.a.', `${bungaPa}%`],
+      ['Bunga p.a.', `${formatDesimal(Number(bungaPa) || 0, 2)}%`],
       ['Sumber Asuransi Jiwa', asuransiProvider === 'alamin' ? "Al-Amin (AT TA'MIN UM)" : 'Pialang Asuransi'],
       ['Asuransi Jiwa — Premi Aktual (Rp)', premiJiwaAktual],
       [`Asuransi Jiwa — Subsidi Bank (${promoNama})`, cerdasResult && cerdasResult.skema !== 'top_up' ? cerdasResult.subsidiBank : 0],
       ['Asuransi Jiwa — Beban Debitur (Rp)', asuransiJiwaBeban],
       ['Asuransi Kredit — Pialang (Rp)', premiKredit],
       ['Total Asuransi masuk potongan (Rp)', potongan.asuransi],
-      ['Provisi', `${provisiPct}%`],
+      ['Provisi', `${formatDesimal(Number(provisiPct) || 0, 2)}%`],
       ...potongan.biaya.map((b) => [b.label, b.nominal]),
       ['Blokir Angsuran', `${blokirN}× angsuran pertama`],
       [],
@@ -675,18 +674,13 @@ const KalkulatorPage: React.FC = () => {
       );
     }
     ringkasan.push([], ['Dana Diterima', danaBersih]);
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ringkasan), 'Ringkasan');
-
-    const ang = result.rows.map((r) => ({
-      No: r.bulan,
-      Tanggal: r.tanggal,
-      Pokok: r.pokok,
-      Bunga: r.bunga,
-      Angsuran: r.angsuran,
-      'Saldo Pokok': r.saldo,
-    }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ang), 'Tabel Angsuran');
-    XLSX.writeFile(wb, `Simulasi_${namaDebitur || 'Loan'}_${Date.now()}.xlsx`);
+    const { unduhExcel, ringkasanDariAoa, KOLOM_ANGSURAN } = await import('@/lib/ekspor/excel');
+    await unduhExcel({
+      nama: 'Simulasi',
+      akhiran: namaDebitur || 'Debitur',
+      ringkasan: { judul: `Simulasi Angsuran Kredit — ${namaDebitur || 'Debitur'}`, keterangan: ['Dokumen simulasi — bukan perjanjian kredit. Nilai dapat berubah sewaktu-waktu.'], baris: ringkasanDariAoa(ringkasan) },
+      sheet: [{ nama: 'Tabel Angsuran', judul: `Tabel angsuran — ${namaDebitur || 'Debitur'}`, keterangan: [`${selectedProduct?.nama ?? ''} · plafon ${formatRupiah(plafon)} · ${tenorBulan} bulan · bunga ${formatDesimal(Number(bungaPa) || 0, 2)}% p.a. · skema ${skema}`], kolom: KOLOM_ANGSURAN, baris: result.rows as unknown as Record<string, unknown>[] }],
+    });
   };
 
   // =========================
@@ -694,6 +688,10 @@ const KalkulatorPage: React.FC = () => {
   // =========================
   const handleExportPdf = async () => {
     if (!result || !potongan) return;
+    if (danaBersih < 0) {
+      toast({ title: 'Dana diterima debitur minus', description: 'Potongan di muka lebih besar dari plafon. Periksa biaya, blokir angsuran, atau pelunasan sebelum mencetak.', variant: 'destructive' });
+      return;
+    }
 
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const pageW = doc.internal.pageSize.getWidth();
@@ -812,12 +810,12 @@ const KalkulatorPage: React.FC = () => {
           'Umur', ':', umur ? `${umur} tahun` : '-',
           'Tanggal Akad', ':', tanggalAkad ? new Date(tanggalAkad).toLocaleDateString('id-ID') : '-',
         ],
-        ['Pekerjaan', ':', pekerjaan || '-', 'Bunga p.a.', ':', `${bungaPa}%`],
+        ['Pekerjaan', ':', pekerjaan || '-', 'Bunga p.a.', ':', `${formatDesimal(Number(bungaPa) || 0, 2)}%`],
         ['Instansi', ':', instansi || '-', 'Penghasilan', ':', fmtRp(gaji)],
         [
           'Pilihan Karir', ':', pilihanKarir || '-',
           `DSR ${dsr.basis.toUpperCase()}`, ':',
-          dsr.basisNilai > 0 ? `${dsr.dsrPct.toFixed(1)}% (maks ${fmtRp(dsr.maxAngsuran)})` : '-',
+          dsr.basisNilai > 0 ? `${formatDesimal(dsr.dsrPct, 1)}% (maks ${fmtRp(dsr.maxAngsuran)})` : '-',
         ],
         [
           'Tanggal Pensiun', ':',
@@ -842,16 +840,16 @@ const KalkulatorPage: React.FC = () => {
         [
           'Asuransi',
           asuransiProvider === 'alamin' && alamin
-            ? `Al-Amin: Tarif ${alamin.rate.toFixed(2)}/1.000 × Plafon (umur ${umur}, ${tenorBulan} bln)`
+            ? `Al-Amin: Tarif ${formatDesimal(alamin.rate, 2)}/1.000 × Plafon (umur ${umur}, ${tenorBulan} bln)`
             : 'Pialang (input nominal premi)',
-          fmtNumber(potongan.asuransi),
+          formatNominal(potongan.asuransi),
         ],
-        ['Provisi', `${provisiPct}% × Plafon`, fmtNumber(potongan.provisi)],
-        ...potongan.biaya.map((b) => [b.label, '—', fmtNumber(b.nominal)]),
-        ['Blokir Angsuran', blokirN > 0 ? `${blokirN} × Angsuran Pertama` : '—', fmtNumber(potongan.blokir)],
+        ['Provisi', `${formatDesimal(Number(provisiPct) || 0, 2)}% × Plafon`, formatNominal(potongan.provisi)],
+        ...potongan.biaya.map((b) => [b.label, '—', formatNominal(b.nominal)]),
+        ['Blokir Angsuran', blokirN > 0 ? `${blokirN} × Angsuran Pertama` : '—', formatNominal(potongan.blokir)],
         [
           { content: 'TOTAL POTONGAN', colSpan: 2, styles: { fontStyle: 'bold', halign: 'right', fillColor: ZEBRA } },
-          { content: fmtNumber(potongan.total), styles: { fontStyle: 'bold', fillColor: ZEBRA } },
+          { content: formatNominal(potongan.total), styles: { fontStyle: 'bold', fillColor: ZEBRA } },
         ],
       ],
       styles: { fontSize: 8.5, cellPadding: 2, textColor: TEXT_DARK },
@@ -1004,7 +1002,7 @@ const KalkulatorPage: React.FC = () => {
       doc.text(`Hal ${i} / ${totalPages}  ·  AO: ${namaAo || '-'}`, pageW - M, pageH - 6, { align: 'right' });
     }
 
-    doc.save(`Simulasi_${namaDebitur || 'Loan'}_${Date.now()}.pdf`);
+    doc.save((await import('@/lib/ekspor/excel')).namaBerkas('Simulasi', namaDebitur || 'Debitur', 'pdf'));
   };
 
   // ---- Export JPG ----
@@ -1021,7 +1019,7 @@ const KalkulatorPage: React.FC = () => {
       });
       const blob = await canvasToJpegBlob(canvas);
       // lewat downloadBlob supaya tetap ter-download di mode PWA (installed app)
-      downloadBlob(blob, `Simulasi_${namaDebitur || 'Loan'}_${Date.now()}.jpg`);
+      downloadBlob(blob, `Bluebook_Simulasi_${(namaDebitur || 'Debitur').replace(/[^\w-]+/g, '-')}_${new Date().toISOString().slice(0, 10)}.jpg`);
       toast({ title: 'Gambar simulasi diunduh' });
     } catch (e: any) {
       toast({ title: 'Gagal membuat gambar', description: e.message, variant: 'destructive' });

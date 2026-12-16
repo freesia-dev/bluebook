@@ -68,6 +68,7 @@ const PeminjamanArsipPage = lazy(() => import("./pages/arsip/PeminjamanPage"));
 const PindaiArsipPage = lazy(() => import("./pages/arsip/PindaiPage"));
 const OpnameArsipPage = lazy(() => import("./pages/arsip/OpnamePage"));
 const CetakLabelPage = lazy(() => import("./pages/arsip/CetakLabelPage"));
+const DebiturArsipPage = lazy(() => import("./pages/arsip/DebiturArsipPage"));
 const PolisArsipPage = lazy(() => import("./pages/arsip/PolisPage"));
 const PolisBaruPage = lazy(() => import("./pages/arsip/PolisBaruPage"));
 const KardusArsipPage = lazy(() => import("./pages/arsip/KardusPage"));
@@ -320,6 +321,9 @@ const App = () => (
             } />
             <Route path="/arsip/label" element={
               <Suspense fallback={<GenericPageSkeleton />}><CetakLabelPage /></Suspense>
+            } />
+            <Route path="/arsip/debitur" element={
+              <Suspense fallback={<GenericPageSkeleton />}><DebiturArsipPage /></Suspense>
             } />
             <Route path="/arsip/polis" element={
               <Suspense fallback={<GenericPageSkeleton />}><PolisArsipPage /></Suspense>

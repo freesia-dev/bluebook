@@ -15,8 +15,7 @@ import {
 } from '@/lib/arsip';
 import {
   FolderOpen, Layers, ArrowUpRight, Link2, Printer, ClipboardCheck, ScanLine, Search, History,
-  Undo2, GitBranch, AlarmClock, AlertTriangle, HandHeart, Archive, MoreHorizontal, List, FileText,
-} from 'lucide-react';
+  Undo2, GitBranch, AlarmClock, AlertTriangle, HandHeart, Archive, MoreHorizontal, List, FileText, Fingerprint } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 const Stat: React.FC<{ ikon: React.ElementType; warna: string; judul: string; angka: React.ReactNode; sub: string }> = ({ ikon: Ikon, warna, judul, angka, sub }) => (
@@ -112,6 +111,7 @@ const PetaKabinetPage: React.FC = () => {
                 <DropdownMenuItem onClick={() => navigate('/arsip/label')}><Printer className="w-4 h-4 mr-2" />Cetak label QR</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/arsip/kardus')}><Archive className="w-4 h-4 mr-2" />Kardus berkas lunas</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/arsip/polis')}><FileText className="w-4 h-4 mr-2" />Polis asuransi</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/arsip/debitur')}><Fingerprint className="w-4 h-4 mr-2" />Debitur &amp; CIF</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </>

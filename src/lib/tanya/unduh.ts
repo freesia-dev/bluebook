@@ -3,6 +3,8 @@
 // Izin unduh tetap mengikuti penjaga export (hanya Admin & Pemimpin).
 
 import { rp, tgl, persen, type JawabTabel, type Kolom, type Lencana } from './jawaban';
+import { unduhExcel as unduhExcelStandar, namaBerkas, type JenisKolom, type KolomExcel } from '@/lib/ekspor/excel';
+import { buatDokumen, kopInternal, kartuAngka, gayaTabel, kotakKosong, kakiHalaman, paragraf, posisiAkhir, teksAman, WARNA, NAMA_KANTOR } from '@/lib/ekspor/pdf';
 
 const nilaiMentah = (k: Kolom, v: unknown): string | number => {
   if (v === null || v === undefined) return '';
@@ -43,65 +45,74 @@ const nilaiTeks = (k: Kolom, v: unknown): string => {
 
 const kolomPakai = (t: JawabTabel) => t.kolom.filter((k) => k.label);
 
-export async function unduhExcel(t: JawabTabel) {
-  const XLSX = await import('xlsx');
+const jenisExcel = (k: Kolom): JenisKolom => (
+  k.jenis === 'uang' ? 'rupiah' : k.jenis === 'angka' ? 'angka' : k.jenis === 'persen' ? 'teks' : k.jenis === 'tanggal' ? 'tanggal' : 'teks'
+);
+
+export async function unduhExcel(t: JawabTabel, pertanyaan?: string) {
   const kol = kolomPakai(t);
-  const data = t.baris.map((b) => {
-    const o: Record<string, string | number> = {};
+  const kolomX: KolomExcel[] = [];
+  for (const k of kol) {
+    kolomX.push({ judul: k.label, kunci: k.kunci, jenis: jenisExcel(k), total: k.jenis === 'uang' });
+    if (k.sub) kolomX.push({ judul: k.label === 'Debitur' ? 'Produk · unit' : `${k.label} (rincian)`, kunci: `${k.kunci}__sub`, jenis: 'teks' });
+  }
+  const baris = t.baris.map((b) => {
+    const o: Record<string, unknown> = {};
     for (const k of kol) {
-      o[k.label] = nilaiMentah(k, b[k.kunci]);
-      if (k.sub && b[k.sub]) o[`${k.label} (keterangan)`] = String(b[k.sub]);
+      o[k.kunci] = k.jenis === 'tanggal' ? b[k.kunci] : k.jenis === 'persen' ? persen(Number(b[k.kunci]) || 0, 1) : nilaiMentah(k, b[k.kunci]);
+      if (k.sub) o[`${k.kunci}__sub`] = b[k.sub] ? String(b[k.sub]).replace(/ · —$/, '') : null;
     }
     return o;
   });
-  const ws = XLSX.utils.json_to_sheet(data);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Tanya Bluebook');
-  XLSX.writeFile(wb, `${t.namaFile}.xlsx`);
+  await unduhExcelStandar({
+    nama: 'TanyaBluebook',
+    akhiran: t.namaFile.replace(/^tanya-?/, ''),
+    sheet: [{
+      nama: 'Jawaban',
+      judul: teksAman(t.judul),
+      keterangan: [pertanyaan ? `Pertanyaan: "${pertanyaan}"` : null, [t.angkaUtama, t.keterangan].filter(Boolean).join(' · ') || null, ...(t.ringkas ?? []).map((r) => `${r.label}: ${r.nilai}`)].filter(Boolean) as string[],
+      kolom: kolomX,
+      baris,
+      kosong: t.kosong,
+      catatan: t.catatan,
+    }],
+  });
 }
 
-export async function unduhPdf(t: JawabTabel) {
-  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+export async function unduhPdf(t: JawabTabel, pertanyaan?: string) {
+  const { doc, autoTable } = await buatDokumen('landscape');
   const kol = kolomPakai(t);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
-  doc.setTextColor(10, 53, 88);
-  doc.text(t.judul, 14, 16);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
-  doc.setTextColor(90, 105, 125);
-  const sub = [t.angkaUtama, t.keterangan].filter(Boolean).join(' · ');
-  if (sub) doc.text(sub, 14, 22);
-  if (t.ringkas?.length) doc.text(t.ringkas.map((r) => `${r.label}: ${r.nilai}`).join('   ·   '), 14, 27);
-  autoTable(doc, {
-    startY: t.ringkas?.length ? 31 : 26,
-    head: [kol.map((k) => k.label)],
-    body: t.baris.map((b) =>
-      kol.map((k) => {
-        const utama = nilaiTeks(k, b[k.kunci]);
-        return k.sub && b[k.sub] ? `${utama}\n${String(b[k.sub])}` : utama;
-      }),
-    ),
-    styles: { fontSize: 8.5, cellPadding: 2, valign: 'top' },
-    headStyles: { fillColor: [10, 80, 138], textColor: 255, fontStyle: 'bold' },
-    alternateRowStyles: { fillColor: [246, 248, 251] },
-    margin: { left: 14, right: 14 },
+  let y = await kopInternal(doc, {
+    judul: t.judul,
+    sub: `Tanya Bluebook · ${NAMA_KANTOR}`,
+    kanan: [t.keterangan ?? '', `${t.baris.length.toLocaleString('id-ID')} baris`].filter(Boolean),
   });
-  const akhirY = (doc as any).lastAutoTable?.finalY ?? 40;
-  doc.setFontSize(8);
-  doc.setTextColor(120, 130, 145);
-  (t.catatan ?? []).forEach((c, i) => doc.text(doc.splitTextToSize(c, 265), 14, akhirY + 7 + i * 5));
-  const tinggi = doc.internal.pageSize.getHeight();
-  const halaman = doc.getNumberOfPages();
-  for (let i = 1; i <= halaman; i++) {
-    doc.setPage(i);
-    doc.setFontSize(7.5);
-    doc.setTextColor(150, 160, 170);
-    doc.text(`Tanya Bluebook · Bluebook Telihan · dicetak ${tgl(new Date().toISOString())}`, 14, tinggi - 7);
-    doc.text(`${i}/${halaman}`, 283, tinggi - 7, { align: 'right' });
+  if (pertanyaan) y = paragraf(doc, `Pertanyaan: "${pertanyaan}"`, y, { ukuran: 9, warna: WARNA.abu });
+  if (t.ringkas?.length || t.angkaUtama) {
+    y = kartuAngka(doc, y, [
+      ...(t.angkaUtama ? [{ label: 'Hasil', nilai: t.angkaUtama }] : []),
+      ...(t.ringkas ?? []).slice(0, t.angkaUtama ? 4 : 5).map((r) => ({ label: r.label, nilai: String(r.nilai) })),
+    ], 18);
   }
-  doc.save(`${t.namaFile}.pdf`);
+  if (!t.baris.length) {
+    y = kotakKosong(doc, y, t.kosong ?? 'Tidak ada data yang cocok dengan pertanyaan ini.');
+  } else {
+    autoTable(doc, {
+      ...gayaTabel(t.judul),
+      startY: y,
+      head: [kol.map((k) => k.label)],
+      body: t.baris.map((b) => kol.map((k) => {
+        const utama = teksAman(nilaiTeks(k, b[k.kunci]));
+        const sub = k.sub && b[k.sub] ? teksAman(String(b[k.sub]).replace(/ · —$/, '')) : '';
+        return sub ? `${utama}\n${sub}` : utama;
+      })),
+      columnStyles: Object.fromEntries(kol.map((k, i) => [i, { halign: k.jenis === 'uang' || k.jenis === 'angka' || k.jenis === 'persen' ? 'right' : 'left' }])),
+    });
+    y = posisiAkhir(doc) + 6;
+  }
+  (t.catatan ?? []).forEach((c) => { y = paragraf(doc, c, y, { ukuran: 8, warna: WARNA.abu }); });
+  kakiHalaman(doc, `Tanya Bluebook — ${t.judul}`);
+  doc.save(namaBerkas('TanyaBluebook', t.namaFile.replace(/^tanya-?/, ''), 'pdf'));
 }
 
 export { nilaiTeks };

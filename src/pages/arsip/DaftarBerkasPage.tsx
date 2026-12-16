@@ -1,3 +1,4 @@
+import { exportToExcel } from '@/lib/export';
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -12,7 +13,6 @@ import { useArsipKonteks } from '@/hooks/use-arsip-konteks';
 import { LencanaFisik, LencanaJenis, LencanaKredit } from '@/components/arsip/Lencana';
 import { nomor, rupiahPendek, tglPanjang, type StatusFisik, adalahKardus } from '@/lib/arsip';
 import { Search, FolderPlus, Download, ArrowLeft } from 'lucide-react';
-import * as XLSX from 'xlsx';
 
 type Kredit = 'semua' | 'aktif' | 'lunas' | 'tidak_dikenali';
 
@@ -53,9 +53,7 @@ const DaftarBerkasPage: React.FC = () => {
       Rekening: m.no_rekening, Akad: m.tanggal_akad, Plafon: m.rekening?.plafon ?? m.plafon, Jenis: m.jenis_laci, Unit: m.unit,
       'Status kredit': m.kredit, 'Status fisik': m.fisik, Peminjam: m.pinjam?.peminjam ?? '',
     }));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(baris), 'Arsip');
-    XLSX.writeFile(wb, `daftar-arsip-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    void exportToExcel(baris, 'DaftarArsip', 'Daftar Berkas Arsip');
   };
 
   const pil = (aktif: boolean) => cn('h-8 px-3 rounded-full text-xs font-semibold', aktif ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/70');

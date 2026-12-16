@@ -267,3 +267,5 @@ button.ab-slot:hover { height: 90%; }
   .ab-lembar-cetak .ab-hal-laci > div { break-inside: avoid; }
   .ab-lembar-cetak .ab-hal-baru { break-before: page; }
 }
+.ab-kotak-kosong { border: 0.25mm dashed transparent; }
+@media screen { .ab-kotak-kosong { border-color: hsl(var(--border)); border-radius: 1.5mm; background: repeating-linear-gradient(45deg, transparent 0 6px, hsl(var(--muted)) 6px 7px); } }

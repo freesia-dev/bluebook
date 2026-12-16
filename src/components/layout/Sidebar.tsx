@@ -294,7 +294,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onHoverChange
           {/* Logo */}
           <div className={cn('flex items-center border-b border-white/10 py-3.5', collapsed ? 'justify-center px-2' : 'justify-between px-4')}>
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 p-1.5" onClick={ketukLogo}>
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-black/5" onClick={ketukLogo}>
                 <img src={logoImage} alt="Bluebook" className="h-full w-full object-contain" />
               </div>
               {!collapsed && (

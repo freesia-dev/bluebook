@@ -904,7 +904,15 @@ export const LaporanPipelineContent: React.FC = () => {
       XLSX.utils.book_append_sheet(wb, ws, namaLembar);
     });
 
-    XLSX.writeFile(wb, `Laporan-Pipeline-${namaBerkas()}.xlsx`);
+    void import('@/lib/ekspor/excel').then(({ unduhAoa }) => unduhAoa({
+      nama: 'LaporanPipeline',
+      akhiran: namaBerkas(),
+      lembar: wb.SheetNames.map((nama) => ({
+        nama,
+        aoa: XLSX.utils.sheet_to_json(wb.Sheets[nama], { header: 1, defval: '', blankrows: true }) as unknown[][],
+        lebar: ((wb.Sheets[nama]['!cols'] as { wch?: number }[] | undefined) ?? []).map((c) => c.wch ?? 14),
+      })),
+    }));
   };
 
   const TabelAngka: React.FC<{ kolom: Kolom | 'net' }> = ({ kolom }) => {

@@ -70,6 +70,13 @@ export async function siapkanSumber(qc: QueryClient): Promise<SumberData> {
         },
         staleTime: 30_000,
       }),
+    cifDebitur: async () => {
+      const { data, error } = await sb.from('arsip_debitur').select('id, cif').eq('brcd', BRCD).not('cif', 'is', null);
+      if (error) return {};
+      const hasil: Record<string, string> = {};
+      for (const r of (data || []) as { id: string; cif: string | null }[]) if (r.cif?.trim()) hasil[r.id] = r.cif.trim();
+      return hasil;
+    },
     pinjamAktif: async () => {
       const { data, error } = await sb.from('arsip_pinjam').select('berkas_id, peminjam, tenggat').eq('brcd', BRCD).is('kembali_at', null);
       if (error) throw error;

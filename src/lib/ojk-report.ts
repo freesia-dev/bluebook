@@ -187,7 +187,7 @@ export const generateOjkReportPDF = async ({
   autoTable(doc, {
     startY: y + cardH + 8,
     head: [['No', 'Nomor Agenda', 'Tanggal', 'Penerima', 'Perihal', 'Status', 'Diperbarui Oleh', 'Waktu Update', 'Alasan Tolak']],
-    body: rows.length ? rows : [['—', '—', '—', '—', 'Tidak ada data', '—', '—', '—', '—']],
+    body: rows.length ? rows : [[{ content: 'Tidak ada pengajuan SLIK untuk pilihan ini.', colSpan: 9, styles: { halign: 'center', fontStyle: 'italic', textColor: [100, 116, 139], cellPadding: 5 } }]] as any,
     styles: { font: 'helvetica', fontSize: 8, cellPadding: 2, overflow: 'linebreak', valign: 'middle' },
     headStyles: { fillColor: [0, 63, 127], textColor: 255, fontStyle: 'bold', fontSize: 8.5, halign: 'center' },
     bodyStyles: { textColor: [30, 41, 59] },
@@ -213,22 +213,10 @@ export const generateOjkReportPDF = async ({
       }
     },
     margin: { left: marginX, right: marginX },
-    didDrawPage: () => {
-      // Footer with page number
-      const pageCount = (doc as any).internal.getNumberOfPages();
-      const currentPage = (doc as any).internal.getCurrentPageInfo().pageNumber;
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(120, 120, 120);
-      doc.text(
-        `Bluebook Telihan · Laporan Pengajuan SLIK OJK · Halaman ${currentPage} dari ${pageCount}`,
-        pageW / 2,
-        pageH - 6,
-        { align: 'center' }
-      );
-    },
   });
 
-  const fname = `Laporan_Pengajuan_SLIK_OJK_${format(new Date(), 'yyyyMMdd_HHmm')}.pdf`;
-  doc.save(fname);
+  const { kakiHalaman } = await import('@/lib/ekspor/pdf');
+  const { namaBerkas } = await import('@/lib/ekspor/excel');
+  kakiHalaman(doc as any, 'Laporan Pengajuan SLIK OJK');
+  doc.save(namaBerkas('LaporanSLIK-OJK', undefined, 'pdf'));
 };
