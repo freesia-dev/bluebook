@@ -42,6 +42,41 @@ export const tandaiMuatBerhasil = () => {
   tulisSesi(KUNCI_PERCOBAAN, 0);
 };
 
+const KUNCI_PULIH = 'bluebook-pulih-penuh-pada';
+/** Boleh pemulihan penuh lagi? (paling sering sekali per 2 menit, supaya tidak berputar). */
+export const bolehPulihPenuh = () => Date.now() - bacaSesi(KUNCI_PULIH) > 120_000;
+
+/**
+ * Pemulihan penuh: lepas service worker dan hapus semua cache Bluebook, lalu
+ * muat ulang alamat yang sama dari server.
+ *
+ * Dipakai kalau muat ulang biasa tidak menolong — service worker lama masih
+ * menyajikan index.html versi sebelumnya yang menunjuk berkas halaman yang
+ * sudah tidak ada di server (Des 2026: halaman Tentang dan lainnya menampilkan
+ * "Cannot read properties of undefined (reading 'default')").
+ * Service worker didaftarkan lagi otomatis begitu halaman terbuka.
+ */
+export const pulihkanPenuh = async (): Promise<void> => {
+  tulisSesi(KUNCI_PULIH, Date.now());
+  try {
+    if ('serviceWorker' in navigator) {
+      const daftar = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(daftar.map((r) => r.unregister().catch(() => false)));
+    }
+  } catch {
+    /* noop */
+  }
+  try {
+    if ('caches' in window) {
+      const kunci = await caches.keys();
+      await Promise.all(kunci.map((k) => caches.delete(k)));
+    }
+  } catch {
+    /* noop */
+  }
+  window.location.replace(window.location.pathname + window.location.search + window.location.hash);
+};
+
 /**
  * Muat ulang halaman karena ada versi baru atau berkas lama sudah tidak ada
  * di server. Mengembalikan false kalau sengaja tidak dilakukan (baru saja
@@ -56,6 +91,13 @@ export const muatUlangUntukVersiBaru = (alasan: string): boolean => {
   tulisSesi(KUNCI_PERCOBAAN, percobaan);
 
   if (import.meta.env.DEV) console.info('[bluebook] muat ulang:', alasan, 'percobaan', percobaan);
+
+  // Percobaan kedua: muat ulang biasa tidak menolong — service worker lama
+  // kemungkinan masih menyajikan index.html versi sebelumnya. Pulihkan penuh.
+  if (percobaan === 2 && bolehPulihPenuh()) {
+    void pulihkanPenuh();
+    return true;
+  }
 
   // Percobaan ketiga: kemungkinan index.html yang tersimpan sudah tidak cocok
   // dengan berkas di server. Buang cache halaman lalu mulai dari halaman depan.
