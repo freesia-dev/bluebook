@@ -11,11 +11,14 @@ import { StripLaci } from '@/components/arsip/Kabinet';
 import { LabelMap } from '@/components/arsip/Label';
 import { KembaliDialog, PinjamDialog, SerahDialog } from '@/components/arsip/DialogAksi';
 import { RiwayatDebiturDialog } from '@/pages/arsip/RiwayatDebiturDialog';
+import { DetailMapPolis } from '@/components/arsip/DetailMapPolis';
+import { usePolis } from '@/hooks/use-arsip-ekstra';
+import { polisUntukMap } from '@/lib/polis';
 import { KELENGKAPAN, labelTempat, tautanTempat, namaKabinet, nomor, rupiahPendek, selisihHari, tglPanjang } from '@/lib/arsip';
 import { fmtIDR } from '@/lib/mlf-utils';
 import {
   ArrowUpRight, CheckCircle2, ClipboardCheck, Circle, FileText, FolderOpen, GitBranch, HandHeart,
-  History, MapPin, Printer, QrCode, Undo2, Zap, AlertCircle, Pencil,
+  History, MapPin, Printer, QrCode, Undo2, Zap, AlertCircle, Pencil, ShieldCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -60,9 +63,19 @@ export const DetailMap: React.FC<{
   const riwayat = useMemo(() => (debitur ? riwayatDebitur(debitur, k.berkas, k.master) : []), [debitur, k.berkas, k.master]);
   const isiLaci = map ? k.perLaci.get(map.kode_laci) ?? [] : [];
   const pinjamMap = useMemo(() => k.pinjam.filter((p) => p.berkas_id === id), [k.pinjam, id]);
+  const { data: semuaPolis = [] } = usePolis();
+  const polisKredit = useMemo(
+    () => (map && map.jenis_laci !== 'polis' ? polisUntukMap(map, semuaPolis) : []),
+    [map, semuaPolis],
+  );
 
   if (!map) {
     return <p className="text-muted-foreground p-4">{k.memuat ? 'Memuat…' : 'Map tidak ditemukan.'}</p>;
+  }
+
+  // Map polis berisi banyak polis dari satu kiriman — tampilannya sendiri
+  if (map.jenis_laci === 'polis') {
+    return <DetailMapPolis map={map} popup={popup} bukaMap={bukaMap} pindah={pindah} />;
   }
 
   const daftarCek = KELENGKAPAN[map.jenis_laci] ?? KELENGKAPAN.konsumtif;
@@ -161,6 +174,26 @@ export const DetailMap: React.FC<{
               <div className="col-span-2"><div className="text-xs text-muted-foreground">Produk</div><div className="font-semibold">{r?.produk || r?.jenis_kredit || map.jenis_kredit || '—'}</div></div>
             </div>
           </Kotak>
+          <Kotak ikon={ShieldCheck} judul="Polis asuransi" kanan={polisKredit.length ? `${polisKredit.length} polis` : 'belum ada'}>
+            {polisKredit.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Belum ada polis yang tercatat untuk kredit ini. Polis tersambung otomatis lewat nomor PK atau rekening saat map polis disortir.</p>
+            ) : (
+              <div className="divide-y -my-1">
+                {polisKredit.map((p) => {
+                  const mp = k.perId.get(p.berkas_id);
+                  return (
+                    <button key={p.id} type="button" onClick={() => bukaMap(p.berkas_id)} className="w-full flex items-center gap-3 py-2 text-left hover:bg-muted/50 rounded-md px-1 -mx-1">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">{p.jenis || 'Polis'} · {p.asuransi || '—'}</span>
+                        <span className="block text-xs text-muted-foreground font-mono truncate">{p.nomor_polis || 'tanpa nomor polis'}</span>
+                      </span>
+                      {mp && <span className="text-xs text-muted-foreground shrink-0">{labelTempat(mp.kode_laci)} · map {nomor(mp.nomor_urut)}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </Kotak>
           <Kotak ikon={ClipboardCheck} judul="Kelengkapan map" kanan={`${lengkap} dari ${daftarCek.length}`}>
             <div className="space-y-1.5">
               {daftarCek.map((d) => (
@@ -221,9 +254,6 @@ export const DetailMap: React.FC<{
             {map.perlu_telusur && <div className="text-xs text-destructive mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> Tidak ditemukan saat opname terakhir.</div>}
           </div>
           <div className="md:flex-1 md:max-w-sm"><StripLaci isi={isiLaci} pilih={map.id} tinggi={34} /></div>
-          {map.jenis_laci === 'polis' && (
-            <Button variant="outline" className="h-12 md:w-40" onClick={() => pindah(`/arsip/polis?map=${map.id}`)}>Lihat isi polis</Button>
-          )}
           <Button className="h-12 md:w-48" onClick={() => pindah(tautanTempat(map.kode_laci, map.id))}><FolderOpen className="w-4 h-4 mr-2" />Buka {labelTempat(map.kode_laci).toLowerCase()}</Button>
         </CardContent>
       </Card>

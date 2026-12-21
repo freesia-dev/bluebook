@@ -87,8 +87,34 @@ export interface PolisArsip {
   masa_awal: string | null;
   masa_akhir: string | null;
   catatan: string | null;
+  /** nomor offering letter (SQL 2026-12-21) */
+  nomor_ol?: string | null;
+  uang_pertanggungan?: number | null;
+  /** map berkas kredit yang dijamin polis ini, kalau kreditnya tidak ada di MLF */
+  berkas_kredit_id?: string | null;
   created_at: string;
 }
+
+/** Kolom yang baru ada setelah SQL 2026-12-21 dijalankan. */
+const KOLOM_V2 = ['nomor_ol', 'uang_pertanggungan', 'berkas_kredit_id'] as const;
+const kolomBelumAda = (e: unknown) => {
+  const x = e as { code?: string; message?: string } | null;
+  return x?.code === 'PGRST204' || /column .* (does not exist|not find)|schema cache/i.test(x?.message || '');
+};
+const tanpaV2 = <T extends Record<string, unknown>>(o: T) => {
+  const c: Record<string, unknown> = { ...o };
+  KOLOM_V2.forEach((k) => delete c[k]);
+  return c;
+};
+
+/** Insert polis; kalau SQL 2026-12-21 belum dijalankan, simpan tanpa kolom baru. */
+const sisipPolis = async (baris: Record<string, unknown>[]) => {
+  const { error } = await (supabase as any).from('arsip_polis').insert(baris);
+  if (!error) return;
+  if (!kolomBelumAda(error)) throw error;
+  const { error: e2 } = await (supabase as any).from('arsip_polis').insert(baris.map(tanpaV2));
+  if (e2) throw e2;
+};
 
 export const usePolis = (brcd: string = BRCD_TELIHAN) =>
   useQuery({
@@ -145,8 +171,9 @@ export const useSimpanMapPolis = () => {
       const berkas = b as BerkasArsip;
       if (polis.length) {
         const baris = polis.map((p) => ({ ...p, brcd: BRCD_TELIHAN, berkas_id: berkas.id, dicatat_oleh: user?.id ?? null }));
-        const { error: e2 } = await (supabase as any).from('arsip_polis').insert(baris);
-        if (e2) {
+        try {
+          await sisipPolis(baris);
+        } catch (e2) {
           // jangan tinggalkan map kosong kalau isinya gagal tersimpan
           await (supabase as any).from('arsip_berkas').delete().eq('id', berkas.id);
           throw e2;
@@ -167,8 +194,22 @@ export const useTambahPolis = () => {
   return useMutation({
     mutationFn: async ({ berkas_id, polis }: { berkas_id: string; polis: PolisBaru[] }) => {
       const baris = polis.map((p) => ({ ...p, brcd: BRCD_TELIHAN, berkas_id, dicatat_oleh: user?.id ?? null }));
-      const { error } = await (supabase as any).from('arsip_polis').insert(baris);
-      if (error) throw error;
+      await sisipPolis(baris);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['arsip-polis'] }),
+  });
+};
+
+/** Ubah satu polis (nama, nomor, sambungan kredit). */
+export const useUbahPolis = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ubah }: { id: string; ubah: Partial<PolisBaru> }) => {
+      const { error } = await (supabase as any).from('arsip_polis').update(ubah).eq('id', id);
+      if (!error) return;
+      if (!kolomBelumAda(error)) throw error;
+      const { error: e2 } = await (supabase as any).from('arsip_polis').update(tanpaV2(ubah)).eq('id', id);
+      if (e2) throw e2;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['arsip-polis'] }),
   });
@@ -192,10 +233,21 @@ export interface BarisBacaan {
   nomor_polis: string | null;
   no_rekening: string | null;
   nomor_pk: string | null;
+  nomor_ol?: string | null;
+  masa_awal?: string | null;
+  masa_akhir?: string | null;
+  uang_pertanggungan?: number | null;
+}
+
+/** Keterangan umum yang terbaca dari kop dokumen. */
+export interface KepalaBacaan {
+  asuransi?: string | null;
+  jenis?: string | null;
+  tanggal?: string | null;
 }
 
 /** Kirim foto daftar kiriman ke /api/polis-baca (Workers AI) dan ambil barisnya. */
-export const bacaFotoDaftar = async (gambar: string): Promise<{ baris: BarisBacaan[]; model?: string }> => {
+export const bacaFotoDaftar = async (gambar: string): Promise<{ baris: BarisBacaan[]; kepala?: KepalaBacaan; model?: string }> => {
   const { data: sesi } = await supabase.auth.getSession();
   const token = sesi.session?.access_token;
   const r = await fetch('/api/polis-baca', {
@@ -207,5 +259,5 @@ export const bacaFotoDaftar = async (gambar: string): Promise<{ baris: BarisBaca
   let json: any = null;
   try { json = JSON.parse(teks); } catch { /* bukan JSON */ }
   if (!r.ok) throw new Error(json?.error || `Gagal membaca foto (${r.status})`);
-  return { baris: (json?.baris || []) as BarisBacaan[], model: json?.model };
+  return { baris: (json?.baris || []) as BarisBacaan[], kepala: json?.kepala || undefined, model: json?.model };
 };

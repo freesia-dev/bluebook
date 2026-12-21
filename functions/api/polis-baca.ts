@@ -1,6 +1,6 @@
 // POST /api/polis-baca
 //
-// Membaca foto tabel "daftar polis" dari kiriman asuransi dengan model vision
+// Membaca foto dokumen polis (daftar kiriman maupun satu lembar polis) dengan model vision
 // Cloudflare Workers AI (binding `AI`, sama dengan Tanya Bluebook).
 //
 // Yang dikirim ke AI: foto daftar kiriman (berisi nama tertanggung, nomor
@@ -24,45 +24,139 @@ const DAFTAR_MODEL = [
   "@cf/meta/llama-3.2-11b-vision-instruct",
 ];
 
-const PERINTAH = `Foto ini adalah tabel daftar polis asuransi kiriman dari perusahaan asuransi ke bank.
-Salin SEMUA baris tabel menjadi JSON array, satu objek per baris, dengan kunci:
-"nama" (nama tertanggung/debitur), "nomor_polis", "no_rekening" (nomor rekening pinjaman / no. kredit, kalau ada), "nomor_pk" (nomor perjanjian kredit, kalau ada).
-Isi null kalau kolomnya tidak ada. Salin angka dan huruf persis seperti tertulis, jangan menebak.
-Abaikan baris judul, baris total, dan tanda tangan.
-Jawab HANYA dengan JSON array, tanpa teks lain.`;
+const PERINTAH = `Foto ini adalah dokumen asuransi yang dikirim perusahaan asuransi ke bank. Bentuknya bisa:
+(a) tabel daftar polis / daftar peserta / daftar sertifikat (banyak orang), atau
+(b) satu lembar polis / sertifikat asuransi (satu orang).
 
-/** Ambil JSON array pertama dari teks keluaran model. */
-function ambilArray(teks: string): unknown[] | null {
-  const mulai = teks.indexOf("[");
-  const akhir = teks.lastIndexOf("]");
-  if (mulai < 0 || akhir <= mulai) return null;
-  try {
-    const v = JSON.parse(teks.slice(mulai, akhir + 1));
-    return Array.isArray(v) ? v : null;
-  } catch {
-    return null;
+Ambil keterangan berikut dan jawab dengan SATU objek JSON:
+{
+  "asuransi": nama perusahaan asuransi dari kop/logo/tanda tangan, atau null,
+  "jenis": "Jiwa" | "Kebakaran" | "Kredit" | "Lainnya" | null  (jiwa = asuransi jiwa kredit; kebakaran = harta benda/properti; kredit = penjaminan kredit),
+  "tanggal": tanggal surat/kiriman format YYYY-MM-DD, atau null,
+  "baris": [ satu objek per tertanggung:
+    {
+      "nama": nama tertanggung / debitur / peserta,
+      "nomor_polis": nomor polis atau nomor sertifikat,
+      "nomor_pk": nomor perjanjian kredit (sering tertulis "No. PK", "Perjanjian Kredit", "SPK", "Akad"),
+      "nomor_ol": nomor offering letter (tertulis "OL" atau "Offering Letter"),
+      "no_rekening": nomor rekening pinjaman / no. kredit / no. pinjaman (angka),
+      "masa_awal": awal masa asuransi YYYY-MM-DD,
+      "masa_akhir": akhir masa asuransi YYYY-MM-DD,
+      "uang_pertanggungan": uang pertanggungan / nilai pertanggungan / plafon (angka saja)
+    }
+  ]
+}
+Aturan:
+- Salin angka dan huruf PERSIS seperti tertulis (termasuk titik, garis miring, strip). Jangan menebak; isi null kalau tidak ada.
+- Jangan tukar nomor: nomor polis/sertifikat milik asuransi, nomor PK & OL milik bank.
+- Abaikan baris judul tabel, baris total/jumlah, cap, dan tanda tangan.
+- Jawab HANYA dengan JSON, tanpa teks lain.`;
+
+/** Ambil JSON (objek atau array) dari teks keluaran model. */
+function ambilJson(teks: string): unknown {
+  const kandidat: [number, number][] = [
+    [teks.indexOf("{"), teks.lastIndexOf("}")],
+    [teks.indexOf("["), teks.lastIndexOf("]")],
+  ];
+  for (const [mulai, akhir] of kandidat.sort((x, y) => x[0] - y[0])) {
+    if (mulai < 0 || akhir <= mulai) continue;
+    try {
+      return JSON.parse(teks.slice(mulai, akhir + 1));
+    } catch {
+      /* coba bentuk lain */
+    }
   }
+  return null;
 }
 
-const str = (v: unknown): string | null => {
+const str = (v: unknown, maks = 80): string | null => {
   if (v === null || v === undefined) return null;
-  const s = String(v).trim();
-  return s && s.toLowerCase() !== "null" && s !== "-" ? s.slice(0, 80) : null;
+  const s = String(v).trim().replace(/^(no\.?|nomor)\s*(polis|pk|ol|rek(ening)?|sertifikat)?\s*[:.]?\s*/i, "");
+  return s && s.toLowerCase() !== "null" && s !== "-" ? s.slice(0, maks) : null;
 };
+
+const tanggal = (v: unknown): string | null => {
+  const s = str(v, 20);
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/.exec(s);
+  if (!m) return null;
+  const th = m[3].length === 2 ? `20${m[3]}` : m[3];
+  return `${th}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+};
+
+const angkaUang = (v: unknown): number | null => {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  const s = str(v, 40);
+  if (!s) return null;
+  // "Rp 150.000.000,00" → 150000000
+  const bersih = s.replace(/[^0-9,.-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  const n = Number(bersih);
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+const JENIS = ["Jiwa", "Kebakaran", "Kredit", "Lainnya"];
+const pilihJenis = (v: unknown): string | null => {
+  const s = (str(v) || "").toLowerCase();
+  if (!s) return null;
+  if (s.includes("jiwa")) return "Jiwa";
+  if (s.includes("bakar") || s.includes("harta") || s.includes("properti")) return "Kebakaran";
+  if (s.includes("kredit") || s.includes("penjamin")) return "Kredit";
+  return JENIS.find((j) => j.toLowerCase() === s) ?? "Lainnya";
+};
+
+/**
+ * Model kadang menaruh nomor di kolom yang salah. Kenali dari bentuknya:
+ * yang memuat "OL"/"offering" adalah offering letter, yang memuat "PK"/"SPK"/
+ * "perjanjian" adalah perjanjian kredit, angka panjang tanpa huruf di kolom
+ * PK kemungkinan nomor rekening.
+ */
+function pilahNomor(b: { nomor_polis: string | null; nomor_pk: string | null; nomor_ol: string | null; no_rekening: string | null }) {
+  const semua = [b.nomor_polis, b.nomor_pk, b.nomor_ol, b.no_rekening];
+  const cari = (re: RegExp) => semua.find((x) => x && re.test(x)) ?? null;
+  const ol = b.nomor_ol || cari(/(^|[^A-Z])OL([^A-Z]|$)|offering/i);
+  const pk = (b.nomor_pk && !/(^|[^A-Z])OL([^A-Z]|$)/i.test(b.nomor_pk) ? b.nomor_pk : null) || cari(/(^|[^A-Z])S?PK([^A-Z]|$)|perjanjian|akad/i);
+  let rek = b.no_rekening && b.no_rekening.replace(/\D/g, "").length >= 8 ? b.no_rekening : null;
+  let pkAkhir = pk && pk !== ol ? pk : null;
+  if (!rek && pkAkhir && /^[\d .-]{10,}$/.test(pkAkhir)) { rek = pkAkhir; pkAkhir = null; }
+  const polis = b.nomor_polis && b.nomor_polis !== pkAkhir && b.nomor_polis !== ol ? b.nomor_polis : null;
+  return { nomor_polis: polis, nomor_pk: pkAkhir, nomor_ol: ol, no_rekening: rek };
+}
 
 function rapikan(baris: unknown[]) {
   return baris
     .map((b) => {
       const o = (b && typeof b === "object" ? b : {}) as Record<string, unknown>;
+      const nomor = pilahNomor({
+        nomor_polis: str(o.nomor_polis ?? o.no_polis ?? o.polis ?? o.nomor_sertifikat ?? o.sertifikat),
+        nomor_pk: str(o.nomor_pk ?? o.no_pk ?? o.pk ?? o.perjanjian_kredit),
+        nomor_ol: str(o.nomor_ol ?? o.no_ol ?? o.ol ?? o.offering_letter),
+        no_rekening: str(o.no_rekening ?? o.rekening ?? o.no_rek ?? o.no_kredit ?? o.no_pinjaman),
+      });
       return {
-        nama: str(o.nama ?? o.nama_tertanggung ?? o.name) ?? "",
-        nomor_polis: str(o.nomor_polis ?? o.no_polis ?? o.polis),
-        no_rekening: str(o.no_rekening ?? o.rekening ?? o.no_rek),
-        nomor_pk: str(o.nomor_pk ?? o.pk),
+        nama: (str(o.nama ?? o.nama_tertanggung ?? o.nama_debitur ?? o.peserta ?? o.name, 120) ?? "").toUpperCase(),
+        ...nomor,
+        masa_awal: tanggal(o.masa_awal ?? o.mulai),
+        masa_akhir: tanggal(o.masa_akhir ?? o.akhir ?? o.berakhir),
+        uang_pertanggungan: angkaUang(o.uang_pertanggungan ?? o.up ?? o.nilai_pertanggungan),
       };
     })
-    .filter((b) => b.nama.length >= 2)
+    .filter((b) => b.nama.length >= 2 && !/^(total|jumlah|nama)\b/i.test(b.nama))
     .slice(0, 80);
+}
+
+/** Terima objek {asuransi, baris} maupun array baris saja. */
+function urai(v: unknown) {
+  if (Array.isArray(v)) return { kepala: null, baris: rapikan(v) };
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    const isi = Array.isArray(o.baris) ? o.baris : Array.isArray(o.rows) ? o.rows : o.nama ? [o] : [];
+    return {
+      kepala: { asuransi: str(o.asuransi, 80), jenis: pilihJenis(o.jenis), tanggal: tanggal(o.tanggal) },
+      baris: rapikan(isi),
+    };
+  }
+  return { kepala: null, baris: [] };
 }
 
 function base64KeByte(b64: string): number[] {
@@ -100,7 +194,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         masukan = {
           messages: [{ role: "user", content: PERINTAH }],
           image: base64KeByte(cocok[2]),
-          max_tokens: 3000,
+          max_tokens: 4000,
           temperature: 0,
         };
       } else {
@@ -112,7 +206,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
               { type: "image_url", image_url: { url: gambar } },
             ],
           }],
-          max_tokens: 3000,
+          max_tokens: 4000,
           temperature: 0,
         };
       }
@@ -130,11 +224,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         }
       }
       const r = keluar?.response;
-      const arr = typeof r === "string" ? ambilArray(r) : Array.isArray(r) ? r : null;
-      if (arr) {
-        const baris = rapikan(arr);
-        if (baris.length) return json({ baris, model });
-      }
+      const hasil = urai(typeof r === "string" ? ambilJson(r) : r);
+      if (hasil.baris.length) return json({ baris: hasil.baris, kepala: hasil.kepala, model });
       const mentah = typeof r === "string" ? r.slice(0, 160) : JSON.stringify(keluar).slice(0, 160);
       galat.push(`${model}: tidak terbaca (${mentah})`);
       console.error("polis-baca: keluaran tidak terbaca", model, mentah);

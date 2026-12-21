@@ -8,27 +8,27 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useArsipKonteks } from '@/hooks/use-arsip-konteks';
-import { usePolis, useHapusPolis } from '@/hooks/use-arsip-ekstra';
+import { usePolis } from '@/hooks/use-arsip-ekstra';
 import { samakanNama } from '@/hooks/use-arsip';
-import { polisBelumDatang } from '@/lib/polis';
+import { DetailMapDialog } from '@/components/arsip/DetailMap';
+import { mapKreditUntukPolis, pkKunci, polisBelumDatang } from '@/lib/polis';
 import { labelTempat, nomor, rupiahPendek } from '@/lib/arsip';
-import { toast } from 'sonner';
-import { ArrowLeft, Plus, Search, FolderOpen, Download, Trash2, ChevronDown, ChevronRight, Printer } from 'lucide-react';
+import { ArrowLeft, Plus, Search, Download, ChevronRight } from 'lucide-react';
 
 type Tab = 'map' | 'belum' | 'cari';
 const tgl = (s: string | null | undefined) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '—');
 
-/** Polis asuransi: map per kiriman, daftar polis yang belum datang, dan pencarian. */
+/** Polis asuransi: map per kiriman, kredit yang polisnya belum datang, dan pencarian polis. */
 const PolisPage: React.FC = () => {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const k = useArsipKonteks();
   const { data: polis = [], error } = usePolis();
-  const hapus = useHapusPolis();
-  const [tab, setTab] = useState<Tab>(sp.get('map') ? 'map' : 'map');
-  const [buka, setBuka] = useState<string | null>(sp.get('map'));
+  const [tab, setTab] = useState<Tab>('map');
   const [bulan, setBulan] = useState(6);
   const [kata, setKata] = useState('');
+  const buka = sp.get('map');
+  const bukaMap = (id: string | null) => setSp(id ? { map: id } : {}, { replace: true });
 
   const mapPolis = useMemo(() => k.maps.filter((m) => m.jenis_laci === 'polis').sort((a, b) => b.created_at.localeCompare(a.created_at)), [k.maps]);
   const perMap = useMemo(() => {
@@ -38,25 +38,22 @@ const PolisPage: React.FC = () => {
   }, [polis]);
   const belum = useMemo(() => polisBelumDatang(k.master, polis, bulan), [k.master, polis, bulan]);
   const hasilCari = useMemo(() => {
-    const q = samakanNama(kata);
-    const angka = kata.replace(/\s/g, '').toUpperCase();
     if (kata.trim().length < 2) return [];
+    const q = samakanNama(kata);
+    const kode = pkKunci(kata);
     return polis.filter((p) => samakanNama(p.nama_tertanggung).includes(q)
-      || (p.nomor_polis || '').toUpperCase().includes(angka)
-      || (p.cif || '') === angka).slice(0, 50);
+      || [p.nomor_polis, p.nomor_pk, p.nomor_ol, p.no_rekening, p.cif].some((v) => kode.length >= 3 && pkKunci(v).includes(kode)))
+      .slice(0, 50);
   }, [polis, kata]);
 
   const unduhBelum = () => {
-void exportToExcel(belum.map(({ r, umur }) => ({
+    void exportToExcel(belum.map(({ r, umur }) => ({
       Nama: r.nama_debitur, 'No. rekening': r.no_rekening, 'Nomor PK': r.nomor_pk, 'Tanggal akad': r.tanggal_akad,
       Plafon: r.plafon, 'Jenis kredit': r.jenis_kredit, 'Umur (hari)': umur,
     })), 'PolisBelumDatang', 'Polis Belum Datang', { keterangan: ['Kredit yang sudah cair tetapi polis asuransinya belum tercatat di map polis'] });
   };
 
-  const hapusPolis = async (id: string, nama: string) => {
-    try { await hapus.mutateAsync(id); toast.success(`Dihapus: ${nama}`); }
-    catch (e) { toast.error((e as Error)?.message || 'Gagal'); }
-  };
+  const TABS: [Tab, string, number | null][] = [['map', 'Map polis', mapPolis.length], ['belum', 'Belum datang', belum.length], ['cari', 'Cari', null]];
 
   return (
     <MainLayout>
@@ -65,8 +62,8 @@ void exportToExcel(belum.map(({ r, umur }) => ({
       </button>
       <PageHeader
         title="Polis Asuransi"
-        description="Satu map per kiriman asuransi. Polis di dalamnya tersambung ke kredit lewat nomor rekening / CIF."
-        actions={<Button className="bg-[#6d3fc0] hover:bg-[#5b33a3]" onClick={() => navigate('/arsip/polis/baru')}><Plus className="w-4 h-4 mr-2" />Map polis baru</Button>}
+        description="Satu map per kiriman asuransi. Tiap polis tersambung ke kreditnya lewat nomor PK, rekening, atau nama."
+        actions={<Button className="h-10" onClick={() => navigate('/arsip/polis/baru')}><Plus className="w-4 h-4 mr-2" />Map polis baru</Button>}
       />
 
       {error && (
@@ -75,123 +72,109 @@ void exportToExcel(belum.map(({ r, umur }) => ({
         </CardContent></Card>
       )}
 
-      <div className="flex flex-wrap gap-2 mb-4">
-        {([['map', `Map polis · ${mapPolis.length}`], ['belum', `Belum datang · ${belum.length}`], ['cari', 'Cari polis']] as [Tab, string][]).map(([t, l]) => (
-          <button key={t} type="button" onClick={() => setTab(t)}
-            className={cn('h-9 px-4 rounded-full text-sm font-semibold border', tab === t ? 'bg-[#6d3fc0] text-white border-transparent' : 'bg-background hover:bg-muted')}>{l}</button>
+      <div role="tablist" aria-label="Bagian polis" className="grid grid-cols-3 sm:inline-grid rounded-md border p-0.5 bg-muted/40 h-10 mb-4">
+        {TABS.map(([t, l, n]) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+            className={cn('rounded-[5px] px-4 text-sm font-medium transition-colors whitespace-nowrap',
+              tab === t ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+            {l}{n != null && <span className="ml-1.5 tabular-nums text-muted-foreground">{n}</span>}
+          </button>
         ))}
       </div>
 
       {tab === 'map' && (
-        <div className="space-y-2">
-          {mapPolis.length === 0 && <Card className="border-dashed"><CardContent className="p-6 text-center text-sm text-muted-foreground">Belum ada map polis. Mulai dari <b>Map polis baru</b> saat kiriman berikutnya datang.</CardContent></Card>}
-          {mapPolis.map((m) => {
-            const isi = perMap.get(m.id) ?? [];
-            const terbuka = buka === m.id;
-            const tersambung = isi.filter((p) => p.no_rekening).length;
-            return (
-              <Card key={m.id} className={cn(terbuka && 'border-[#6d3fc0]/50')}>
-                <CardContent className="p-0">
-                  <button type="button" className="w-full flex items-center gap-3 p-3.5 text-left" onClick={() => { const v = terbuka ? null : m.id; setBuka(v); setSp(v ? { map: v } : {}, { replace: true }); }}>
-                    {terbuka ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                    <span className="font-mono text-xs rounded bg-[#6d3fc0]/10 text-[#6d3fc0] px-1.5 py-0.5">{labelTempat(m.kode_laci)} · {nomor(m.nomor_urut)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-sm truncate">{m.nama_debitur}</span>
-                      <span className="block text-xs text-muted-foreground">{isi.length} polis · {tersambung} tersambung ke kredit{m.pinjam ? ` · dipinjam ${m.pinjam.peminjam}` : ''}</span>
+        <Card>
+          <CardContent className="p-0 divide-y">
+            {mapPolis.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Belum ada map polis. Mulai dari <b>Map polis baru</b> saat kiriman berikutnya datang.</p>}
+            {mapPolis.map((m) => {
+              const isi = perMap.get(m.id) ?? [];
+              const tersambung = isi.filter((p) => p.no_rekening || p.berkas_kredit_id).length;
+              const asuransi = isi.find((p) => p.asuransi)?.asuransi;
+              const jenis = isi.find((p) => p.jenis)?.jenis;
+              return (
+                <button key={m.id} type="button" onClick={() => bukaMap(m.id)}
+                  className="w-full flex items-center gap-3 px-3 sm:px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:bg-muted/60">
+                  <span className="shrink-0 w-16 text-center rounded-md border py-1">
+                    <span className="block font-mono text-xs font-semibold">{m.kode_laci}</span>
+                    <span className="block font-mono text-[11px] text-muted-foreground">map {nomor(m.nomor_urut)}</span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-sm truncate">{asuransi || m.nama_debitur}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {jenis ? `${jenis.charAt(0).toUpperCase()}${jenis.slice(1).toLowerCase()} · ` : ''}{isi.length} polis · {tersambung} tersambung{m.pinjam ? ` · dipinjam ${m.pinjam.peminjam}` : ''}
                     </span>
-                    <span className="font-mono text-xs text-muted-foreground hidden sm:inline">{m.kode_map}</span>
-                  </button>
-                  {terbuka && (
-                    <div className="border-t">
-                      <div className="flex flex-wrap gap-2 p-3">
-                        <Button size="sm" variant="outline" onClick={() => navigate(`/arsip/label?map=${m.id}`)}><Printer className="w-4 h-4 mr-1" />Label map</Button>
-                        <Button size="sm" variant="outline" onClick={() => navigate(`/arsip/map/${m.id}`)}><FolderOpen className="w-4 h-4 mr-1" />Detail & pinjam</Button>
-                      </div>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <thead><tr className="text-xs text-muted-foreground text-left"><th className="px-3 py-1.5">#</th><th className="px-3 py-1.5">Tertanggung</th><th className="px-3 py-1.5">No. polis</th><th className="px-3 py-1.5">Kredit</th><th></th></tr></thead>
-                          <tbody>
-                            {isi.map((p) => {
-                              const r = p.no_rekening ? k.masterPerRek.get(p.no_rekening) : undefined;
-                              return (
-                                <tr key={p.id} className="border-t">
-                                  <td className="px-3 py-1.5 font-mono text-xs text-muted-foreground">{p.urutan}</td>
-                                  <td className="px-3 py-1.5 font-semibold">{p.nama_tertanggung}</td>
-                                  <td className="px-3 py-1.5 font-mono text-xs">{p.nomor_polis || '—'}</td>
-                                  <td className="px-3 py-1.5 text-xs">{r ? `${r.jenis_kredit || ''} · ${rupiahPendek(r.plafon)} · akad ${tgl(r.tanggal_akad)}` : <span className="text-warning-foreground">tidak tersambung</span>}</td>
-                                  <td className="px-2"><button type="button" className="p-1 text-muted-foreground hover:text-destructive" title="Hapus polis ini" onClick={() => hapusPolis(p.id, p.nama_tertanggung)}><Trash2 className="w-3.5 h-3.5" /></button></td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                </button>
+              );
+            })}
+          </CardContent>
+        </Card>
       )}
 
       {tab === 'belum' && (
         <Card>
           <CardContent className="p-0">
             <div className="flex flex-wrap items-center gap-2 p-3 border-b text-sm">
-              <span>Kredit aktif yang cair dalam</span>
-              <select className="h-8 rounded-md border bg-background px-2" value={bulan} onChange={(e) => setBulan(Number(e.target.value))}>
+              <label htmlFor="polis-bulan" className="text-muted-foreground">Kredit aktif cair dalam</label>
+              <select id="polis-bulan" className="h-9 rounded-md border bg-background px-2 text-sm" value={bulan} onChange={(e) => setBulan(Number(e.target.value))}>
                 {[3, 6, 12, 24].map((b) => <option key={b} value={b}>{b} bulan</option>)}
               </select>
-              <span>terakhir, tapi polisnya belum tercatat.</span>
-              <Button size="sm" variant="outline" className="ml-auto" onClick={unduhBelum} disabled={!belum.length}><Download className="w-4 h-4 mr-1" />Excel</Button>
+              <span className="text-muted-foreground">terakhir, polisnya belum tercatat.</span>
+              <Button size="sm" variant="outline" className="h-9 ml-auto" onClick={unduhBelum} disabled={!belum.length}><Download className="w-4 h-4 mr-1.5" />Excel</Button>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead><tr className="text-xs text-muted-foreground text-left"><th className="px-3 py-2">Debitur</th><th className="px-3 py-2">Kredit</th><th className="px-3 py-2">Cair</th><th className="px-3 py-2">Umur</th></tr></thead>
-                <tbody>
-                  {belum.map(({ r, umur }) => (
-                    <tr key={r.no_rekening} className="border-t">
-                      <td className="px-3 py-2 font-semibold">{r.nama_debitur}</td>
-                      <td className="px-3 py-2 text-xs">{r.jenis_kredit || '—'} · {rupiahPendek(r.plafon)}</td>
-                      <td className="px-3 py-2 text-xs">{tgl(r.tanggal_akad)}</td>
-                      <td className="px-3 py-2"><span className={cn('text-xs font-semibold rounded-full px-2 py-0.5', umur > 60 ? 'bg-destructive/15 text-destructive' : umur > 30 ? 'bg-warning/20' : 'bg-muted')}>{umur} hari</span></td>
-                    </tr>
-                  ))}
-                  {belum.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">Semua polis kredit dalam periode ini sudah tercatat.</td></tr>}
-                </tbody>
-              </table>
+            <div className="divide-y">
+              {belum.map(({ r, umur }) => (
+                <div key={r.no_rekening} className="flex items-center gap-3 px-3 sm:px-4 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-sm">{r.nama_debitur}</span>
+                    <span className="block text-xs text-muted-foreground">{r.jenis_kredit || 'Kredit'} · {rupiahPendek(r.plafon)} · cair {tgl(r.tanggal_akad)}</span>
+                  </span>
+                  <span className={cn('shrink-0 text-xs font-medium tabular-nums rounded px-2 py-0.5',
+                    umur > 60 ? 'bg-destructive/10 text-destructive' : umur > 30 ? 'bg-warning/15 text-warning' : 'bg-muted text-muted-foreground')}>
+                    {umur} hari
+                  </span>
+                </div>
+              ))}
+              {belum.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Semua polis kredit dalam periode ini sudah tercatat.</p>}
             </div>
           </CardContent>
         </Card>
       )}
 
       {tab === 'cari' && (
-        <Card>
-          <CardContent className="p-4">
-            <div className="relative mb-3">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input value={kata} onChange={(e) => setKata(e.target.value)} placeholder="Nama tertanggung / nomor polis / CIF" className="h-11 pl-9" autoFocus />
-            </div>
-            <div className="space-y-1.5">
-              {hasilCari.map((p) => {
-                const m = k.perId.get(p.berkas_id);
-                return (
-                  <button key={p.id} type="button" onClick={() => { setTab('map'); setBuka(p.berkas_id); setSp({ map: p.berkas_id }, { replace: true }); }}
-                    className="w-full flex items-center gap-3 rounded-lg border px-3 py-2 text-left hover:bg-muted/50">
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-sm">{p.nama_tertanggung}</span>
-                      <span className="block text-xs text-muted-foreground font-mono">{p.nomor_polis || '—'} · {p.jenis || ''}</span>
-                    </span>
-                    {m && <span className="text-xs font-mono rounded bg-[#6d3fc0]/10 text-[#6d3fc0] px-1.5 py-0.5">{labelTempat(m.kode_laci)} · {nomor(m.nomor_urut)} · urutan {p.urutan}</span>}
-                  </button>
-                );
-              })}
-              {kata.trim().length >= 2 && hasilCari.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Tidak ketemu.</p>}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input value={kata} onChange={(e) => setKata(e.target.value)} placeholder="Nama, nomor polis, PK, OL, rekening, atau CIF" aria-label="Cari polis"
+              className="h-11 pl-9 text-base sm:text-sm" autoFocus={typeof window !== 'undefined' && window.innerWidth >= 1024} />
+          </div>
+          {hasilCari.length > 0 && (
+            <Card>
+              <CardContent className="p-0 divide-y">
+                {hasilCari.map((p) => {
+                  const m = k.perId.get(p.berkas_id);
+                  const mk = mapKreditUntukPolis(p, k.maps);
+                  return (
+                    <button key={p.id} type="button" onClick={() => bukaMap(p.berkas_id)}
+                      className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-left hover:bg-muted/50">
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-sm">{p.nama_tertanggung}</span>
+                        <span className="block text-xs text-muted-foreground font-mono truncate">{p.nomor_polis || '—'}{p.nomor_pk ? ` · PK ${p.nomor_pk}` : ''}</span>
+                        <span className="block text-xs text-muted-foreground">{p.asuransi || ''}{mk ? ` · kredit di ${labelTempat(mk.kode_laci)}, map ${nomor(mk.nomor_urut)}` : ''}</span>
+                      </span>
+                      {m && <span className="shrink-0 text-right font-mono text-xs"><span className="block font-semibold">{m.kode_laci}</span><span className="block text-muted-foreground">map {nomor(m.nomor_urut)}</span></span>}
+                    </button>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          )}
+          {kata.trim().length >= 2 && hasilCari.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Tidak ketemu.</p>}
+        </div>
       )}
+
+      <DetailMapDialog id={buka} onClose={() => bukaMap(null)} />
     </MainLayout>
   );
 };

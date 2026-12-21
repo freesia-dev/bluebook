@@ -578,7 +578,7 @@ const SortirBerkasPage: React.FC = () => {
       {/* ------------------------------------------------------ kotak pencarian */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr] items-start">
         {jenis === 'polis' ? (
-          <FormMapPolis kodeLaci={kodeLaci} nomorUrut={urutBerikutnya} unit={unitLaci} onSimpan={() => setUrutManual(null)} />
+          <FormMapPolis ringkas kodeLaci={kodeLaci} nomorUrut={urutBerikutnya} unit={unitLaci} onSimpan={() => setUrutManual(null)} />
         ) : (
         <div className="space-y-4">
           <Card className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-10">
