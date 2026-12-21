@@ -17,6 +17,18 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-21-polis-v2',
+    tanggal: '2026-12-21',
+    judul: 'Map polis asuransi punya tampilan sendiri dan tersambung ke berkas kredit',
+    poin: [
+      'Membuka map polis dari laci sekarang menampilkan isi map polis: daftar polis, nomor polis, PK, offering letter, dan kredit yang dijamin tiap polis. Polis bisa ditambah, diubah, atau dihapus langsung dari situ.',
+      'Foto dokumen lebih pintar: bisa daftar kiriman atau satu lembar polis. Bluebook mengenali nomor polis, nomor PK, offering letter, rekening, masa asuransi, dan uang pertanggungan, serta mengisi nama asuransi dan jenis polis dari kop surat.',
+      'Polis tersambung ke kredit lewat nomor PK walau penulisannya berbeda (mis. 0045/PK/XII/2026 dan 0045/PK-KCP.TLH/XII/2026), juga ke map berkas kredit yang sudah lunas dan tidak ada lagi di MLF.',
+      'Detail map berkas kredit menampilkan polis asuransi yang menjaminnya.',
+      'Form isi polis nyaman di HP: satu kartu per polis, kolom besar, keyboard angka untuk rekening, dan tombol simpan yang selalu terlihat.',
+    ],
+  },
+  {
     id: '2026-12-16-update-desember',
     tanggal: '2026-12-16',
     judul: 'Notifikasi per peran, ekspor PDF & Excel baru, cetak label pilihan, dan Panduan lengkap',
