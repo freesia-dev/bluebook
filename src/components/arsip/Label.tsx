@@ -139,7 +139,7 @@ export const LabelPaket: React.FC<{ map: MapPaket }> = ({ map }) => {
 
 /* ------------------------------------------------------------- label laci besar */
 
-const JENIS_LACI_LABEL: Record<string, string> = { produktif: 'PRODUKTIF', konsumtif: 'KONSUMTIF', jaminan: 'JAMINAN', polis: 'POLIS' };
+const JENIS_LACI_LABEL: Record<string, string> = { produktif: 'PRODUKTIF', konsumtif: 'KONSUMTIF', jaminan: 'JAMINAN', polis: 'POLIS ASURANSI' };
 
 /**
  * Label muka laci ukuran besar, 96 × 50 mm, untuk kertas stiker A4 (10 per
@@ -162,7 +162,7 @@ export const LabelLaciBesar: React.FC<{ kode: string; jenis?: string; unit?: str
           color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 3mm',
         }}>
           <div style={{ lineHeight: 1.05 }}>
-            <div style={{ fontSize: '1.8mm', letterSpacing: '0.16em', fontWeight: 700, opacity: 0.9 }}>{khasanah ? 'KHASANAH' : 'BERKAS KREDIT'}</div>
+            <div style={{ fontSize: '1.8mm', letterSpacing: '0.16em', fontWeight: 700, opacity: 0.9 }}>{khasanah ? 'KHASANAH' : j === 'polis' ? 'ARSIP POLIS' : 'BERKAS KREDIT'}</div>
             <div style={{ fontSize: '3.2mm', fontWeight: 800 }}>{khasanah ? 'Lemari' : 'Kabinet'} {kabinet}</div>
           </div>
           <div style={{ fontSize: '2.6mm', fontWeight: 800, letterSpacing: '0.08em', background: '#ffffff', color: warna, borderRadius: '1mm', padding: '0.8mm 1.8mm' }}>

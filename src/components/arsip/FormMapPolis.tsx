@@ -5,15 +5,18 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useArsipKonteks } from '@/hooks/use-arsip-konteks';
 import { bacaFotoDaftar, usePolis, useSimpanMapPolis, useTambahPolis, type BarisBacaan } from '@/hooks/use-arsip-ekstra';
-import { JENIS_POLIS, bacaExcel, cocokkan, keBarisPolis, perkecilFoto, type BarisKonfirmasi } from '@/lib/polis';
+import { JENIS_POLIS, PILIHAN_JENIS_POLIS, bacaExcel, cocokkan, keBarisPolis, perkecilFoto, type BarisKonfirmasi } from '@/lib/polis';
 import { KABINET, LACI_PER_KABINET, kodeLaci as buatKodeLaci, labelTempat, nomor, rupiahPendek } from '@/lib/arsip';
 import { toast } from 'sonner';
-import { Camera, FileSpreadsheet, Plus, Loader2, X, Undo2, FolderOpen } from 'lucide-react';
+import { Camera, FileSpreadsheet, Plus, Loader2, X, Undo2, FolderOpen, Images, ScanText, CheckCircle2, AlertCircle } from 'lucide-react';
 
 const KUNCI_LACI = 'arsip-laci-polis';
 const bacaLokal = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const tulisLokal = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* abaikan */ } };
 const tgl = (s: string | null | undefined) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(2, 4)}` : '—');
+
+type Foto = { id: string; file: File; url: string; status: 'menunggu' | 'membaca' | 'selesai' | 'gagal'; pesan?: string };
+let urutFoto = 0;
 
 const TITIK: Record<BarisKonfirmasi['status'], string> = { cocok: 'bg-success', pilih: 'bg-warning', tidak: 'bg-destructive' };
 const KET: Record<BarisKonfirmasi['status'], string> = { cocok: 'Tersambung', pilih: 'Perlu dipilih', tidak: 'Tanpa kredit' };
@@ -57,12 +60,23 @@ export const FormMapPolis: React.FC<{
   const tambah = useTambahPolis();
   const sibuk = simpanBaru.isPending || tambah.isPending;
   const [asuransi, setAsuransi] = useState(tambahKe?.asuransi ?? '');
-  const [jenis, setJenis] = useState<string>(tambahKe?.jenis ?? 'Jiwa');
+  const jenisAwal = tambahKe?.jenis ?? 'Jiwa';
+  const awalBaku = (JENIS_POLIS as readonly string[]).includes(jenisAwal);
+  const [pilihanJenis, setPilihanJenis] = useState<string>(awalBaku ? jenisAwal : 'Lainnya');
+  const [jenisLain, setJenisLain] = useState(awalBaku ? '' : jenisAwal);
+  const jenis = pilihanJenis === 'Lainnya' ? jenisLain.trim() : pilihanJenis;
+  const setJenis = (j: string) => {
+    if ((JENIS_POLIS as readonly string[]).includes(j)) { setPilihanJenis(j); return; }
+    setPilihanJenis('Lainnya'); setJenisLain(j);
+  };
   const [tanggal, setTanggal] = useState(() => new Date().toISOString().slice(0, 10));
   const [laciPilih, setLaci] = useState(() => bacaLokal(KUNCI_LACI) || 'B5.1');
   const laci = kodeLaci ?? laciPilih;
   const [baris, setBaris] = useState<BarisKonfirmasi[]>([]);
-  const [membaca, setMembaca] = useState(0);
+  /** foto yang dikumpulkan dulu, baru dibaca sekaligus */
+  const [antrian, setAntrian] = useState<Foto[]>([]);
+  const membaca = antrian.filter((f) => f.status === 'membaca').length;
+  const galeri = useRef<HTMLInputElement>(null);
   const [galatBaca, setGalatBaca] = useState<string | null>(null);
   const foto = useRef<HTMLInputElement>(null);
   const excel = useRef<HTMLInputElement>(null);
@@ -82,29 +96,54 @@ export const FormMapPolis: React.FC<{
     });
   };
 
-  const pilihFoto = async (files: FileList | null) => {
+  /** Tambah foto ke antrian (belum dibaca). */
+  const kumpulkanFoto = (files: FileList | null) => {
     if (!files?.length) return;
     setGalatBaca(null);
-    for (const f of Array.from(files)) {
-      setMembaca((n) => n + 1);
+    const baru = Array.from(files).map((file) => ({ id: `f${++urutFoto}`, file, url: URL.createObjectURL(file), status: 'menunggu' as const }));
+    setAntrian((l) => [...l, ...baru]);
+    if (foto.current) foto.current.value = '';
+    if (galeri.current) galeri.current.value = '';
+  };
+  const buangFoto = (id: string) => setAntrian((l) => {
+    const f = l.find((x) => x.id === id);
+    if (f) URL.revokeObjectURL(f.url);
+    return l.filter((x) => x.id !== id);
+  });
+  const ubahFoto = (id: string, u: Partial<Foto>) => setAntrian((l) => l.map((x) => (x.id === id ? { ...x, ...u } : x)));
+
+  /** Baca semua foto yang menunggu, tiga sekaligus. */
+  const bacaSemua = async () => {
+    const tunggu = antrian.filter((f) => f.status === 'menunggu' || f.status === 'gagal');
+    if (!tunggu.length) return;
+    setGalatBaca(null);
+    tunggu.forEach((f) => ubahFoto(f.id, { status: 'membaca', pesan: undefined }));
+    let total = 0;
+    let gagal = 0;
+    const kerjakan = async (f: Foto) => {
       try {
-        const gambar = await perkecilFoto(f);
+        const gambar = await perkecilFoto(f.file);
         const { baris: b, kepala } = await bacaFotoDaftar(gambar);
         // kop dokumen mengisi kolom yang masih kosong saja
         if (!tambahKe && kepala) {
           if (kepala.asuransi) setAsuransi((a) => a || kepala.asuransi!);
-          if (kepala.jenis && (JENIS_POLIS as readonly string[]).includes(kepala.jenis)) setJenis(kepala.jenis);
+          if (kepala.jenis) setJenis(kepala.jenis);
           if (kepala.tanggal) setTanggal(kepala.tanggal);
         }
         tambahBacaan(b);
-        toast.success(`${b.length} polis terbaca dari foto`);
+        total += b.length;
+        ubahFoto(f.id, { status: 'selesai', pesan: `${b.length} polis` });
       } catch (e) {
-        setGalatBaca((e as Error).message);
-      } finally {
-        setMembaca((n) => n - 1);
+        gagal++;
+        ubahFoto(f.id, { status: 'gagal', pesan: (e as Error).message });
       }
-    }
-    if (foto.current) foto.current.value = '';
+    };
+    const sisa = [...tunggu];
+    await Promise.all(Array.from({ length: Math.min(3, sisa.length) }, async () => {
+      while (sisa.length) await kerjakan(sisa.shift()!);
+    }));
+    if (total) toast.success(`${total} polis terbaca dari ${tunggu.length - gagal} foto`);
+    if (gagal) setGalatBaca(`${gagal} foto belum terbaca. Ketuk "Baca ulang" atau foto ulang lebih tegak dan terang.`);
   };
 
   const pilihExcel = async (f: File | undefined) => {
@@ -127,7 +166,7 @@ export const FormMapPolis: React.FC<{
   const cocokUlang = (kunci: string) =>
     setBaris((l) => l.map((x) => {
       if (x.kunci !== kunci) return x;
-      const b = cocok({ nama: x.nama, nomor_polis: x.nomor_polis, no_rekening: x.no_rekening_daftar, nomor_pk: x.nomor_pk_daftar, nomor_ol: x.nomor_ol, masa_awal: x.masa_awal, masa_akhir: x.masa_akhir, uang_pertanggungan: x.uang_pertanggungan });
+      const b = cocok({ nama: x.nama, nomor_polis: x.nomor_polis, no_rekening: x.no_rekening_daftar, nomor_pk: x.nomor_pk_daftar, masa_awal: x.masa_awal, masa_akhir: x.masa_akhir, uang_pertanggungan: x.uang_pertanggungan });
       return { ...b, kunci: x.kunci, lewati: x.lewati };
     }));
 
@@ -149,6 +188,7 @@ export const FormMapPolis: React.FC<{
 
   const simpanSemua = async () => {
     if (!asuransi.trim()) { toast.error('Isi nama asuransi dulu'); return; }
+    if (!jenis) { toast.error('Tulis jenis asuransinya'); return; }
     if (!dipakai.length) { toast.error('Belum ada polis'); return; }
     if (dipakai.some((x) => !x.nama.trim())) { toast.error('Ada baris tanpa nama tertanggung'); return; }
     const awal = tambahKe?.urutanAwal ?? 0;
@@ -218,16 +258,15 @@ export const FormMapPolis: React.FC<{
                 <datalist id="daftar-asuransi">{daftarAsuransi.map((a) => <option key={a} value={a} />)}</datalist>
               </div>
               <div>
-                <Label>Jenis</Label>
-                <div role="radiogroup" aria-label="Jenis polis" className="grid grid-cols-4 rounded-md border p-0.5 h-11 bg-muted/40">
-                  {JENIS_POLIS.map((j) => (
-                    <button key={j} type="button" role="radio" aria-checked={jenis === j} onClick={() => setJenis(j)}
-                      className={cn('rounded-[5px] text-xs sm:text-sm font-medium transition-colors',
-                        jenis === j ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-background/60')}>
-                      {j}
-                    </button>
-                  ))}
-                </div>
+                <Label htmlFor="polis-jenis">Jenis asuransi</Label>
+                <select id="polis-jenis" value={pilihanJenis} onChange={(e) => setPilihanJenis(e.target.value)}
+                  className="w-full h-11 rounded-md border bg-background px-3 text-base md:text-sm">
+                  {PILIHAN_JENIS_POLIS.map((j) => <option key={j} value={j}>{j === 'Lainnya' ? 'Lainnya (isi sendiri)' : j}</option>)}
+                </select>
+                {pilihanJenis === 'Lainnya' && (
+                  <Input aria-label="Jenis asuransi lainnya" value={jenisLain} onChange={(e) => setJenisLain(e.target.value)}
+                    placeholder="Tulis jenis asuransinya" className="h-11 mt-2 text-base md:text-sm" autoFocus />
+                )}
               </div>
               <div>
                 <Label htmlFor="polis-tanggal">Tanggal kiriman</Label>
@@ -248,30 +287,81 @@ export const FormMapPolis: React.FC<{
       )}
 
       <div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
-            { ikon: Camera, label: 'Foto dokumen', klik: () => foto.current?.click() },
+            { ikon: Camera, label: 'Ambil foto', klik: () => foto.current?.click() },
+            { ikon: Images, label: 'Dari galeri', klik: () => galeri.current?.click() },
             { ikon: FileSpreadsheet, label: 'Excel / CSV', klik: () => excel.current?.click() },
             { ikon: Plus, label: 'Ketik manual', klik: tambahManual },
           ].map(({ ikon: Ikon, label, klik }) => (
-            <button key={label} type="button" onClick={klik} disabled={membaca > 0 && label === 'Foto dokumen'}
-              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 rounded-md border bg-card min-h-[64px] sm:min-h-[44px] px-2 text-sm font-medium hover:bg-muted transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Ikon className="w-5 h-5 sm:w-4 sm:h-4 text-muted-foreground" />
+            <button key={label} type="button" onClick={klik}
+              className="flex items-center justify-center gap-2 rounded-md border bg-card h-12 sm:h-11 px-2 text-sm font-medium hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Ikon className="w-4 h-4 text-muted-foreground" />
               <span>{label}</span>
             </button>
           ))}
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          Foto bisa berupa daftar kiriman atau satu lembar polis, boleh beberapa halaman. Bluebook mencari nama, nomor polis,
-          nomor PK, offering letter, dan rekening, lalu menyambungkannya ke kredit. Foto tidak disimpan.
+          Foto semua halaman dulu — daftar kiriman atau lembar polis — lalu ketuk <b>Baca</b>. Bluebook mencari nama, nomor polis,
+          nomor PK, dan rekening, lalu menyambungkannya ke kredit. Foto tidak disimpan.
         </p>
-        <input ref={foto} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={(e) => pilihFoto(e.target.files)} />
+        <input ref={foto} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => kumpulkanFoto(e.target.files)} />
+        <input ref={galeri} type="file" accept="image/*" multiple className="hidden" onChange={(e) => kumpulkanFoto(e.target.files)} />
         <input ref={excel} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => pilihExcel(e.target.files?.[0])} />
       </div>
 
+      {antrian.length > 0 && (
+        <Card>
+          <CardContent className="p-3">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-sm font-semibold">{antrian.length} foto</span>
+              <span className="text-xs text-muted-foreground">
+                {antrian.filter((f) => f.status === 'selesai').length} terbaca
+                {membaca > 0 && ` · ${membaca} sedang dibaca`}
+              </span>
+              {antrian.every((f) => f.status === 'selesai') && (
+                <Button type="button" variant="ghost" size="sm" className="ml-auto h-8 text-muted-foreground"
+                  onClick={() => { antrian.forEach((f) => URL.revokeObjectURL(f.url)); setAntrian([]); }}>Bersihkan</Button>
+              )}
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {antrian.map((f, i) => (
+                <div key={f.id} className="relative shrink-0 w-20">
+                  <div className="relative h-24 w-20 overflow-hidden rounded-md border bg-muted">
+                    <img src={f.url} alt={`Foto ${i + 1}`} className={cn('h-full w-full object-cover', f.status === 'membaca' && 'opacity-50')} />
+                    {f.status === 'membaca' && <Loader2 className="absolute inset-0 m-auto w-5 h-5 animate-spin" />}
+                    {f.status === 'selesai' && <CheckCircle2 className="absolute bottom-1 right-1 w-4 h-4 text-success bg-background rounded-full" />}
+                    {f.status === 'gagal' && <AlertCircle className="absolute bottom-1 right-1 w-4 h-4 text-destructive bg-background rounded-full" />}
+                  </div>
+                  {f.status !== 'membaca' && (
+                    <button type="button" aria-label={`Buang foto ${i + 1}`} onClick={() => buangFoto(f.id)}
+                      className="absolute -top-1.5 -right-1.5 grid h-6 w-6 place-items-center rounded-full border bg-background shadow-sm text-muted-foreground hover:text-foreground">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <div className="mt-1 text-[11px] text-muted-foreground truncate" title={f.pesan}>{f.pesan || `Foto ${i + 1}`}</div>
+                </div>
+              ))}
+              <button type="button" onClick={() => foto.current?.click()}
+                className="shrink-0 h-24 w-20 rounded-md border border-dashed grid place-items-center text-xs text-muted-foreground hover:bg-muted">
+                <span className="flex flex-col items-center gap-1"><Plus className="w-4 h-4" />Foto lagi</span>
+              </button>
+            </div>
+            {antrian.some((f) => f.status === 'menunggu' || f.status === 'gagal') && (
+              <Button type="button" className="w-full h-11 mt-3" onClick={bacaSemua} disabled={membaca > 0}>
+                <ScanText className="w-4 h-4 mr-2" />
+                {antrian.some((f) => f.status === 'gagal') && !antrian.some((f) => f.status === 'menunggu')
+                  ? 'Baca ulang yang gagal'
+                  : `Baca ${antrian.filter((f) => f.status === 'menunggu' || f.status === 'gagal').length} foto`}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {membaca > 0 && (
         <div role="status" className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2.5 text-sm">
-          <Loader2 className="w-4 h-4 animate-spin" />Membaca {membaca} foto… biasanya 10–30 detik.
+          <Loader2 className="w-4 h-4 animate-spin" />Membaca {membaca} foto bersamaan… biasanya 10–30 detik.
         </div>
       )}
       {galatBaca && (
@@ -317,13 +407,9 @@ export const FormMapPolis: React.FC<{
                             <Label htmlFor={`pl-${x.kunci}`}>No. polis / sertifikat</Label>
                             <InputNomor id={`pl-${x.kunci}`} value={x.nomor_polis} onChange={(e) => ubah(x.kunci, { nomor_polis: e.target.value })} />
                           </div>
-                          <div>
+                          <div className="col-span-2">
                             <Label htmlFor={`pk-${x.kunci}`}>No. PK</Label>
                             <InputNomor id={`pk-${x.kunci}`} value={x.nomor_pk_daftar} onChange={(e) => ubah(x.kunci, { nomor_pk_daftar: e.target.value })} onBlur={() => cocokUlang(x.kunci)} />
-                          </div>
-                          <div>
-                            <Label htmlFor={`ol-${x.kunci}`}>No. offering letter</Label>
-                            <InputNomor id={`ol-${x.kunci}`} value={x.nomor_ol} onChange={(e) => ubah(x.kunci, { nomor_ol: e.target.value })} />
                           </div>
                           <div className="col-span-2">
                             <Label htmlFor={`rk-${x.kunci}`}>No. rekening pinjaman</Label>
@@ -352,7 +438,7 @@ export const FormMapPolis: React.FC<{
                     <th className="p-2 w-10 font-medium">#</th>
                     <th className="p-2 font-medium">Nama tertanggung</th>
                     <th className="p-2 font-medium">No. polis</th>
-                    <th className="p-2 font-medium">No. PK / OL</th>
+                    <th className="p-2 font-medium">No. PK</th>
                     <th className="p-2 font-medium">No. rekening</th>
                     <th className="p-2 font-medium min-w-[260px]">Kredit yang dijamin</th>
                     <th className="p-2 w-10"><span className="sr-only">Aksi</span></th>
@@ -368,9 +454,8 @@ export const FormMapPolis: React.FC<{
                         </td>
                         <td className="p-2"><Input aria-label="Nama tertanggung" value={x.nama} onChange={(e) => ubah(x.kunci, { nama: e.target.value.toUpperCase() })} onBlur={() => cocokUlang(x.kunci)} className="h-9 font-semibold" /></td>
                         <td className="p-2"><InputNomor aria-label="Nomor polis" value={x.nomor_polis} onChange={(e) => ubah(x.kunci, { nomor_polis: e.target.value })} /></td>
-                        <td className="p-2 space-y-1.5">
-                          <InputNomor aria-label="Nomor PK" placeholder="PK" value={x.nomor_pk_daftar} onChange={(e) => ubah(x.kunci, { nomor_pk_daftar: e.target.value })} onBlur={() => cocokUlang(x.kunci)} />
-                          <InputNomor aria-label="Nomor offering letter" placeholder="OL" value={x.nomor_ol} onChange={(e) => ubah(x.kunci, { nomor_ol: e.target.value })} />
+                        <td className="p-2">
+                          <InputNomor aria-label="Nomor PK" value={x.nomor_pk_daftar} onChange={(e) => ubah(x.kunci, { nomor_pk_daftar: e.target.value })} onBlur={() => cocokUlang(x.kunci)} />
                         </td>
                         <td className="p-2"><InputNomor aria-label="Nomor rekening" inputMode="numeric" value={x.no_rekening_daftar} onChange={(e) => ubah(x.kunci, { no_rekening_daftar: e.target.value })} onBlur={() => cocokUlang(x.kunci)} /></td>
                         <td className="p-2">

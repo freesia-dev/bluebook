@@ -160,6 +160,7 @@ const PetaKabinetPage: React.FC = () => {
             <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-primary" /> Konsumtif</span>
             <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-secondary" /> Produktif</span>
             <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-info" /> Jaminan</span>
+            <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-[#6d3fc0]" /> Polis asuransi</span>
             <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-slate-400" /> Lunas semua</span>
             <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full bg-warning" /> Ada map dipinjam</span>
             <span className="flex items-center gap-1.5">Bilah: isi laci (merah = hampir penuh)</span>

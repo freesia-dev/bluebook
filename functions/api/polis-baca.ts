@@ -31,14 +31,13 @@ const PERINTAH = `Foto ini adalah dokumen asuransi yang dikirim perusahaan asura
 Ambil keterangan berikut dan jawab dengan SATU objek JSON:
 {
   "asuransi": nama perusahaan asuransi dari kop/logo/tanda tangan, atau null,
-  "jenis": "Jiwa" | "Kebakaran" | "Kredit" | "Lainnya" | null  (jiwa = asuransi jiwa kredit; kebakaran = harta benda/properti; kredit = penjaminan kredit),
+  "jenis": salah satu dari "Jiwa", "PHK", "Kredit", "Kebakaran", "Cash In Transit (CIT)", "Cash In Safe (CIS)", "Jiwa + PHK", "Jiwa + Macet", atau tulis jenisnya kalau bukan itu, atau null,
   "tanggal": tanggal surat/kiriman format YYYY-MM-DD, atau null,
   "baris": [ satu objek per tertanggung:
     {
       "nama": nama tertanggung / debitur / peserta,
       "nomor_polis": nomor polis atau nomor sertifikat,
-      "nomor_pk": nomor perjanjian kredit (sering tertulis "No. PK", "Perjanjian Kredit", "SPK", "Akad"),
-      "nomor_ol": nomor offering letter (tertulis "OL" atau "Offering Letter"),
+      "nomor_pk": nomor perjanjian kredit milik bank. Bisa tertulis "No. PK", "Perjanjian Kredit", "SPK", "No. Akad", "Offering Letter" atau "OL". Bentuknya biasanya angka dan huruf dipisah garis miring, mis. 0045/PK-KCP.TLH/XII/2026. Kalau ada PK dan OL sekaligus, ambil PK.
       "no_rekening": nomor rekening pinjaman / no. kredit / no. pinjaman (angka),
       "masa_awal": awal masa asuransi YYYY-MM-DD,
       "masa_akhir": akhir masa asuransi YYYY-MM-DD,
@@ -47,8 +46,8 @@ Ambil keterangan berikut dan jawab dengan SATU objek JSON:
   ]
 }
 Aturan:
-- Salin angka dan huruf PERSIS seperti tertulis (termasuk titik, garis miring, strip). Jangan menebak; isi null kalau tidak ada.
-- Jangan tukar nomor: nomor polis/sertifikat milik asuransi, nomor PK & OL milik bank.
+- Salin angka dan huruf PERSIS seperti tertulis (termasuk titik, garis miring, strip). Baca per karakter; bedakan 0 dan O, 1 dan I, 5 dan S, 8 dan B. Jangan menebak; isi null kalau tidak ada.
+- Jangan tukar nomor: nomor polis/sertifikat milik asuransi, nomor PK milik bank, nomor rekening hanya angka.
 - Abaikan baris judul tabel, baris total/jumlah, cap, dan tanda tangan.
 - Jawab HANYA dengan JSON, tanpa teks lain.`;
 
@@ -95,14 +94,24 @@ const angkaUang = (v: unknown): number | null => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-const JENIS = ["Jiwa", "Kebakaran", "Kredit", "Lainnya"];
+const JENIS = ["Jiwa", "PHK", "Kredit", "Kebakaran", "Cash In Transit (CIT)", "Cash In Safe (CIS)", "Jiwa + PHK", "Jiwa + Macet"];
 const pilihJenis = (v: unknown): string | null => {
-  const s = (str(v) || "").toLowerCase();
+  const asli = str(v);
+  const s = (asli || "").toLowerCase();
   if (!s) return null;
-  if (s.includes("jiwa")) return "Jiwa";
+  const persis = JENIS.find((j) => j.toLowerCase() === s);
+  if (persis) return persis;
+  const jiwa = s.includes("jiwa");
+  const phk = s.includes("phk") || s.includes("pemutusan");
+  if (jiwa && phk) return "Jiwa + PHK";
+  if (jiwa && (s.includes("macet") || s.includes("kredit macet"))) return "Jiwa + Macet";
+  if (jiwa) return "Jiwa";
+  if (phk) return "PHK";
+  if (s.includes("transit") || /\bcit\b/.test(s)) return "Cash In Transit (CIT)";
+  if (s.includes("safe") || s.includes("brankas") || /\bcis\b/.test(s)) return "Cash In Safe (CIS)";
   if (s.includes("bakar") || s.includes("harta") || s.includes("properti")) return "Kebakaran";
   if (s.includes("kredit") || s.includes("penjamin")) return "Kredit";
-  return JENIS.find((j) => j.toLowerCase() === s) ?? "Lainnya";
+  return asli;
 };
 
 /**
@@ -120,7 +129,8 @@ function pilahNomor(b: { nomor_polis: string | null; nomor_pk: string | null; no
   let pkAkhir = pk && pk !== ol ? pk : null;
   if (!rek && pkAkhir && /^[\d .-]{10,}$/.test(pkAkhir)) { rek = pkAkhir; pkAkhir = null; }
   const polis = b.nomor_polis && b.nomor_polis !== pkAkhir && b.nomor_polis !== ol ? b.nomor_polis : null;
-  return { nomor_polis: polis, nomor_pk: pkAkhir, nomor_ol: ol, no_rekening: rek };
+  // Form hanya punya satu kolom PK: offering letter dipakai kalau PK tidak ada
+  return { nomor_polis: polis, nomor_pk: pkAkhir || ol, nomor_ol: null, no_rekening: rek };
 }
 
 function rapikan(baris: unknown[]) {
@@ -185,6 +195,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (gambar.length > 6_000_000) return json({ error: "Gambar terlalu besar" }, 413);
 
   const daftar = [...new Set([env.POLIS_MODEL, ...DAFTAR_MODEL].filter(Boolean) as string[])];
+  // Jangan menunggu satu model terlalu lama: pindah ke model berikutnya.
+  const jalankan = (model: string, masukan: unknown) =>
+    Promise.race([
+      env.AI!.run(model, masukan),
+      new Promise<never>((_, tolak) => setTimeout(() => tolak(new Error("waktu habis (45 detik)")), 45_000)),
+    ]);
   const galat: string[] = [];
 
   for (const model of daftar) {
@@ -194,7 +210,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         masukan = {
           messages: [{ role: "user", content: PERINTAH }],
           image: base64KeByte(cocok[2]),
-          max_tokens: 4000,
+          max_tokens: 3000,
           temperature: 0,
         };
       } else {
@@ -206,19 +222,19 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
               { type: "image_url", image_url: { url: gambar } },
             ],
           }],
-          max_tokens: 4000,
+          max_tokens: 3000,
           temperature: 0,
         };
       }
       let keluar: { response?: unknown };
       try {
-        keluar = (await env.AI.run(model, masukan)) as { response?: unknown };
+        keluar = (await jalankan(model, masukan)) as { response?: unknown };
       } catch (e) {
         const pesan = e instanceof Error ? e.message : String(e);
         // Model Meta tertentu minta persetujuan lisensi sekali per akun.
         if (/agree|5016|license/i.test(pesan)) {
           await env.AI.run(model, { prompt: "agree" }).catch(() => undefined);
-          keluar = (await env.AI.run(model, masukan)) as { response?: unknown };
+          keluar = (await jalankan(model, masukan)) as { response?: unknown };
         } else {
           throw e;
         }

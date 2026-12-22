@@ -17,6 +17,18 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-22-polis-foto-sekaligus',
+    tanggal: '2026-12-22',
+    judul: 'Foto polis sekaligus, jenis asuransi lengkap, dan halaman Tentang baru',
+    poin: [
+      'Foto semua halaman kiriman polis dulu, lalu baca sekaligus — tiga foto dibaca bersamaan dan fotonya diperkecil otomatis, jadi jauh lebih cepat.',
+      'Jenis asuransi dipilih dari daftar: Jiwa, PHK, Kredit, Kebakaran, Cash In Transit, Cash In Safe, Jiwa + PHK, Jiwa + Macet, atau tulis sendiri.',
+      'Form polis cukup satu kolom Nomor PK. Nomor yang terbaca dari foto dicocokkan ke data kredit dan dibetulkan otomatis kalau meleset satu-dua karakter (mis. O terbaca 0).',
+      'Laci berisi map polis kini berlabel Polis Asuransi di peta kabinet, halaman laci, dan label cetak.',
+      'Halaman Tentang Bluebook diperbarui: cara kerja, isi tiap kelompok menu, dan riwayat pembaruan.',
+    ],
+  },
+  {
     id: '2026-12-21-polis-v2',
     tanggal: '2026-12-21',
     judul: 'Map polis asuransi punya tampilan sendiri dan tersambung ke berkas kredit',

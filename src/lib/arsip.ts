@@ -211,3 +211,15 @@ export const KELENGKAPAN: Record<'produktif' | 'konsumtif' | 'jaminan' | 'polis'
 /* ------------------------------------------------------------------ keperluan pinjam */
 
 export const KEPERLUAN = ['Telaah top up', 'Verifikasi', 'Audit', 'Restrukturisasi', 'Penagihan', 'Lainnya'];
+
+/** Nama jenis laci untuk ditampilkan. */
+export const labelJenisLaci = (jenis: string | null | undefined) =>
+  jenis === 'produktif' ? 'Produktif' : jenis === 'jaminan' ? 'Jaminan' : jenis === 'polis' ? 'Polis Asuransi' : 'Konsumtif';
+
+/** Jenis laci menurut isi terbanyaknya (laci polis tetap polis walau ada map lain). */
+export const jenisDominan = <J extends string>(isi: { jenis_laci: J }[]): J | null => {
+  if (!isi.length) return null;
+  const hitung = new Map<J, number>();
+  isi.forEach((m) => hitung.set(m.jenis_laci, (hitung.get(m.jenis_laci) ?? 0) + 1));
+  return [...hitung.entries()].sort((a, b) => b[1] - a[1])[0][0];
+};

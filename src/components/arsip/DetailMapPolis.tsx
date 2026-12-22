@@ -220,9 +220,9 @@ const UbahPolisDialog: React.FC<{ polis: PolisArsip | null; onClose: () => void 
   const mapsKredit = useMemo(() => k.maps.filter((m) => m.jenis_laci !== 'polis'), [k.maps]);
   // saran sambungan dari isian sekarang
   const saran = useMemo(() => cocokkan(
-    { nama: f.nama, nomor_polis: f.nomor_polis, nomor_pk: f.nomor_pk, nomor_ol: f.nomor_ol, no_rekening: f.no_rekening },
+    { nama: f.nama, nomor_polis: f.nomor_polis, nomor_pk: f.nomor_pk, no_rekening: f.no_rekening },
     k.master, mapsKredit,
-  ), [f.nama, f.nomor_polis, f.nomor_pk, f.nomor_ol, f.no_rekening, k.master, mapsKredit]);
+  ), [f.nama, f.nomor_polis, f.nomor_pk, f.no_rekening, k.master, mapsKredit]);
   const kandidat = saran.kandidat.length ? saran.kandidat : (saran.pilihan ? [k.masterPerRek.get(saran.pilihan)].filter(Boolean) as typeof saran.kandidat : []);
   const mapSaran = saran.mapKredit ? k.perId.get(saran.mapKredit) : undefined;
 
@@ -278,8 +278,7 @@ const UbahPolisDialog: React.FC<{ polis: PolisArsip | null; onClose: () => void 
             <Input id="up-nama" value={f.nama} onChange={set('nama')} autoCapitalize="characters" className="h-11 text-base sm:text-sm font-semibold" />
           </Kolom>
           <Kolom id="up-polis" label="No. polis / sertifikat" className="col-span-2"><Input id="up-polis" value={f.nomor_polis} onChange={set('nomor_polis')} {...nomorProps} /></Kolom>
-          <Kolom id="up-pk" label="No. PK"><Input id="up-pk" value={f.nomor_pk} onChange={set('nomor_pk')} {...nomorProps} /></Kolom>
-          <Kolom id="up-ol" label="No. offering letter"><Input id="up-ol" value={f.nomor_ol} onChange={set('nomor_ol')} {...nomorProps} /></Kolom>
+          <Kolom id="up-pk" label="No. PK" className="col-span-2"><Input id="up-pk" value={f.nomor_pk} onChange={set('nomor_pk')} {...nomorProps} /></Kolom>
           <Kolom id="up-rek" label="No. rekening pinjaman" className="col-span-2"><Input id="up-rek" inputMode="numeric" value={f.no_rekening} onChange={set('no_rekening')} {...nomorProps} /></Kolom>
           <Kolom id="up-awal" label="Masa awal"><Input id="up-awal" type="date" value={f.masa_awal} onChange={set('masa_awal')} className="h-11 text-base sm:text-sm" /></Kolom>
           <Kolom id="up-akhir" label="Masa akhir"><Input id="up-akhir" type="date" value={f.masa_akhir} onChange={set('masa_akhir')} className="h-11 text-base sm:text-sm" /></Kolom>

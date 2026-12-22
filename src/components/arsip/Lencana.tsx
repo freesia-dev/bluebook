@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { LABEL_FISIK, LABEL_KREDIT, type StatusFisik, type StatusKredit } from '@/lib/arsip';
+import { LABEL_FISIK, LABEL_KREDIT, labelJenisLaci, type StatusFisik, type StatusKredit } from '@/lib/arsip';
 import { CheckCircle2, Check, GitBranch, HelpCircle, ArrowUpRight, Clock, Archive, HandHeart, Search } from 'lucide-react';
 
 const dasar = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap';
@@ -41,9 +41,10 @@ export const LencanaJenis: React.FC<{ jenis: string }> = ({ jenis }) => (
     className={cn(
       dasar,
       jenis === 'produktif' ? 'bg-secondary/20 text-secondary-foreground'
-        : jenis === 'jaminan' ? 'bg-info/15 text-info' : 'bg-primary/10 text-primary',
+        : jenis === 'jaminan' ? 'bg-info/15 text-info'
+          : jenis === 'polis' ? 'bg-[#6d3fc0]/10 text-[#6d3fc0] dark:text-[#b69cf0]' : 'bg-primary/10 text-primary',
     )}
   >
-    {jenis === 'produktif' ? 'Produktif' : jenis === 'jaminan' ? 'Jaminan' : 'Konsumtif'}
+    {labelJenisLaci(jenis)}
   </span>
 );
