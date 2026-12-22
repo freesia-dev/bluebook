@@ -11,7 +11,7 @@ import { samakanNama } from '@/hooks/use-arsip';
 import { cn } from '@/lib/utils';
 import { useArsipKonteks } from '@/hooks/use-arsip-konteks';
 import { LabelLaci, LabelLaciBesar, LabelMap, LabelPaket, TINGGI_PAKET } from '@/components/arsip/Label';
-import { KABINET, LACI_PER_KABINET, kodeLaci, nomor, type Ruang } from '@/lib/arsip';
+import { KABINET, LACI_PER_KABINET, jenisDominan, kodeLaci, nomor, type Ruang } from '@/lib/arsip';
 import { Printer, ArrowLeft, Search, X, Plus, Layers, UserCheck } from 'lucide-react';
 import '@/components/arsip/arsip.css';
 
@@ -262,8 +262,8 @@ const CetakLabelPage: React.FC = () => {
           <div key={i}>
             {x.jenis === 'laci'
               ? (besar
-                ? <LabelLaciBesar kode={x.kode} jenis={k.perLaci.get(x.kode)?.[0]?.jenis_laci} unit={k.perLaci.get(x.kode)?.[0]?.unit} />
-                : <LabelLaci kode={x.kode} jenis={k.perLaci.get(x.kode)?.[0]?.jenis_laci} />)
+                ? <LabelLaciBesar kode={x.kode} jenis={jenisDominan(k.perLaci.get(x.kode) ?? []) ?? undefined} unit={k.perLaci.get(x.kode)?.[0]?.unit} />
+                : <LabelLaci kode={x.kode} jenis={jenisDominan(k.perLaci.get(x.kode) ?? []) ?? undefined} />)
               : tata === 'paket'
                 ? <LabelPaket map={{ ...x.m, lunas: x.m.kredit === 'lunas' || x.m.kredit === 'topup' }} />
                 : <LabelMap map={x.m} />}

@@ -2,7 +2,11 @@
 import { rapikanCif, samakanNama, type BerkasArsip, type RekeningMaster } from '@/hooks/use-arsip';
 import type { BarisBacaan, PolisArsip } from '@/hooks/use-arsip-ekstra';
 
-export const JENIS_POLIS = ['Jiwa', 'Kebakaran', 'Kredit', 'Lainnya'] as const;
+export const JENIS_POLIS = [
+  'Jiwa', 'PHK', 'Kredit', 'Kebakaran', 'Cash In Transit (CIT)', 'Cash In Safe (CIS)', 'Jiwa + PHK', 'Jiwa + Macet',
+] as const;
+/** Pilihan di dropdown; "Lainnya" membuka kolom isian sendiri. */
+export const PILIHAN_JENIS_POLIS = [...JENIS_POLIS, 'Lainnya'] as const;
 
 const angka = (s: string | null | undefined) => (s || '').replace(/\D/g, '');
 /** Nomor PK tanpa titik, spasi, garis miring — "001/PK-KCP.TLH/I/2024" → "001PKKCPTLHI2024". */
@@ -24,6 +28,63 @@ export const samaPk = (a: string | null | undefined, b: string | null | undefine
   const a1 = intiPk(a);
   const b1 = intiPk(b);
   return !!a1 && !!b1 && a1.urut === b1.urut && a1.tahun === b1.tahun && (!a1.bulan || !b1.bulan || a1.bulan === b1.bulan);
+};
+
+/**
+ * Kunci PK yang tahan salah baca huruf/angka mirip (O/0, I/1, S/5, B/8, Z/2, G/6).
+ * Dua PK dengan kunci kabur sama hampir pasti nomor yang sama.
+ */
+const kunciKabur = (s: string | null | undefined) =>
+  pkKunci(s).replace(/O|Q|D(?=\d)/g, '0').replace(/[IL|]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/G/g, '6');
+
+/** Jarak edit (Levenshtein) dua teks pendek. */
+const jarak = (a: string, b: string) => {
+  if (Math.abs(a.length - b.length) > 3) return 99;
+  let sebelum = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const kini = [i];
+    for (let j = 1; j <= b.length; j++) {
+      kini[j] = Math.min(sebelum[j] + 1, kini[j - 1] + 1, sebelum[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    sebelum = kini;
+  }
+  return sebelum[b.length];
+};
+
+/** Kemiripan nama 0–1 berdasarkan kata yang sama. */
+const miripNama = (a: string | null | undefined, b: string | null | undefined) => {
+  const x = new Set(samakanNama(a).split(' ').filter((w) => w.length > 1));
+  const y = new Set(samakanNama(b).split(' ').filter((w) => w.length > 1));
+  if (!x.size || !y.size) return 0;
+  let sama = 0;
+  x.forEach((w) => { if (y.has(w)) sama++; });
+  return sama / Math.max(x.size, y.size);
+};
+
+/**
+ * Cari PK yang paling mungkin dimaksud kalau hasil baca foto meleset satu-dua
+ * karakter. Diterima kalau kunci kaburnya sama (O/0, I/1, …), atau jaraknya
+ * kecil (≤ 2 dan ≤ 15% panjangnya) DAN namanya mirip — supaya salah baca
+ * nomor urut tidak menyambung ke debitur lain. Kalau tetap ragu: tidak dipilih.
+ */
+export const pkTerdekat = <T extends { nomor_pk: string | null }>(
+  pk: string, nama: string, daftar: T[], namaDari: (x: T) => string,
+): T | null => {
+  const k = pkKunci(pk);
+  if (k.length < 8) return null;
+  const kk = kunciKabur(pk);
+  const calon = daftar
+    .map((x) => {
+      const kx = pkKunci(x.nomor_pk);
+      if (kx.length < 8) return null;
+      const d = kunciKabur(x.nomor_pk) === kk ? 0 : jarak(k, kx);
+      return { x, d, n: miripNama(nama, namaDari(x)) };
+    })
+    .filter((c): c is { x: T; d: number; n: number } => !!c && c.d <= Math.min(2, Math.floor(k.length * 0.15)) && (c.d === 0 || c.n > 0))
+    .sort((a, b) => a.d - b.d || b.n - a.n);
+  if (!calon.length) return null;
+  if (calon.length > 1 && calon[0].d === calon[1].d && calon[0].n === calon[1].n) return null;
+  return calon[0].x;
 };
 
 const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -105,6 +166,18 @@ export const cocokkan = (b: BarisBacaan, master: RekeningMaster[], mapsKredit: B
     if (k.length === 0 && m.length === 1) {
       return { ...dasar, pilihan: m[0].no_rekening, mapKredit: m[0].id, kandidat: [], status: 'cocok', alasan: 'nomor PK sama dengan map di arsip' };
     }
+    // hasil baca foto meleset sedikit: cari PK terdekat, lalu betulkan
+    if (k.length === 0 && m.length === 0) {
+      const r = pkTerdekat(pk, b.nama, master, (x) => x.nama_debitur);
+      if (r) {
+        const mp = mapsKredit.find((x) => x.jenis_laci !== 'polis' && x.no_rekening === r.no_rekening);
+        return { ...dasar, nomor_pk_daftar: r.nomor_pk || pk, pilihan: r.no_rekening, mapKredit: mp?.id ?? null, kandidat: [r], status: 'cocok', alasan: `nomor PK dibetulkan (terbaca ${pk})` };
+      }
+      const mk = pkTerdekat(pk, b.nama, mapsKredit.filter((x) => x.jenis_laci !== 'polis'), (x) => x.nama_debitur);
+      if (mk) {
+        return { ...dasar, nomor_pk_daftar: mk.nomor_pk || pk, pilihan: mk.no_rekening, mapKredit: mk.id, kandidat: [], status: 'cocok', alasan: `nomor PK dibetulkan dari map di arsip (terbaca ${pk})` };
+      }
+    }
   }
   const n = samakanNama(b.nama);
   if (!n) return { ...dasar, pilihan: null, kandidat: [], status: 'tidak', alasan: 'isi nama tertanggung dulu' };
@@ -147,8 +220,12 @@ export const polisBelumDatang = (master: RekeningMaster[], polis: PolisArsip[], 
     .sort((a, b) => b.umur - a.umur);
 };
 
-/** Perkecil foto sebelum dikirim (sisi terpanjang 1600 px, JPEG). */
-export const perkecilFoto = (file: File, sisi = 1600): Promise<string> =>
+/**
+ * Perkecil foto sebelum dikirim: sisi terpanjang 1400 px, hitam-putih dengan
+ * kontras sedikit dinaikkan, JPEG 80%. Berkas jadi ±3× lebih kecil, jadi
+ * unggah dan baca lebih cepat, sementara tulisan tetap tajam.
+ */
+export const perkecilFoto = (file: File, sisi = 1400): Promise<string> =>
   new Promise((ok, gagal) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -157,9 +234,11 @@ export const perkecilFoto = (file: File, sisi = 1600): Promise<string> =>
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * skala);
       c.height = Math.round(img.height * skala);
-      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      const ctx = c.getContext('2d')!;
+      ctx.filter = 'grayscale(1) contrast(1.15)';
+      ctx.drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.85));
+      ok(c.toDataURL('image/jpeg', 0.8));
     };
     img.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('Foto tidak bisa dibuka')); };
     img.src = url;

@@ -2,7 +2,7 @@ import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { cn } from '@/lib/utils';
 import { ScaleToFit } from '@/components/ui/scale-to-fit';
-import { KAPASITAS_LACI, LACI_PER_KABINET, QR_LACI, kodeLaci, nomor, type Ruang } from '@/lib/arsip';
+import { KAPASITAS_LACI, LACI_PER_KABINET, QR_LACI, jenisDominan, kodeLaci, nomor, type Ruang } from '@/lib/arsip';
 import type { MapLengkap } from '@/hooks/use-arsip-konteks';
 import './arsip.css';
 
@@ -11,7 +11,8 @@ export const warnaLaci = (isi: MapLengkap[]) => {
   if (isi.length === 0) return 'hsl(214 25% 86%)';
   const aktif = isi.filter((m) => m.kredit === 'aktif' || m.kredit === 'tidak_dikenali');
   if (aktif.length === 0) return 'hsl(214 10% 62%)';
-  const jenis = isi[0].jenis_laci;
+  const jenis = jenisDominan(isi);
+  if (jenis === 'polis') return '#6d3fc0';
   if (jenis === 'produktif') return 'hsl(var(--secondary))';
   if (jenis === 'jaminan') return 'hsl(var(--info))';
   return 'hsl(var(--primary))';
