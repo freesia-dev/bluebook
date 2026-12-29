@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { KembangApiBagian, SaljuLayar } from '@/components/musim/HiasanDesember';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -168,8 +169,10 @@ const Login: React.FC = () => {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+      <SaljuLayar />
       {/* Panel kiri — identitas. Disembunyikan di HP supaya form langsung kelihatan. */}
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-10 text-sidebar-foreground lg:flex">
+        <KembangApiBagian />
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-sidebar-primary/20 blur-3xl" />
           <div className="absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
@@ -209,8 +212,10 @@ const Login: React.FC = () => {
       </aside>
 
       {/* Panel kanan — form */}
-      <main className="flex items-center justify-center bg-background px-5 py-10 sm:px-8">
-        <div className="w-full max-w-sm">
+      <main className="relative flex items-center justify-center overflow-hidden bg-background px-5 py-10 sm:px-8">
+        {/* di HP panel kiri tidak tampil: kembang api pindah ke sini */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-60 lg:hidden"><KembangApiBagian terang /></div>
+        <div className="relative w-full max-w-sm">
           {/* Identitas versi HP */}
           <div className="mb-8 flex flex-col items-center text-center lg:hidden">
             <img src={logoImage} alt="Bluebook" className="h-20 w-20 object-contain" />

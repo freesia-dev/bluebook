@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
-import { Check, Monitor, Moon, Palette, Sun, Type } from 'lucide-react';
+import { Check, Monitor, Moon, Palette, Snowflake, Sun, Type } from 'lucide-react';
+import { bulanDesember, setHiasanDesember, useHiasanDesember } from '@/lib/musim-desember';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -17,6 +18,7 @@ const bacaBesar = () => {
 export const TampilanMenu: React.FC = () => {
   const { theme, setTheme } = useTheme();
   const [besar, setBesar] = useState(bacaBesar);
+  const hiasan = useHiasanDesember();
 
   useEffect(() => {
     terapkanHurufBesar(besar);
@@ -53,6 +55,16 @@ export const TampilanMenu: React.FC = () => {
           <Type className="h-4 w-4" aria-hidden /> <span className="flex-1">Huruf besar</span>
           {besar && <Check className="h-4 w-4 text-primary" aria-label="aktif" />}
         </DropdownMenuItem>
+        {bulanDesember() && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Desember</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setHiasanDesember(!hiasan); }} className="gap-2">
+              <Snowflake className="h-4 w-4" aria-hidden /> <span className="flex-1">Salju & kembang api</span>
+              {hiasan && <Check className="h-4 w-4 text-primary" aria-label="aktif" />}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
