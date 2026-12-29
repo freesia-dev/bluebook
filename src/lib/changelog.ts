@@ -17,6 +17,17 @@ export interface EntriPerubahan {
 
 export const CHANGELOG: EntriPerubahan[] = [
   {
+    id: '2026-12-29-salju-desember',
+    tanggal: '2026-12-29',
+    judul: 'Salju dan kembang api selama Desember',
+    poin: [
+      'Sepanjang Desember, salju turun pelan di Bluebook — butiran bulat dan kristal salju kecil. Tidak menghalangi klik dan berhenti sendiri saat tab tidak dibuka.',
+      'Diamkan Bluebook 15 detik: layar meredup, kembang api meluncur dan meletus berbentuk bulat, bintang, dan hati, lengkap dengan jam dan hitung mundur ke tahun baru. Gerakkan mouse atau ketuk layar untuk kembali.',
+      'Halaman masuk dan halaman depan ikut bersalju dan berkembang api selama dibuka.',
+      'Tidak suka? Matikan lewat ikon Tampilan → Salju & kembang api. Muncul lagi otomatis setiap Desember.',
+    ],
+  },
+  {
     id: '2026-12-22-polis-foto-sekaligus',
     tanggal: '2026-12-22',
     judul: 'Foto polis sekaligus, jenis asuransi lengkap, dan halaman Tentang baru',

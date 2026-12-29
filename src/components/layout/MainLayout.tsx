@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { TampilanMenu } from '@/components/TampilanMenu';
 import { bukaPencarian, catatHalamanTerakhir, diMac } from '@/components/search/CommandPalette';
 import { DockBawah } from './DockBawah';
+import { KembangApiIstirahat, SaljuLayar } from '@/components/musim/HiasanDesember';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { isRouteAllowedFor } from '@/lib/role-permissions';
 
@@ -201,6 +202,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           menampilkan diri sendiri hanya kalau memang perlu. */}
       <SilentBoundary name="tur"><AppTour /></SilentBoundary>
       <SilentBoundary name="apa-yang-baru"><WhatsNewDialog /></SilentBoundary>
+      {/* Desember: salju terus turun, kembang api saat Bluebook didiamkan */}
+      <SilentBoundary name="hiasan-desember"><SaljuLayar kepadatan={0.8} /><KembangApiIstirahat /></SilentBoundary>
     </div>
   );
 };
